@@ -22,10 +22,11 @@ function ir(v) {
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'mapa') setTimeout(() => map.invalidateSize(), 50);
   if (v === 'camaras') pintarCamaras(); else pararVideos($('#camGrid'));
-  if (v === 'tiempo' && !S.windy) { S.windy = true; $('#windy').src = 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=9&overlay=wind&product=ecmwf&level=surface&lat=39.95&lon=4.08&detailLat=39.95&detailLon=4.08&marker=true&lang=' + LANG; }
+  if (v === 'tiempo' && !S.windy) $('#windyOn').onclick = () => { S.windy = true; $('#windyOn').parentNode.remove(); $('#windy').hidden = false; $('#windy').src ='https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=9&overlay=wind&product=ecmwf&level=surface&lat=39.95&lon=4.08&detailLat=39.95&detailLon=4.08&marker=true&lang=' + LANG; }
   if (v === 'tiempo') dibujar48();
   if (v === 'sol' && window.pintarNoche) pintarNoche();
   if (v === 'galeria' && window.pintarGaleria) pintarGaleria();
+  if (v === 'planes' && window.pintarPlanes) pintarPlanes();
 }
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ir(b.dataset.v); });
 
