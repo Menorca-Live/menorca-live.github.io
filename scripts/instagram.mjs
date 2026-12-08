@@ -65,7 +65,7 @@ async function copiarVideo(x) {
   const f = `${DIR}/${x.id}.mp4`;
   if (fs.existsSync(f)) { usadas.add(path.basename(f)); return f; }
   try {
-    const r = await fetch(x.vurl); if (!r.ok) return null;
+    const r = await fetch(x.vurl); if (!r.ok) { console.log(`vídeo ${x.id}: no se pudo descargar (${r.status})`); return null; }
     const b = Buffer.from(await r.arrayBuffer()); if (b.length > 200 * 1048576) return null;
     // Se reduce a 720 px con ffmpeg (si está instalado): pesa varias veces menos y en el móvil se ve igual
     const tmp = f + '.orig'; fs.writeFileSync(tmp, b);
@@ -77,7 +77,7 @@ async function copiarVideo(x) {
     // Si aun así es muy grande, no se guarda: sale la portada con ▶
     if (fs.statSync(f).size > MAX_MB * 1048576) { fs.unlinkSync(f); return null; }
     usadas.add(path.basename(f)); return f;
-  } catch { return null; }
+  } catch (e) { console.log(`vídeo ${x.id}: ${e.message}`); return null; }
 }
 async function copiar(x) {
   const f = `${DIR}/${x.id}.jpg`; usadas.add(path.basename(f));
@@ -85,6 +85,7 @@ async function copiar(x) {
     const r = await fetch(x.url); if (!r.ok) return null;
     fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
   }
+  if (x.video && !x.vurl) console.log(`vídeo ${x.id}: Instagram no da el enlace del vídeo (suele pasar si lleva música con derechos)`);
   const mp4 = x.vurl && videos++ < MAX_VIDEOS ? await copiarVideo(x) : null;
   const { url, vurl, id, ...resto } = x; return { ...resto, img: f, ...(mp4 && { mp4 }) };
 }
