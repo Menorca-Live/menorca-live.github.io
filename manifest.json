@@ -1,0 +1,13 @@
+{
+  "name": "Menorca live",
+  "short_name": "Menorca",
+  "description": "Webcams en directo, atardeceres y tiempo para saber dónde ir en Menorca",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e5a6b",
+  "theme_color": "#0e5a6b",
+  "lang": "es",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

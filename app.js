@@ -1,0 +1,345 @@
+{
+const $ = s => document.querySelector(s);
+const t = window.t, LANG = window.LANG;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ZONAS = window.ZONAS, CAMS = window.WEBCAMS, MIRA = window.MIRADORES, PLAYAS = window.PLAYAS, AS = window.ASTRO;
+const zonaDe = id => ZONAS.find(z => z.id === id);
+const S = { zona: null, modo: 'atardecer', dia: 0, wx: null, mar: null, windy: false, puntos: null };
+const hm = d => d ? d.toLocaleTimeString(LANG, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '–';
+
+function toast(x, ms = 2600) { const el = $('#toast'); el.textContent = x; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', ms); }
+
+/* ---------- viento: nombres y flecha (apunta hacia donde va el viento) ---------- */
+const VIENTOS = ['Tramuntana', 'Gregal', 'Llevant', 'Xaloc', 'Migjorn', 'Garbí', 'Ponent', 'Mestral'];
+const CARD = { es: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], ca: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], fr: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], it: ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO'], en: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'], de: ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'] }[LANG];
+const sector = d => Math.round(((d % 360) + 360) % 360 / 45) % 8;
+const flecha = (d, c = 'currentColor') => `<svg class="fl" viewBox="0 0 24 24" aria-hidden="true" style="transform:rotate(${Math.round(d + 180)}deg)"><path d="M12 2l6 18-6-4.5L6 20z" fill="${c}"/></svg>`;
+const viento = (d, v) => `${flecha(d)} ${VIENTOS[sector(d)]} (${CARD[sector(d)]})${v != null ? ' ' + Math.round(v) + ' km/h' : ''}`;
+
+/* ---------- navegación ---------- */
+function ir(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + v));
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'mapa') setTimeout(() => map.invalidateSize(), 50);
+  if (v === 'camaras') pintarCamaras(); else pararVideos($('#camGrid'));
+  if (v === 'tiempo' && !S.windy) { S.windy = true; $('#windy').src = 'https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=9&overlay=wind&product=ecmwf&level=surface&lat=39.95&lon=4.08&detailLat=39.95&detailLon=4.08&marker=true&lang=' + LANG; }
+  if (v === 'tiempo') dibujar48();
+  if (v === 'noche' && window.pintarNoche) pintarNoche();
+}
+$('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ir(b.dataset.v); });
+
+/* ---------- vídeo en directo ---------- */
+function ponerHls(video, url, onFail) {
+  video.muted = true; video.playsInline = true; video.autoplay = true; video.setAttribute('playsinline', '');
+  if (window.Hls && Hls.isSupported()) {
+    const h = new Hls({ maxBufferLength: 8, liveSyncDurationCount: 2 });
+    h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) { h.destroy(); video._hls = null; onFail && onFail(); } });
+    h.loadSource(url); h.attachMedia(video); video._hls = h;
+  } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+    video.src = url; video.onerror = () => onFail && onFail();
+  } else { onFail && onFail(); return; }
+  video.play().catch(() => {});
+}
+function pararVideos(root) { if (!root) return; root.querySelectorAll('.cam').forEach(el => clearInterval(el._timer)); root.querySelectorAll('video').forEach(v => { v._hls && v._hls.destroy(); v._hls = null; v.removeAttribute('src'); v.load(); }); }
+
+const ola = '<svg class="wave" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 30q25-14 50 0t50 0 50 0 50 0v30H0z" fill="#fff"/></svg>';
+function tileCam(c) {
+  return `<button class="cam" data-cam="${CAMS.indexOf(c)}" aria-label="${esc(c.nombre)}">${ola}<span class="live">${t('EN DIRECTO')}</span><span class="src">${c.fuente.startsWith('Avista') ? 'Avista' : 'Visiona'}</span><span class="lbl">${esc(c.nombre)}</span></button>`;
+}
+function hidratar(root) {
+  const io = new IntersectionObserver(ents => ents.forEach(en => {
+    const el = en.target, c = CAMS[el.dataset.cam];
+    if (en.isIntersecting && !el._on) {
+      el._on = true;
+      if (c.img) { const im = new Image(); im.alt = ''; im.src = c.img + '?t=' + Date.now(); im.onerror = () => im.remove(); el.prepend(im); el._timer = setInterval(() => im.src = c.img + '?t=' + Date.now(), 60000); }
+      else { const v = document.createElement('video'); el.prepend(v); ponerHls(v, c.hls, () => { v.remove(); el.querySelector('.live').textContent = t('TOCA PARA VER'); }); }
+    } else if (!en.isIntersecting && el._on) {
+      el._on = false; clearInterval(el._timer); pararVideos(el); el.querySelectorAll('img,video').forEach(x => x.remove());
+    }
+  }), { rootMargin: '80px' });
+  root._io && root._io.disconnect(); root._io = io;
+  root.querySelectorAll('.cam[data-cam]').forEach(el => io.observe(el));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-cam]'); if (b) abrirCam(CAMS[b.dataset.cam]); });
+function abrirCam(c) {
+  $('#mTitle').textContent = c.nombre;
+  const body = $('#mBody'); pararVideos(body);
+  body.innerHTML = '<video controls></video>';
+  ponerHls(body.querySelector('video'), c.hls, () => { body.innerHTML = c.img ? `<img src="${esc(c.img)}?t=${Date.now()}" alt="${esc(c.nombre)}">` : `<p style="color:#fff">${t('El directo no se puede cargar aquí.')}</p>`; });
+  credito(`${t('Imagen')}: <a href="${esc(c.web)}" target="_blank" rel="noopener">${esc(c.fuente)}</a>`);
+  $('#modal').classList.add('on');
+}
+function credito(html) { let cr = $('#modal .credit'); if (!cr) { cr = document.createElement('div'); cr.className = 'credit'; $('#modal').append(cr); } cr.innerHTML = html; }
+function abrirModal(titulo, html) { $('#mTitle').textContent = titulo; pararVideos($('#mBody')); $('#mBody').innerHTML = html; credito(''); $('#modal').classList.add('on'); }
+$('#mClose').onclick = () => { pararVideos($('#mBody')); $('#mBody').innerHTML = ''; $('#modal').classList.remove('on'); };
+
+/* ---------- mapa ---------- */
+const ISLA = [[39.80, 3.80], [40.09, 4.32]];
+const map = L.map('map', { zoomControl: false, zoomSnap: .25 });
+const verIsla = () => map.fitBounds(ISLA, { paddingTopLeft: [4, 60], paddingBottomRight: [4, 130] });
+verIsla();
+const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imágenes © Esri' }).addTo(map);
+const callejero = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
+L.control.layers({ [t('Satélite')]: satelite, [t('Mapa')]: callejero }, null, { position: 'bottomright' }).addTo(map);
+const icoCam = col => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: `<div class="pin" style="background:${col}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3z"/></svg></div>` });
+const icoSol = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="pin" style="background:#ff7a59"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="14" r="5"/><path d="M2 20h20v2H2z"/></svg></div>' });
+const capaCams = L.layerGroup().addTo(map), capaSol = L.layerGroup().addTo(map), capaFotos = L.layerGroup().addTo(map);
+CAMS.forEach(c => L.marker([c.lat, c.lon], { icon: icoCam(zonaDe(c.zona).color), title: c.nombre }).on('click', () => abrirCam(c)).addTo(capaCams));
+MIRA.forEach(m => L.marker([m.lat, m.lon], { icon: icoSol, title: m.nombre }).on('click', () => window.planear && planear(m)).addTo(capaSol));
+
+$('#chips').innerHTML = `<button class="chip on" data-z="">${t('Toda la isla')}</button>` + ZONAS.map(z => `<button class="chip" data-z="${z.id}"><i style="background:${z.color}"></i>${t(z.nombre)}</button>`).join('') + `<button class="chip" id="addFoto">+ ${t('Foto')}</button>`;
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b || b.id === 'addFoto') return;
+  document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x === b));
+  elegirZona(b.dataset.z || null);
+});
+$('#grab').onclick = () => $('#sheet').classList.toggle('min');
+
+function elegirZona(id) {
+  S.zona = id;
+  const z = zonaDe(id);
+  if (z) map.flyTo([z.centro[0] - .05, z.centro[1]], z.zoom - 1, { duration: .8 }); else verIsla();
+  pintarZona();
+  $('#sheet').classList.toggle('min', !id);
+}
+const nombreMira = m => m.mira === 'ambos' ? t('Los dos') : m.mira === 'amanecer' ? t('Amanecer') : t('Atardecer');
+function pintarZona() {
+  const box = $('#zonaInfo'); pararVideos(box);
+  window.limpiarPlan && limpiarPlan();
+  if (!S.zona) { box.innerHTML = `<p class="note">${t('Elige una zona arriba para ver sus cámaras en directo, sus playas y dónde ver el sol. Toca un mirador o cualquier punto del mapa para saber cuánto tardas.')}</p>`; return; }
+  const z = zonaDe(S.zona), cams = CAMS.filter(c => c.zona === S.zona), mir = MIRA.filter(m => m.zona === S.zona), pl = PLAYAS.filter(p => p.zona === S.zona);
+  const fotos = todasFotos().filter(f => f.zona === S.zona);
+  box.innerHTML = `
+    <div class="sec"><h3>${t('Cámaras')} · ${t(z.nombre)}</h3><small>${cams.length} ${t('en directo')}</small></div>
+    <div class="grid">${cams.map(tileCam).join('')}</div>
+    ${pl.length ? `<div class="sec"><h3>${t('Playas hoy')}</h3><small>${t('según el viento')}</small></div><div class="list">${pl.map(filaPlaya).join('')}</div>` : ''}
+    ${mir.length ? `<div class="sec"><h3>${t('Para el sol')}</h3><small>${t('Toca para ver cuánto tardas')}</small></div><div class="list">${mir.map(m => `<div class="row" data-plan="${MIRA.indexOf(m)}" style="cursor:pointer"><span class="dot" style="background:#ff7a59"></span><div><b>${esc(m.nombre)}</b><span>${esc(t(m.nota))}</span></div><div class="r">${nombreMira(m)}</div></div>`).join('')}</div>` : ''}
+    ${fotos.length ? `<div class="sec"><h3>${t('Fotos')}</h3></div><div class="grid">${fotos.map(f => `<button class="cam" data-foto="${esc(f.id)}"><img src="${esc(f.src)}" alt=""><span class="lbl">${esc(f.titulo)}</span></button>`).join('')}</div>` : ''}`;
+  hidratar(box);
+}
+
+/* ---------- viento y playas ---------- */
+const ABRE = { N: 0, E: 90, S: 180, W: 270 };
+const dif = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+function estadoPlaya(p) {
+  const w = vientoAhora(); if (!w) return ['–', ''];
+  if (w.v < 12) return [t('Calma'), 'ok'];
+  const d = dif(w.d, ABRE[p.abierta]);
+  return d <= 60 ? [t('Viento de cara'), 'bad'] : d >= 110 ? [t('Resguardada'), 'ok'] : [t('Viento lateral'), ''];
+}
+function filaPlaya(p) { const [x, k] = estadoPlaya(p); return `<div class="row"><span class="dot" style="background:${zonaDe(p.zona).color}"></span><div><b>${esc(p.nombre)}</b><span>${t('Abierta al')} ${CARD[{ N: 0, E: 2, S: 4, W: 6 }[p.abierta]]}</span></div><div class="r ${k}">${x}</div></div>`; }
+const clave = d => { const p = x => String(x).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:00`; };
+function hAhora() { return S.wx ? S.wx.hourly.time.indexOf(clave(new Date())) : -1; }
+function vientoAhora() { const i = hAhora(); if (i < 0) return null; const h = S.wx.hourly; return { v: h.wind_speed_10m[i], r: h.wind_gusts_10m[i], d: h.wind_direction_10m[i], t: h.temperature_2m[i] }; }
+function marAhora() { if (!S.mar) return {}; const i = S.mar.hourly.time.indexOf(clave(new Date())); if (i < 0) return {}; return { ola: S.mar.hourly.wave_height[i], agua: S.mar.hourly.sea_surface_temperature[i] }; }
+function pintarConsejo() {
+  const w = vientoAhora(); if (!w) return;
+  const mejor = ['S', 'E', 'N', 'W'].sort((a, b) => dif(w.d, ABRE[b]) - dif(w.d, ABRE[a]))[0];
+  const zm = { N: 'norte', S: 'sur', E: 'este', W: 'oeste' }[mejor];
+  const m = marAhora(), calma = w.v < 12;
+  $('#tip').innerHTML = `<div class="arrow">${flecha(w.d, '#fff')}</div>
+    <div><h2>${calma ? t('Día tranquilo: toda la isla vale') : t('Hoy, mejor en el ' + zm)}</h2><p>${viento(w.d, w.v)}, ${t('rachas')} ${Math.round(w.r)}${m.ola != null ? ` · ${t('olas')} ${m.ola.toFixed(1)} m` : ''}${m.agua != null ? ` · ${t('agua')} ${Math.round(m.agua)}°` : ''}</p></div>`;
+  $('#tip').onclick = () => { if (!calma) { document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x.dataset.z === zm)); elegirZona(zm); } };
+  $('#now').innerHTML = `<b>${Math.round(w.t)}°</b>${m.agua != null ? ` <span class="agua">${t('agua')} ${Math.round(m.agua)}°</span>` : ''}<br>${flecha(w.d)} ${CARD[sector(w.d)]} ${Math.round(w.v)} km/h`;
+}
+
+/* ---------- fotos propias ---------- */
+let modoFoto = false, posFoto = null;
+function misFotos() { try { return JSON.parse(localStorage.getItem('mis-fotos') || '[]'); } catch { return []; } }
+function todasFotos() { return [...(window.FOTOS || []).map((f, i) => ({ ...f, id: 'd' + i, src: f.archivo })), ...misFotos()]; }
+function zonaCercana(lat, lon) { return ZONAS.slice().sort((a, b) => (a.centro[0] - lat) ** 2 + (a.centro[1] - lon) ** 2 - ((b.centro[0] - lat) ** 2 + (b.centro[1] - lon) ** 2))[0].id; }
+function pintarFotos() {
+  capaFotos.clearLayers();
+  todasFotos().forEach(f => L.marker([f.lat, f.lon], { icon: L.divIcon({ className: '', iconSize: [42, 42], html: `<div class="ph" style="background-image:url('${f.src.replace(/'/g, '%27')}')"></div>` }) })
+    .on('click', () => abrirModal(f.titulo, `<img src="${esc(f.src)}" alt="${esc(f.titulo)}">`)).addTo(capaFotos));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-foto]'); if (b) { const f = todasFotos().find(x => x.id === b.dataset.foto); f && abrirModal(f.titulo, `<img src="${esc(f.src)}" alt="">`); } });
+document.addEventListener('click', e => { if (e.target.id === 'addFoto') { modoFoto = true; toast(t('Toca en el mapa el sitio donde hiciste la foto'), 4000); } });
+map.on('click', e => {
+  if (!modoFoto) { window.planear && planear({ nombre: t('Punto elegido'), lat: e.latlng.lat, lon: e.latlng.lng, mira: 'ambos', nota: 'Punto que has tocado en el mapa' }); return; }
+  modoFoto = false; posFoto = e.latlng; $('#fileIn').click();
+});
+$('#fileIn').onchange = async () => {
+  const file = $('#fileIn').files[0]; $('#fileIn').value = ''; if (!file || !posFoto) return;
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 1000 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+  cv.width = img.width * k; cv.height = img.height * k; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  const f = { id: 'u' + Date.now(), titulo: file.name.replace(/\.[^.]+$/, ''), src: cv.toDataURL('image/jpeg', .8), lat: posFoto.lat, lon: posFoto.lng, zona: zonaCercana(posFoto.lat, posFoto.lng) };
+  try { localStorage.setItem('mis-fotos', JSON.stringify([...misFotos(), f])); toast(t('Foto añadida al mapa')); }
+  catch { toast(t('No queda espacio en este móvil para más fotos')); return; }
+  pintarFotos(); if (S.zona) pintarZona();
+};
+
+/* ---------- cámaras (pestaña) ---------- */
+let camZona = 'todas';
+$('#camSeg').innerHTML = [['todas', t('Todas')], ...ZONAS.map(z => [z.id, t(z.nombre)])].map(([id, n]) => `<button data-cz="${id}" class="${id === 'todas' ? 'on' : ''}">${n}</button>`).join('');
+$('#camSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; camZona = b.dataset.cz; document.querySelectorAll('#camSeg button').forEach(x => x.classList.toggle('on', x === b)); pintarCamaras(); });
+function pintarCamaras() { const g = $('#camGrid'); pararVideos(g); g.innerHTML = CAMS.filter(c => camZona === 'todas' || c.zona === camZona).map(tileCam).join(''); hidratar(g); }
+
+/* ---------- sol ---------- */
+function nota(low, mid, high, lluvia) {
+  const c = Math.max(mid, high);
+  const color = c < 10 ? .5 : c <= 75 ? .8 + .2 * (1 - Math.abs(c - 40) / 35) : Math.max(.25, 1 - (c - 75) / 35);
+  return Math.max(0, Math.min(100, Math.round(100 * color * (1 - .9 * low / 100) * (1 - .5 * (lluvia || 0) / 100))));
+}
+const etiqueta = n => n >= 75 ? t('Espectacular') : n >= 55 ? t('Muy bonito') : n >= 35 ? t('Normalito') : t('Gris');
+const colNota = n => n >= 75 ? '#ff5a3c' : n >= 55 ? '#ff9a3c' : n >= 35 ? '#e0b860' : '#8a9aa3';
+function notaEn(h, fecha) { const k = h.time.indexOf(clave(new Date(fecha.getTime() + 30 * 60000))); return k < 0 ? null : nota(h.cloud_cover_low[k], h.cloud_cover_mid[k], h.cloud_cover_high[k], h.precipitation_probability[k]); }
+function soles() {
+  if (!S.wx) return [];
+  const d = S.wx.daily, h = S.wx.hourly;
+  return d.time.map((f, i) => {
+    const iso = S.modo === 'atardecer' ? d.sunset[i] : d.sunrise[i];
+    const hh = +iso.slice(11, 13), mm = +iso.slice(14, 16);
+    const k = h.time.indexOf(`${f}T${String(Math.min(23, hh + (mm >= 30 ? 1 : 0))).padStart(2, '0')}:00`);
+    const n = k < 0 ? null : nota(h.cloud_cover_low[k], h.cloud_cover_mid[k], h.cloud_cover_high[k], h.precipitation_probability[k]);
+    return { fecha: f, hora: iso.slice(11, 16), n, k, low: k < 0 ? 0 : h.cloud_cover_low[k], alt: k < 0 ? 0 : Math.max(h.cloud_cover_mid[k], h.cloud_cover_high[k]) };
+  });
+}
+const nomDia = (f, i) => i === 0 ? t('Hoy') : i === 1 ? t('Mañana') : new Date(f + 'T12:00').toLocaleDateString(LANG, { weekday: 'short', day: 'numeric' });
+function cielo(n, w = 400, h = 250) {
+  const top = n >= 55 ? '#3a2a6a' : '#2a4a6a', mid = colNota(n), sunY = h * .78;
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset=".75" stop-color="${mid}"/><stop offset="1" stop-color="#ffd27a"/></linearGradient><linearGradient id="se" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4f6a"/><stop offset="1" stop-color="#0b2a3a"/></linearGradient></defs>
+  <rect width="${w}" height="${h}" fill="url(#sk)"/><circle cx="${w * .7}" cy="${sunY}" r="${h * .13}" fill="#ffe3a0"/><rect y="${sunY}" width="${w}" height="${h - sunY}" fill="url(#se)"/>
+  ${[0, 1, 2, 3].map(i => `<rect x="${w * .7 - 40 + i * 8}" y="${sunY + 6 + i * 9}" width="${80 - i * 16}" height="3" rx="1.5" fill="#ffe3a0" opacity="${.7 - i * .15}"/>`).join('')}
+  <path d="M0 ${sunY}l40-10 30 6 40-16 30 10 20 10z" fill="#0b2a3a" opacity=".9"/></svg>`;
+}
+// Nota en cada mirador (nubes en su punto exacto) -> mejor sitio
+function ranking(modo, diaIdx) {
+  if (!S.puntos) return [];
+  return MIRA.map((m, i) => ({ m, i })).filter(({ m }) => m.mira === modo || m.mira === 'ambos').map(({ m, i }) => {
+    const f = new Date(); f.setDate(f.getDate() + diaIdx);
+    const h = AS.horasSol(f, m.lat, m.lon), ev = modo === 'atardecer' ? h.atardecer : h.amanecer;
+    return { m, ev, n: notaEn(S.puntos[i].hourly, ev) };
+  }).filter(x => x.n != null).sort((a, b) => b.n - a.n);
+}
+function pintarSol() {
+  const lista = soles(); if (!lista.length) return;
+  const s = lista[S.dia], rk = ranking(S.modo, S.dia);
+  $('#hero').innerHTML = cielo(s.n ?? 0) + `<div class="q">${S.modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} · ${nomDia(s.fecha, S.dia)}</div><div class="t">${s.hora}</div><div class="q">${s.n == null ? t('Sin datos') : `${s.n}/100 · ${etiqueta(s.n)}`}</div><div style="font-size:14px;opacity:.9">${t('Nubes bajas')} ${s.low}% · ${t('nubes altas')} ${s.alt}%</div>`;
+  $('#days').innerHTML = lista.map((d, i) => `<button class="day ${i === S.dia ? 'on' : ''}" data-d="${i}"><b>${nomDia(d.fecha, i)}</b><span class="sc" style="color:${colNota(d.n ?? 0)}">${d.n ?? '–'}</span><small>${d.hora}</small><div class="meter"><i style="width:${d.n ?? 0}%;background:${colNota(d.n ?? 0)}"></i></div></button>`).join('');
+  $('#spotHint').textContent = rk.length ? t('Nota en cada sitio') : (S.modo === 'atardecer' ? t('Mirando al oeste') : t('Mirando al este'));
+  const filas = rk.length ? rk : MIRA.filter(m => m.mira === S.modo || m.mira === 'ambos').map(m => ({ m, n: null }));
+  $('#spots').innerHTML = filas.map((r, i) => `<div class="row ${i === 0 && r.n != null ? 'top' : ''}" data-plan="${MIRA.indexOf(r.m)}" style="cursor:pointer"><span class="dot" style="background:${zonaDe(r.m.zona).color}"></span><div><b>${esc(r.m.nombre)}${i === 0 && r.n != null ? ` · ${t('el mejor')}` : ''}</b><span>${esc(t(r.m.nota))}</span></div><div class="r">${r.n != null ? `<b style="color:${colNota(r.n)}">${r.n}</b><br>` : ''}<span style="color:var(--soft)">${t(zonaDe(r.m.zona).nombre)}</span></div></div>`).join('');
+  $('#swx').src = `https://sunsetwx.com/${S.modo === 'atardecer' ? 'sunset/gfssunset' : 'sunrise/gfssunrise'}_eu_f2.png?t=${new Date().toDateString().replace(/ /g, '')}`;
+  $('#swxLink').href = `https://sunsetwx.com/view/?id=${S.modo === 'atardecer' ? 6 : 5}`;
+}
+$('#days').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { S.dia = +b.dataset.d; pintarSol(); } });
+document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.modo = b.dataset.m; document.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); pintarSol(); });
+
+/* ---------- aviso de cielo espectacular ---------- */
+function proximoEvento() {
+  // El siguiente atardecer o amanecer que aún no ha pasado, con el mejor sitio
+  const ahora = new Date(), opciones = [];
+  for (const dia of [0, 1]) for (const modo of ['atardecer', 'amanecer']) {
+    const r = ranking(modo, dia)[0]; if (r && r.ev > ahora) opciones.push({ ...r, modo, dia });
+  }
+  return opciones.sort((a, b) => a.ev - b.ev)[0];
+}
+function pintarAlerta() {
+  const p = proximoEvento(), el = $('#alerta'); if (!p) return;
+  const top = p.n >= 70;
+  el.className = top ? 'on top' : 'on';
+  el.innerHTML = `<b>${top ? '🔥 ' : ''}${p.modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} ${p.dia ? t('mañana') : t('hoy')} ${hm(p.ev)} · ${p.n}/100</b><span>${t('Mejor desde')} ${esc(p.m.nombre)}</span>`;
+  el.onclick = () => planear(p.m);
+  // Notificación (solo cuando se abre la app; sin servidor no hay avisos en segundo plano)
+  const k = 'avisado-' + clave(p.ev);
+  if (top && 'Notification' in window && Notification.permission === 'granted') {
+    try { if (!localStorage.getItem(k)) { localStorage.setItem(k, '1'); navigator.serviceWorker?.ready.then(r => r.showNotification(`${p.modo === 'atardecer' ? t('Atardecer espectacular') : t('Amanecer espectacular')} ${hm(p.ev)}`, { body: `${p.n}/100 · ${t('Mejor desde')} ${p.m.nombre}`, icon: 'icon.svg' })); } } catch {}
+  }
+}
+$('#avisame').onclick = async () => {
+  if (!('Notification' in window)) return toast(t('Este móvil no permite notificaciones'));
+  const r = await Notification.requestPermission();
+  toast(r === 'granted' ? t('Te avisaré al abrir la app si viene un cielo espectacular') : t('Notificaciones desactivadas'), 3500);
+};
+
+/* ---------- tarjeta para Instagram (historia 1080×1920) ---------- */
+$('#share').onclick = async () => {
+  const s = soles()[S.dia]; if (!s) return toast(t('Aún cargando la previsión…'));
+  await document.fonts.ready;
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const n = s.n ?? 0, sunY = 1240;
+  let gr = g.createLinearGradient(0, 0, 0, sunY); gr.addColorStop(0, n >= 55 ? '#2b1f55' : '#23405e'); gr.addColorStop(.7, colNota(n)); gr.addColorStop(1, '#ffd27a'); g.fillStyle = gr; g.fillRect(0, 0, W, sunY);
+  g.fillStyle = '#ffe3a0'; g.beginPath(); g.arc(W * .66, sunY, 150, Math.PI, 0); g.fill();
+  gr = g.createLinearGradient(0, sunY, 0, H); gr.addColorStop(0, '#1d4f6a'); gr.addColorStop(1, '#081f2c'); g.fillStyle = gr; g.fillRect(0, sunY, W, H - sunY);
+  for (let i = 0; i < 9; i++) { g.globalAlpha = .7 - i * .07; g.fillStyle = '#ffe3a0'; const w = 300 - i * 30; g.fillRect(W * .66 - w / 2, sunY + 20 + i * 34, w, 8); } g.globalAlpha = 1;
+  g.fillStyle = '#0a2433'; g.beginPath(); g.moveTo(0, sunY); g.lineTo(0, sunY - 40); g.lineTo(140, sunY - 70); g.lineTo(220, sunY - 40); g.lineTo(330, sunY - 20); g.lineTo(380, sunY); g.fill();
+  g.fillStyle = '#fff'; g.textBaseline = 'top';
+  g.font = '800 64px Syne, sans-serif'; g.fillText('Menorca', 80, 140);
+  g.font = '500 48px Inter, sans-serif'; g.fillText(`${S.modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} · ${nomDia(s.fecha, S.dia)}`, 80, 240);
+  g.font = '800 260px Syne, sans-serif'; g.fillText(s.hora, 70, 320);
+  g.font = '700 64px Inter, sans-serif'; g.fillText(`${n}/100 · ${etiqueta(n)}`, 80, 620);
+  const mejor = (ranking(S.modo, S.dia)[0] || {}).m || MIRA.find(m => m.mira === S.modo) || MIRA[0];
+  g.font = '500 46px Inter, sans-serif'; g.fillText(`${t('Mejor desde')} ${mejor.nombre}`, 80, 720);
+  const w = vientoAhora(); if (w && S.dia === 0) g.fillText(`${VIENTOS[sector(w.d)]} ${Math.round(w.v)} km/h · ${Math.round(w.t)}°`, 80, 790);
+  g.font = '500 40px Inter, sans-serif'; g.globalAlpha = .85; g.fillText(t('Previsión de nubes') + ': Open-Meteo', 80, H - 160); g.globalAlpha = 1;
+  const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  const file = new File([blob], `menorca-${S.modo}-${s.fecha}.png`, { type: 'image/png' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Menorca' }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const url = URL.createObjectURL(blob);
+  abrirModal(t('Tu historia'), `<img src="${url}" alt="" style="max-height:70vh"><a class="btn" href="${url}" download="${file.name}" style="max-width:420px">${t('Descargar imagen')}</a>`);
+};
+
+/* ---------- tiempo ---------- */
+const WMO = c => t(c === 0 ? 'Despejado' : c <= 2 ? 'Poco nuboso' : c === 3 ? 'Nublado' : c <= 48 ? 'Niebla' : c <= 57 ? 'Llovizna' : c <= 67 ? 'Lluvia' : c <= 77 ? 'Nieve' : c <= 82 ? 'Chubascos' : 'Tormenta');
+function dibujar48() {
+  const s = $('#chart'); if (!S.wx || !s.clientWidth) return;
+  const W = s.clientWidth, H = s.clientHeight, h = S.wx.hourly, i0 = Math.max(0, hAhora()), N = 48;
+  const T = h.temperature_2m.slice(i0, i0 + N), V = h.wind_speed_10m.slice(i0, i0 + N), D = h.wind_direction_10m.slice(i0, i0 + N), tt = h.time.slice(i0, i0 + N);
+  const L0 = 34, R = 14, top = 26, bot = 30, cw = W - L0 - R, th = (H - top - bot) * .55;
+  const tmin = Math.floor(Math.min(...T)) - 1, tmax = Math.ceil(Math.max(...T)) + 1, vmax = Math.max(30, ...V);
+  const x = i => L0 + cw * i / (N - 1), yT = v => top + th * (1 - (v - tmin) / (tmax - tmin)), yb = H - bot, vh = (H - top - bot) * .38;
+  let o = `<text x="${L0}" y="14">${t('Temperatura')} (°C)</text><text x="${W - R}" y="${yb - vh - 6}" text-anchor="end">${t('Viento')} (km/h)</text>`;
+  o += V.map((v, i) => `<rect x="${x(i) - cw / N / 2 + 1}" y="${yb - vh * v / vmax}" width="${Math.max(1, cw / N - 2)}" height="${vh * v / vmax}" rx="2" fill="#0e8a9a" opacity="${v > 30 ? 1 : .6}"/>`).join('');
+  const paso = W < 520 ? 12 : 6;
+  tt.forEach((x0, i) => { if (i % paso === 0) { o += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${i === 0 ? t('Ahora') : x0.slice(11, 13) + 'h'}</text>`; if (i) o += `<path d="M${x(i)} ${yb - vh} l0 ${vh}" stroke="currentColor" opacity=".08"/>`; o += `<g transform="translate(${x(i)},${yb - vh * V[i] / vmax - 12}) rotate(${D[i] + 180})"><path d="M0 -6 4 5 0 2 -4 5z" fill="#0e5a6b"/></g>`; } });
+  o += `<path d="${T.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + yT(v).toFixed(1)).join('')}" fill="none" stroke="#ff7a59" stroke-width="3" stroke-linejoin="round"/>`;
+  [tmin + 1, tmax - 1].forEach(v => o += `<text x="${L0 - 6}" y="${yT(v) + 4}" text-anchor="end">${v}°</text>`);
+  s.innerHTML = o;
+}
+const ro48 = new ResizeObserver(dibujar48); ro48.observe($('#fig48'));
+function pintarSemana() {
+  const d = S.wx.daily;
+  $('#week').innerHTML = d.time.map((f, i) => `<div class="row"><div style="width:74px"><b>${nomDia(f, i)}</b><span>${WMO(d.weather_code[i])}</span></div><div><b>${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</b><span>${t('Lluvia')} ${d.precipitation_probability_max[i] ?? 0}%</span></div><div class="r"><b>${flecha(d.wind_direction_10m_dominant[i])} ${VIENTOS[sector(d.wind_direction_10m_dominant[i])]}</b><span>${CARD[sector(d.wind_direction_10m_dominant[i])]} ${Math.round(d.wind_speed_10m_max[i])} km/h</span></div></div>`).join('');
+  const m = marAhora();
+  $('#mar').innerHTML = `<div><span>${t('Agua')}</span><b>${m.agua != null ? Math.round(m.agua) + '°' : '–'}</b></div><div><span>${t('Olas')}</span><b>${m.ola != null ? m.ola.toFixed(1) + ' m' : '–'}</b></div>`;
+}
+
+/* ---------- avisos AEMET ---------- */
+const NIVEL = { yellow: ['Aviso amarillo', '#f2c230'], orange: ['Aviso naranja', '#f08a24'], red: ['Aviso rojo', '#d63a2f'] };
+const TIPO = { 'Wind': 'Viento', 'wind': 'Viento', 'coastalevent': 'Fenómenos costeros', 'Thunderstorm': 'Tormentas', 'Rain': 'Lluvia', 'rain': 'Lluvia', 'Fog': 'Niebla', 'high-temperature': 'Calor', 'low-temperature': 'Frío', 'snow-ice': 'Nieve', 'forest-fire': 'Incendios' };
+async function cargarAvisos() {
+  let a = [];
+  try { a = (await fetch('avisos.json', { cache: 'no-store' }).then(r => r.json())).avisos || []; } catch {}
+  const f = d => new Date(d).toLocaleDateString(LANG, { weekday: 'short', day: 'numeric' }) + ' ' + hm(new Date(d));
+  const fila = x => { const [n, c] = NIVEL[x.nivel] || ['', '#999'], tx = x.textos[LANG] || x.textos.es || Object.values(x.textos)[0] || {}; return `<div class="row aviso" style="border-left:6px solid ${c}"><div><b>${t(n)} · ${t(TIPO[x.tipo] || x.tipo)}</b><span>${esc(f(x.inicio))} → ${esc(f(x.fin))}</span>${tx.texto ? `<span>${esc(tx.texto)}</span>` : ''}</div></div>`; };
+  $('#avisosList').innerHTML = a.length ? a.map(fila).join('') : `<div class="row"><span class="dot" style="background:#2a9a5c"></span><div><b>${t('Sin avisos activos')}</b><span>AEMET · Menorca</span></div></div>`;
+  const el = $('#avisoMapa');
+  if (a.length) { const x = a[0], [n, c] = NIVEL[x.nivel]; el.style.display = 'flex'; el.style.background = c; el.textContent = `⚠ ${t(n)} · ${t(TIPO[x.tipo] || x.tipo)}${a.length > 1 ? ` (+${a.length - 1})` : ''}`; el.onclick = () => { ir('tiempo'); setTimeout(() => $('#avisosSec').scrollIntoView({ behavior: 'smooth' }), 100); }; }
+  else el.style.display = 'none';
+}
+
+/* ---------- carga de datos ---------- */
+async function cargar() {
+  const base = 'latitude=39.95&longitude=4.08&timezone=Europe%2FMadrid';
+  const lat = MIRA.map(m => m.lat).join(','), lon = MIRA.map(m => m.lon).join(',');
+  try {
+    const [wx, mar, pts] = await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?${base}&forecast_days=7&hourly=temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max`).then(r => r.json()),
+      fetch(`https://marine-api.open-meteo.com/v1/marine?${base}&forecast_days=7&hourly=wave_height,sea_surface_temperature`).then(r => r.json()).catch(() => null),
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=Europe%2FMadrid&forecast_days=3&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability`).then(r => r.json()).catch(() => null),
+    ]);
+    S.wx = wx; S.mar = mar && mar.hourly ? mar : null; S.puntos = Array.isArray(pts) ? pts : null;
+    pintarConsejo(); pintarSol(); pintarSemana(); dibujar48(); pintarAlerta(); if (S.zona) pintarZona();
+    if (window.pintarNoche && $('#v-noche').classList.contains('on')) pintarNoche();
+    window.pintarViaje && pintarViaje();
+  } catch (e) { $('#now').textContent = t('Sin conexión'); $('#tip').innerHTML = `<div><h2>${t('Sin previsión')}</h2><p>${t('No se ha podido cargar el tiempo. Revisa la conexión.')}</p></div>`; }
+}
+$('#medusas').href = `https://jellyfinder.eu/${['es', 'en', 'de', 'fr', 'it'].includes(LANG) ? LANG : 'es'}?zone=menorca`;
+document.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b && window.planear) { if (!$('#v-mapa').classList.contains('on')) ir('mapa'); planear(MIRA[b.dataset.plan]); } });
+window.APP = { map, S, $, esc, t, hm, toast, zonaDe, abrirModal, pintarZona, pararVideos, soles, nota, notaEn, etiqueta, colNota, ir, flecha, viento, CARD, VIENTOS, sector, ranking, nomDia, WMO, elegirZona: z => { ir('mapa'); document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x.dataset.z === z)); elegirZona(z); }, get wx() { return S.wx; }, get mar() { return S.mar; }, get listo() { return S.wx; } };
+pintarZona(); pintarFotos(); cargar(); cargarAvisos();
+setInterval(() => { cargar(); cargarAvisos(); }, 30 * 60 * 1000);
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}

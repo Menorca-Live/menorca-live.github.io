@@ -1,0 +1,22 @@
+name: Avisos AEMET
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  avisos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/avisos.mjs
+      - name: Guardar si han cambiado
+        run: |
+          git config user.name "avisos-bot"
+          git config user.email "avisos-bot@users.noreply.github.com"
+          git add avisos.json
+          git diff --cached --quiet || (git commit -m "Avisos AEMET actualizados" && git push)
