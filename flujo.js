@@ -100,8 +100,8 @@ function paso() {
 function bucle() { if (!document.hidden && $('#v-mapa').classList.contains('on')) paso(); raf = requestAnimationFrame(bucle); }
 function pintarLeyenda() {
   const txt = [];
-  if (modo && datos[modo]) {
-    const f = datos[modo], c = f.grid[Math.floor(LATS.length / 2)][Math.floor(LONS.length / 2)] || f.grid.flat().find(Boolean);
+  const f = modo && datos[modo], c = f && (f.grid[Math.floor(LATS.length / 2)]?.[Math.floor(LONS.length / 2)] || f.grid.flat().find(Boolean));
+  if (c) {
     txt.push(modo === 'viento'
       ? `${A.flecha(c.d)} ${A.VIENTOS[A.sector(c.d)]} ${Math.round(f.min)}–${Math.round(f.max)} km/h`
       : `${A.flecha(c.d)} ${t('Olas')} ${f.min.toFixed(1)}–${f.max.toFixed(1)} m`);

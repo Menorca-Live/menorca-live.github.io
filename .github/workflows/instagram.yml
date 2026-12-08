@@ -1,5 +1,5 @@
 name: Instagram
-# Cada hora: tus publicaciones de @menorcalive y las fotos en las que te etiquetan -> instagram.json + ig/
+# Cada hora: tus publicaciones de @menorca.live y las fotos en las que te etiquetan -> instagram.json + ig/
 # Necesita los secretos IG_TOKEN e IG_USER_ID. Sin ellos no hace nada.
 on:
   schedule:

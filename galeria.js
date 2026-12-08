@@ -1,13 +1,13 @@
 // Galería
-//   Seleccionadas:   fotos puestas a mano en data.js (id 'd…') + las publicaciones de @menorcalive (instagram.json → propias)
-//   De la comunidad: fotos en las que han etiquetado a @menorcalive y se ha aceptado la etiqueta (instagram.json → etiquetadas)
+//   Seleccionadas:   fotos puestas a mano en data.js (id 'd…') + las publicaciones de @menorca.live (instagram.json → propias)
+//   De la comunidad: fotos en las que han etiquetado a @menorca.live y se ha aceptado la etiqueta (instagram.json → etiquetadas)
 // instagram.json lo genera cada hora la acción "Instagram" (scripts/instagram.mjs); las fotos están copiadas en ig/.
 {
 const A = window.APP, $ = A.$, esc = A.esc, t = A.t, LANG = window.LANG;
-const PERFIL = 'https://www.instagram.com/menorcalive/';
+const PERFIL = 'https://www.instagram.com/menorca.live/';
 let modo = 'sel', datos;
 
-const vacio = (titulo, texto) => `<div class="galVacio"><b>${titulo}</b>${texto}<br><br><a class="btn igBtn" style="display:inline-flex" href="${PERFIL}" target="_blank" rel="noopener">${t('Ver')} @menorcalive ↗</a></div>`;
+const vacio = (titulo, texto) => `<div class="galVacio"><b>${titulo}</b>${texto}<br><br><a class="btn igBtn" style="display:inline-flex" href="${PERFIL}" target="_blank" rel="noopener">${t('Ver')} @menorca.live ↗</a></div>`;
 
 async function cargar() {
   if (datos !== undefined) return datos;
@@ -30,10 +30,10 @@ window.pintarGaleria = async function () {
   const j = await cargar() || {}, propias = j.propias || [], etiq = j.etiquetadas || [];
   if (modo === 'sel') {
     const manuales = A.todasFotos().filter(f => f.id[0] === 'd');
-    if (!manuales.length && !propias.length) { box.innerHTML = vacio(t('Muy pronto, las mejores fotos'), t('Aquí saldrán las fotos que publicamos en @menorcalive, con el nombre de su autor.')); return; }
+    if (!manuales.length && !propias.length) { box.innerHTML = vacio(t('Muy pronto, las mejores fotos'), t('Aquí saldrán las fotos que publicamos en @menorca.live, con el nombre de su autor.')); return; }
     box.innerHTML = `<div class="gal">${propias.map((p, i) => celda(p, i, 'p')).join('')}${manuales.slice().reverse().map(f => `<button data-foto="${esc(f.id)}"><img src="${esc(f.src)}" alt="${esc(f.titulo)}" loading="lazy"><small>${A.autorDe(f) ? '@' + esc(A.autorDe(f)) : esc(f.titulo)}</small></button>`).join('')}</div>`;
   } else {
-    if (!etiq.length) { box.innerHTML = vacio(t('De la comunidad'), t('Etiqueta a @menorcalive en tu foto de Menorca. Cuando aceptemos la etiqueta, saldrá aquí con tu nombre.')); return; }
+    if (!etiq.length) { box.innerHTML = vacio(t('De la comunidad'), t('Etiqueta a @menorca.live en tu foto de Menorca. Cuando aceptemos la etiqueta, saldrá aquí con tu nombre.')); return; }
     box.innerHTML = `<div class="gal">${etiq.map((p, i) => celda(p, i, 'e')).join('')}</div>`;
   }
   if (j.actualizado) box.insertAdjacentHTML('beforeend', `<p class="note">${t('Actualizado')}: ${new Date(j.actualizado).toLocaleString(LANG, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>`);

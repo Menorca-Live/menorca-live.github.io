@@ -1,5 +1,5 @@
 // Guarda la "carcasa" de la app para que abra rápido; el tiempo y las cámaras siempre van en directo.
-const C = 'menorca-v13', SHELL = ['./', 'index.html', 'app.js', 'data.js', 'i18n.js', 'astro.js', 'plan.js', 'lugares.js', 'capas.js', 'flujo.js', 'noche.js', 'galeria.js', 'viaje.js', 'planes.js', 'about.js', 'icon.svg', 'manifest.json', 'media/intro.jpg', 'media/icon-192.png'];
+const C = 'menorca-v14', SHELL = ['./', 'index.html', 'app.js', 'data.js', 'i18n.js', 'astro.js', 'plan.js', 'lugares.js', 'capas.js', 'flujo.js', 'noche.js', 'galeria.js', 'viaje.js', 'planes.js', 'about.js', 'icon.svg', 'manifest.json', 'media/intro.jpg', 'media/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

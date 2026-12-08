@@ -1,6 +1,6 @@
 // Galería desde Instagram -> instagram.json + fotos copiadas en ig/
-//   propias:     las publicaciones de @menorcalive (incluidas las colaboraciones)
-//   etiquetadas: publicaciones públicas en las que han etiquetado a @menorcalive (y tú has aceptado la etiqueta)
+//   propias:     las publicaciones de @menorca.live (incluidas las colaboraciones)
+//   etiquetadas: publicaciones públicas en las que han etiquetado a @menorca.live (y tú has aceptado la etiqueta)
 // Necesita dos secretos en GitHub:
 //   IG_TOKEN    token de larga duración (de "API setup with Instagram login" o de Facebook Login)
 //   IG_USER_ID  id de la cuenta de Instagram

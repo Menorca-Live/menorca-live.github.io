@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.4.0', FECHA = '2026-12-08';
+const VERSION = '1.4.1', FECHA = '2026-12-08';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.4.1', f: '2026-12-08', es: ['Nuestra cuenta de Instagram es @menorca.live: enlaces corregidos.'],
+    en: ['Our Instagram account is @menorca.live: links fixed.'] },
   { v: '1.4.0', f: '2026-12-08', es: ['Galería conectada a Instagram: Seleccionadas (nuestras publicaciones) y De la comunidad (fotos en las que nos etiquetáis y aceptamos).'],
     en: ['Gallery linked to Instagram: Selected (our posts) and From the community (photos you tag us in that we accept).'] },
   { v: '1.3.1', f: '2026-12-08', es: ['Nueva dirección: menorca-live.github.io (la antigua te trae aquí sola).', 'La app de Android se abre a pantalla completa, sin barra de dirección.'],
@@ -56,7 +58,7 @@ function abrir() {
     ${tx(PRIV)}
     <p><a href="privacidad.html" target="_blank" rel="noopener">privacidad.html ↗</a></p>
     <h3>${t('Contacto')}</h3>
-    <p>Rubén Díaz · <a href="mailto:menorcalive@gmail.com">menorcalive@gmail.com</a><br>Instagram: <a href="https://www.instagram.com/menorcalive/" target="_blank" rel="noopener">@menorcalive</a></p>
+    <p>Rubén Díaz · <a href="mailto:menorcalive@gmail.com">menorcalive@gmail.com</a><br>Instagram: <a href="https://www.instagram.com/menorca.live/" target="_blank" rel="noopener">@menorca.live</a></p>
     <p style="opacity:.7;font-size:13px">${t('Los datos del tiempo son previsiones: antes de meterte en el mar o en la montaña, mira los avisos oficiales.')}</p>
   </div>`;
   A.abrirModal(t('Acerca de'), html);
