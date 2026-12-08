@@ -1,0 +1,33 @@
+name: Mapa
+# Una vez al día: descarga tu mapa público de Google My Maps y actualiza lugares.js
+# (carpetas Playas, Monumentos y lugares de interés, Faros y Camí de Cavalls).
+# Solo guarda si cambian los puntos; si la descarga falla, no toca nada.
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: lugares
+  cancel-in-progress: false
+jobs:
+  lugares:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Descargar el mapa
+        run: curl -fsSL --retry 3 -o mapa.kml 'https://www.google.com/maps/d/kml?mid=1bwrTSbdpuA-RSNDgK8JRNpIy2eE&forcekml=1'
+      - run: node scripts/lugares.mjs mapa.kml lugares.js
+      - name: Guardar si han cambiado
+        run: |
+          git config user.name "mapa-bot"
+          git config user.email "mapa-bot@users.noreply.github.com"
+          git add lugares.js
+          git diff --cached --quiet && exit 0
+          git commit -m "Mapa actualizado desde My Maps"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1

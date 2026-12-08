@@ -19,4 +19,6 @@ Necesita dos secretos en *Settings → Secrets and variables → Actions*: `ANDR
 
 Las últimas fotos con #menorcalive (`instagram.json`) las trae `scripts/instagram.mjs` cada hora si existen los secretos `IG_TOKEN` e `IG_USER_ID` (API de Instagram, cuenta profesional).
 
+Los puntos del mapa (`lugares.js`) salen del mapa público de Google My Maps: el flujo **Mapa** (`.github/workflows/lugares.yml`) lo descarga cada día a las 5:23 UTC y ejecuta `scripts/lugares.mjs`. Solo se leen las carpetas *Playas*, *Monumentos y lugares de interés*, *Faros* y *Camí de Cavalls*; los puntos que empiezan por «Parking» se usan como aparcamiento del sitio más cercano. Para actualizar al momento: Actions → Mapa → Run workflow.
+
 Datos: Open-Meteo, AEMET (vía Meteoalarm), RainViewer, OSRM/OpenStreetMap, Esri, Windy, SunsetWx. Webcams: Avista Baleares y Visiona · ConectaBalear.
