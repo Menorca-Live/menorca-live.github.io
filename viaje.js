@@ -26,7 +26,9 @@ function planDia(i) {
   } else {
     const mejor = ['S', 'E', 'N', 'W'].sort((a, b) => dif(dir, ABRE[b]) - dif(dir, ABRE[a]))[0];
     zona = ZONA[mejor]; titulo = t(i === 0 ? 'Hoy, mejor en el ' + zona : 'Mejor en el ' + zona);
-    playas = PLAYAS.filter(p => dif(dir, ABRE[p.abierta]) >= 110);
+    // Resguardadas del viento, primero las de la zona recomendada y luego las más protegidas
+    playas = PLAYAS.filter(p => dif(dir, ABRE[p.abierta]) >= 110)
+      .sort((a, b) => ((b.zona === zona) - (a.zona === zona)) || (dif(dir, ABRE[b.abierta]) - dif(dir, ABRE[a.abierta])));
     idea = `${A.viento(dir, v)}: ${t('las playas abiertas al viento tendrán oleaje.')}`;
   }
   // Atardecer: nota en cada mirador si hay datos de detalle (3 días); si no, el mirador de atardecer más cercano a la zona
