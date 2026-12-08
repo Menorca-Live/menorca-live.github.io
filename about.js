@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.3.1', FECHA = '2026-12-08';
+const VERSION = '1.4.0', FECHA = '2026-12-08';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.4.0', f: '2026-12-08', es: ['Galería conectada a Instagram: Seleccionadas (nuestras publicaciones) y De la comunidad (fotos en las que nos etiquetáis y aceptamos).'],
+    en: ['Gallery linked to Instagram: Selected (our posts) and From the community (photos you tag us in that we accept).'] },
   { v: '1.3.1', f: '2026-12-08', es: ['Nueva dirección: menorca-live.github.io (la antigua te trae aquí sola).', 'La app de Android se abre a pantalla completa, sin barra de dirección.'],
     en: ['New address: menorca-live.github.io (the old one redirects here).', 'The Android app opens full screen, with no address bar.'] },
   { v: '1.3.0', f: '2026-12-08', es: ['Panel de capas en el mapa: webcams, miradores, calas y playas, monumentos, talayots, faros, Camí de Cavalls y fotos.', 'Capa «Recomendado ahora»: playas resguardadas, el mejor atardecer o planes bajo techo si va a llover.', 'Planes: lo mejor para hoy arriba, y en cada actividad la mejor costa, las mejores horas y otros días.', 'Nueva animación de olas: las crestas avanzan hacia la isla.'],
@@ -26,7 +28,7 @@ const PRIV = {
   <p>Solo se usa si tocas «Mi ubicación», para calcular cuánto tardas. Las coordenadas se envían al servicio de rutas (OSRM) para hacer el cálculo y no se guardan en ningún servidor nuestro.</p>
   <h4>Servicios externos</h4>
   <p>Para funcionar, la app carga datos de otros servicios. Al hacerlo, tu navegador les envía tu dirección IP, como en cualquier web:</p>
-  <ul><li>Tiempo y mar: Open-Meteo. Avisos: AEMET vía Meteoalarm. Radar: RainViewer.</li><li>Mapa: Esri y OpenStreetMap. Rutas: OSRM.</li><li>Webcams: Avista Baleares y Visiona · ConectaBalear.</li><li>Tipografías: Google Fonts. Librerías: cdnjs (Cloudflare).</li><li>Fotos de #menorcalive: Instagram.</li><li>La web está alojada en GitHub Pages.</li><li>El mapa de Windy solo se carga si lo pides, y Windy puede usar sus propias cookies.</li></ul>
+  <ul><li>Tiempo y mar: Open-Meteo. Avisos: AEMET vía Meteoalarm. Radar: RainViewer.</li><li>Mapa: Esri y OpenStreetMap. Rutas: OSRM.</li><li>Webcams: Avista Baleares y Visiona · ConectaBalear.</li><li>Tipografías: Google Fonts. Librerías: cdnjs (Cloudflare).</li><li>Galería: copiamos de Instagram nuestras publicaciones y las fotos en las que nos etiquetan y aceptamos. Para verlas, la app no se conecta a Instagram.</li><li>La web está alojada en GitHub Pages.</li><li>El mapa de Windy solo se carga si lo pides, y Windy puede usar sus propias cookies.</li></ul>
   <h4>Avisos de cielos espectaculares</h4>
   <p>Si los activas, el navegador te pide permiso para las notificaciones. Las calcula tu propio móvil; no guardamos ningún dato tuyo.</p>`,
   en: `<p><b>Data controller:</b> Rubén Díaz · <a href="mailto:menorcalive@gmail.com">menorcalive@gmail.com</a></p>
@@ -38,7 +40,7 @@ const PRIV = {
   <p>Only used if you tap "My location", to work out travel time. The coordinates are sent to the routing service (OSRM) for the calculation and are not stored on any server of ours.</p>
   <h4>External services</h4>
   <p>The app loads data from other services. As with any website, your browser sends them your IP address:</p>
-  <ul><li>Weather and sea: Open-Meteo. Warnings: AEMET via Meteoalarm. Radar: RainViewer.</li><li>Map: Esri and OpenStreetMap. Routes: OSRM.</li><li>Webcams: Avista Baleares and Visiona · ConectaBalear.</li><li>Fonts: Google Fonts. Libraries: cdnjs (Cloudflare).</li><li>#menorcalive photos: Instagram.</li><li>The site is hosted on GitHub Pages.</li><li>The Windy map only loads if you ask, and Windy may use its own cookies.</li></ul>
+  <ul><li>Weather and sea: Open-Meteo. Warnings: AEMET via Meteoalarm. Radar: RainViewer.</li><li>Map: Esri and OpenStreetMap. Routes: OSRM.</li><li>Webcams: Avista Baleares and Visiona · ConectaBalear.</li><li>Fonts: Google Fonts. Libraries: cdnjs (Cloudflare).</li><li>Gallery: we copy our own posts from Instagram, plus photos we're tagged in and accept. Viewing them doesn't connect you to Instagram.</li><li>The site is hosted on GitHub Pages.</li><li>The Windy map only loads if you ask, and Windy may use its own cookies.</li></ul>
   <h4>Spectacular sky alerts</h4>
   <p>If you turn them on, your browser asks for notification permission. They are worked out on your own phone; we store no data about you.</p>`,
 };

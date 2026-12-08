@@ -1,35 +1,46 @@
-// Galería: fotos seleccionadas (data.js, con permiso del autor) y últimas publicaciones con #menorcalive (instagram.json)
+// Galería
+//   Seleccionadas:   fotos puestas a mano en data.js (id 'd…') + las publicaciones de @menorcalive (instagram.json → propias)
+//   De la comunidad: fotos en las que han etiquetado a @menorcalive y se ha aceptado la etiqueta (instagram.json → etiquetadas)
+// instagram.json lo genera cada hora la acción "Instagram" (scripts/instagram.mjs); las fotos están copiadas en ig/.
 {
-const A = window.APP, $ = A.$, esc = A.esc, t = A.t;
-const TAG = 'https://www.instagram.com/explore/tags/menorcalive/';
-let modo = 'sel', ultimas = null;
+const A = window.APP, $ = A.$, esc = A.esc, t = A.t, LANG = window.LANG;
+const PERFIL = 'https://www.instagram.com/menorcalive/';
+let modo = 'sel', datos;
 
-const vacio = (titulo, texto) => `<div class="galVacio"><b>${titulo}</b>${texto}<br><br><a class="btn igBtn" style="display:inline-flex" href="${TAG}" target="_blank" rel="noopener">${t('Ver')} #menorcalive ↗</a></div>`;
+const vacio = (titulo, texto) => `<div class="galVacio"><b>${titulo}</b>${texto}<br><br><a class="btn igBtn" style="display:inline-flex" href="${PERFIL}" target="_blank" rel="noopener">${t('Ver')} @menorcalive ↗</a></div>`;
 
-function seleccionadas() {
-  const fotos = A.todasFotos().filter(f => f.id[0] === 'd');
-  if (!fotos.length) return vacio(t('Muy pronto, las mejores fotos'), t('Aquí saldrán las fotos elegidas de #menorcalive, con el nombre de su autor.'));
-  return `<div class="gal">${fotos.slice().reverse().map(f => `<button data-foto="${esc(f.id)}"><img src="${esc(f.src)}" alt="${esc(f.titulo)}" loading="lazy"><small>${A.autorDe(f) ? '@' + esc(A.autorDe(f)) : esc(f.titulo)}</small></button>`).join('')}</div>`;
+async function cargar() {
+  if (datos !== undefined) return datos;
+  try { datos = await fetch('instagram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null); } catch { datos = null; }
+  return datos;
 }
+const fecha = f => f ? new Date(f).toLocaleDateString(LANG, { day: 'numeric', month: 'short' }) : '';
+const celda = (p, i, lista) => `<button data-ig="${lista}:${i}"><img src="${esc(p.img)}" alt="${esc(p.texto || '')}" loading="lazy" onerror="this.parentNode.remove()">${p.video ? '<span class="vid">▶</span>' : ''}${p.autor ? `<small>@${esc(p.autor)}</small>` : ''}</button>`;
 
-async function cargarUltimas() {
-  if (ultimas) return ultimas;
-  try { ultimas = await fetch('instagram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null); } catch { ultimas = null; }
-  return ultimas;
-}
-async function ultimasHtml() {
-  const j = await cargarUltimas(), items = (j && j.items) || [];
-  if (!items.length) return vacio(t('Últimas etiquetadas'), t('Abre Instagram para ver las publicaciones más recientes con #menorcalive.'));
-  return `<div class="gal">${items.map(p => `<a href="${esc(p.permalink)}" target="_blank" rel="noopener"><img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()">${p.video ? '<span class="vid">▶</span>' : ''}</a>`).join('')}</div>
-    <p class="note">${t('Actualizado')}: ${new Date(j.actualizado).toLocaleString(LANG, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${t('Toca una foto para verla en Instagram.')}</p>`;
+function verIg(p) {
+  A.abrirModal(p.autor ? '📷 @' + p.autor : 'Menorca live', `<img src="${esc(p.img)}" alt="${esc(p.texto || '')}">`);
+  const cr = document.querySelector('#modal .credit');
+  if (cr) cr.innerHTML = `${p.texto ? `<div class="igTxt">${esc(p.texto)}</div>` : ''}${fecha(p.fecha)} · <a href="${esc(p.permalink)}" target="_blank" rel="noopener">${t('Ver en Instagram')} ↗</a>`;
 }
 
 window.pintarGaleria = async function () {
   const box = $('#galeria');
   document.querySelectorAll('#galSeg button').forEach(b => b.classList.toggle('on', b.dataset.g === modo));
-  if (modo === 'sel') { box.innerHTML = seleccionadas(); return; }
-  box.innerHTML = `<p class="note">${t('Cargando…')}</p>`;
-  const h = await ultimasHtml(); if (modo === 'ult') box.innerHTML = h;
+  if (datos === undefined) box.innerHTML = `<p class="note">${t('Cargando…')}</p>`;
+  const j = await cargar() || {}, propias = j.propias || [], etiq = j.etiquetadas || [];
+  if (modo === 'sel') {
+    const manuales = A.todasFotos().filter(f => f.id[0] === 'd');
+    if (!manuales.length && !propias.length) { box.innerHTML = vacio(t('Muy pronto, las mejores fotos'), t('Aquí saldrán las fotos que publicamos en @menorcalive, con el nombre de su autor.')); return; }
+    box.innerHTML = `<div class="gal">${propias.map((p, i) => celda(p, i, 'p')).join('')}${manuales.slice().reverse().map(f => `<button data-foto="${esc(f.id)}"><img src="${esc(f.src)}" alt="${esc(f.titulo)}" loading="lazy"><small>${A.autorDe(f) ? '@' + esc(A.autorDe(f)) : esc(f.titulo)}</small></button>`).join('')}</div>`;
+  } else {
+    if (!etiq.length) { box.innerHTML = vacio(t('De la comunidad'), t('Etiqueta a @menorcalive en tu foto de Menorca. Cuando aceptemos la etiqueta, saldrá aquí con tu nombre.')); return; }
+    box.innerHTML = `<div class="gal">${etiq.map((p, i) => celda(p, i, 'e')).join('')}</div>`;
+  }
+  if (j.actualizado) box.insertAdjacentHTML('beforeend', `<p class="note">${t('Actualizado')}: ${new Date(j.actualizado).toLocaleString(LANG, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>`);
 };
 $('#galSeg').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { modo = b.dataset.g; pintarGaleria(); } });
+$('#galeria').addEventListener('click', e => {
+  const b = e.target.closest('[data-ig]'); if (!b) return;
+  const [l, i] = b.dataset.ig.split(':'); verIg((l === 'p' ? datos.propias : datos.etiquetadas)[+i]);
+});
 }
