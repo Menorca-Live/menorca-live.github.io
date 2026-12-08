@@ -19,6 +19,8 @@ Necesita dos secretos en *Settings → Secrets and variables → Actions*: `ANDR
 
 Las últimas fotos con #menorcalive (`instagram.json`) las trae `scripts/instagram.mjs` cada hora si existen los secretos `IG_TOKEN` e `IG_USER_ID` (API de Instagram, cuenta profesional).
 
+La agenda de Planes (`agenda.js`) lee `agenda.json`, que el flujo **Agenda** (`scripts/agenda.mjs`) prepara cada mañana con los actos de los próximos 31 días de ocioenmenorca.com (solo nombre, fecha, lugar, pueblo y tipo, más el enlace a la ficha original). Tenimpla y las webs de los ayuntamientos no se leen de forma automática porque su robots.txt no lo permite.
+
 La previsión (`tiempo.js`) se guarda una hora en el móvil. Si Open-Meteo no responde, la app usa `tiempo.json`, una copia que el flujo **Tiempo** (`scripts/tiempo.mjs`) prepara cada 3 horas desde Open-Meteo o, si falla, desde MET Noruega (sin olas: MET no cubre el Mediterráneo).
 
 Los vídeos de la galería se copian a `ig/` (los 12 más recientes, reducidos a 720 px con ffmpeg).

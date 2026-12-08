@@ -103,6 +103,20 @@ window.IDEAS = [
     d: { es: 'Menorca tiene cielos muy oscuros. En la pestaña Sol tienes la luna y cuándo se ve la Vía Láctea.', en: 'Menorca has very dark skies. The Sun tab shows the moon and when the Milky Way is visible.' } },
   { ico: 'party-popper', con: 'siempre', meses: [6, 6], n: { es: 'Fiestas de Sant Joan', en: 'Sant Joan festival' }, z: 'Ciutadella', ll: [40.0017, 3.8389],
     d: { es: 'A finales de junio, caballos y jinetes llenan Ciutadella en la fiesta más famosa de la isla.', en: 'At the end of June, horses and riders fill Ciutadella for the island\'s most famous festival.' } },
+  { ico: 'party-popper', con: 'noche', meses: [7, 9], n: { es: 'Fiestas de los pueblos', en: 'Village festivals' }, z: { es: 'Toda la isla', en: 'All over the island' },
+    d: { es: 'De julio a septiembre cada pueblo tiene su fiesta con caballos, el jaleo en la plaza y verbena por la noche. En la Agenda de esta pestaña salen las fechas.', en: 'From July to September each town holds its festival: horses, the "jaleo" in the square and a dance at night. Dates show up in the Agenda on this tab.' } },
+  { ico: 'store', con: 'noche', meses: [6, 9], n: { es: 'Mercados artesanales de verano', en: 'Summer craft markets' }, z: { es: 'Varios pueblos', en: 'Several towns' },
+    d: { es: 'En verano casi cada noche hay mercadillo de artesanía en algún pueblo: bisutería, cerámica, quesos y productos de la isla. Un paseo tranquilo después de la playa.', en: 'In summer there is a craft market in some town almost every evening: jewellery, pottery, cheese and local produce. A relaxed stroll after the beach.' } },
+  { ico: 'shopping-basket', con: 'siempre', meses: [12, 12], n: { es: 'Mercados de Navidad', en: 'Christmas markets' }, z: { es: 'Alaior, Es Castell, Ciutadella…', en: 'Alaior, Es Castell, Ciutadella…' },
+    d: { es: 'En diciembre las plazas se llenan de casetas, música a la hora del vermut y visitas de Papá Noel. Buen plan de tarde aunque no haga tiempo de playa.', en: 'In December the town squares fill with stalls, music at aperitif time and visits from Father Christmas. A good afternoon plan when it\'s not beach weather.' } },
+  { ico: 'church', con: 'noche', meses: [12, 12], n: { es: 'Navidad menorquina: belenes y Sibil·la', en: 'Menorcan Christmas: nativity scenes and the Sibyl' }, z: { es: 'Iglesias de la isla', en: 'Island churches' },
+    d: { es: 'La noche del 24 se canta el Cant de la Sibil·la, una tradición medieval, en varias iglesias. Antes y después de Navidad, muchas parroquias montan belenes grandes que se pueden visitar.', en: 'On the night of the 24th the medieval Song of the Sibyl is sung in several churches. Around Christmas many parishes set up large nativity scenes you can visit.' } },
+  { ico: 'drama', con: 'noche', n: { es: 'Teatro o concierto en Maó', en: 'A play or concert in Maó' }, z: 'Maó', ll: [39.8883, 4.2620],
+    d: { es: 'El Teatre Principal de Maó es el teatro de ópera más antiguo de España y sigue con programación todo el año. El Orfeó Maonès y el Ateneu también organizan actos casi cada semana.', en: 'Maó\'s Teatre Principal is the oldest opera house in Spain and still runs a full programme all year. The Orfeó Maonès and the Ateneu also host events almost every week.' } },
+  { ico: 'hammer', con: 'siempre', n: { es: 'Centre Artesanal de Menorca', en: 'Menorca Craft Centre' }, z: 'Es Mercadal', ll: [39.9905, 4.0905],
+    d: { es: 'Muestra de la artesanía de la isla, con talleres para familias en vacaciones. Bajo techo, así que sirve también en días de lluvia.', en: 'A showcase of the island\'s crafts, with family workshops during the holidays. It\'s indoors, so it works on rainy days too.' } },
+  { ico: 'sailboat', con: 'siempre', n: { es: 'Thalassa, el mar de Es Castell', en: 'Thalassa, Es Castell\'s sea heritage' }, z: 'Es Castell', ll: [39.8775, 4.2935],
+    d: { es: 'Centro dedicado a la tradición marinera de la isla, en Es Castell. Algunos fines de semana hay conciertos pequeños. Después se puede cenar en el puerto.', en: 'A centre about the island\'s seafaring tradition, in Es Castell. Some weekends it hosts small concerts. Then have dinner by the harbour.' } },
 ];
 
 /* ---------- utilidades ---------- */
@@ -298,8 +312,9 @@ window.pintarPlanes = async function () {
   const filaIdea = ({ p, i }, n) => `<button class="row plIdea" data-idea="${i}"${n >= 4 ? ' hidden' : ''}><span class="plIco">${ICO(p.ico)}</span><div><b>${esc(tx(p.n))}</b><span>${esc(tx(p.z))} · ${t(CON[p.con])}</span></div></button>`;
   const bloqueIdeas = `<div class="sec"><h3>${ICO('lightbulb')} ${t('Ideas para Menorca')}</h3></div>
     <div class="list" id="plIdeas">${ideas.map(filaIdea).join('')}</div>${ideas.length > 4 ? `<button class="btn alt" id="plMasIdeas">${t('Ver más ideas')} (${ideas.length - 4})</button>` : ''}`;
-  box.innerHTML = resumen(c) + mejor + (malDia ? bloqueMal + todas : todas + bloqueMal) + bloqueIdeas +
+  box.innerHTML = resumen(c) + mejor + '<div id="plAgenda"></div>' + (malDia ? bloqueMal + todas : todas + bloqueMal) + bloqueIdeas +
     `<p class="note">${t('Las notas usan la media de viento de 10 a 18 h, las olas máximas de cada costa y la probabilidad de lluvia. Los horarios cambian según la temporada: compruébalos antes de ir.')}</p>`;
+  window.pintarAgenda && pintarAgenda();
 };
 
 $('#plDias').addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (b) { dia = +b.dataset.pd; pintarPlanes(); } });

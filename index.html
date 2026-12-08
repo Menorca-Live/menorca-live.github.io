@@ -287,6 +287,13 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 .plLink{display:inline-block;margin:10px 0 0 42px;color:var(--sea);font-weight:700;text-decoration:none;font-size:15px}
 .plSub{margin:12px 0 8px;font-size:15px}
 .plIdea{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.plIdea[hidden]{display:none}.plIdea div{flex:1;min-width:0}.plIdea b{display:block}.plIdea span:not(.plIco){color:var(--soft);font-size:13.5px}#plMasIdeas{width:100%;margin-top:8px}.plBotones{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.plBotones .btn{margin:0;flex:1}.plMal{text-decoration:none;color:inherit}.plMal .plIco{font-size:24px}.plMal small{color:var(--sea);font-weight:700}
+/* agenda (agenda.js) */
+.agTira{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px;scrollbar-width:none}.agTira::-webkit-scrollbar{display:none}
+.agDia{flex:none;width:52px;min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:6px 0}
+.agDia small{font-size:11.5px;color:var(--soft);text-transform:capitalize}.agDia b{font-size:18px}.agDia i{font-style:normal;color:var(--tq);font-size:12px;line-height:1;min-height:12px;letter-spacing:1px}
+.agDia.vacio b{opacity:.45}.agDia.on{border-color:var(--tq);background:var(--tq);color:#06232a}.agDia.on small,.agDia.on i{color:#06232a}
+.agActo{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.agActo div{flex:1;min-width:0}.agActo b{display:block;line-height:1.25}.agActo span:not(.plIco){color:var(--soft);font-size:13.5px}.agActo .plIco{font-size:24px}
+.agMas{width:100%;margin-top:8px}.agCurso{margin-top:8px}.agCurso summary{cursor:pointer;color:var(--soft);font-weight:600;padding:8px 2px;min-height:44px;display:flex;align-items:center;gap:6px}
 .plNo{margin-top:10px}.plNo summary{cursor:pointer;color:var(--soft);font-weight:600;padding:8px 2px;min-height:44px}
 #v-noche .note,#v-noche .soft{color:#a8b3cf}
 #v-noche .row,#v-noche .when2 div{background:#ffffff0d;border-color:#ffffff1f;color:#e8ecf6}
@@ -452,6 +459,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 <script src="galeria.js"></script>
 <script src="viaje.js"></script>
 <script src="planes.js"></script>
+<script src="agenda.js"></script>
 <script src="about.js"></script>
 <script>
 {

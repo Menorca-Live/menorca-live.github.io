@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.5.0', FECHA = '2026-12-08';
+const VERSION = '1.6.0', FECHA = '2026-12-08';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.6.0', f: '2026-12-08', es: ['Agenda en Planes: un mini calendario con lo que hay en Menorca los próximos días (conciertos, mercados, fiestas, actos para niños…), que se actualiza cada día.', 'Más ideas: mercados de Navidad y de verano, fiestas de los pueblos, teatro en Maó, el Centre Artesanal y más.'],
+    en: ['What\'s on, in Plans: a mini calendar of what\'s happening in Menorca over the next few days (concerts, markets, festivals, kids\' events…), updated daily.', 'More ideas: Christmas and summer markets, village festivals, theatre in Maó, the Craft Centre and more.'] },
   { v: '1.5.0', f: '2026-12-08', es: ['Los vídeos de la galería se reproducen solos.', 'La previsión se guarda una hora en el móvil y, si Open-Meteo no responde, sale de una copia de respaldo (Open-Meteo o MET Noruega).', 'Ideas de qué hacer en Menorca, en la pestaña Planes.', 'Mapa más limpio: zonas en un solo botón y controles con iconos.', 'Iconos nuevos, todos del mismo estilo.', 'Sin pantalla de entrada: la app abre directamente en el mapa.', 'Abre más rápido: el reproductor de las cámaras solo se carga cuando lo usas, y la animación del viento es más ligera.'],
     en: ['Gallery videos play on their own.', 'The forecast is kept on your phone for an hour and, if Open-Meteo doesn\'t answer, comes from a backup copy (Open-Meteo or MET Norway).', 'Ideas for things to do in Menorca, in the Plans tab.', 'Cleaner map: areas in a single button and icon controls.', 'New icons, all in the same style.', 'No welcome screen: the app opens straight on the map.', 'Faster to open: the camera player only loads when you use it, and the wind animation is lighter.'] },
   { v: '1.4.1', f: '2026-12-08', es: ['Nuestra cuenta de Instagram es @menorca.live: enlaces corregidos.'],

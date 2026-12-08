@@ -1,0 +1,31 @@
+name: Agenda
+# Una vez al día: próximos actos de Menorca -> agenda.json (mini calendario de Planes)
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: agenda
+  cancel-in-progress: false
+jobs:
+  agenda:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Madrid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/agenda.mjs
+      - name: Guardar
+        run: |
+          git config user.name "agenda-bot"
+          git config user.email "agenda-bot@users.noreply.github.com"
+          git add agenda.json scripts/agenda-leidos.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Agenda actualizada"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
