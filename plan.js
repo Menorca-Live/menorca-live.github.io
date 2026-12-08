@@ -99,7 +99,7 @@ window.planear = async function (p) {
     </div>
     <p class="note">${ev.extra[0]}: ${hm(ev.extra[1])}. ${modoPlan === 'atardecer' ? t('La línea naranja del mapa marca por dónde se pone el sol.') : t('La línea naranja del mapa marca por dónde sale el sol.')}</p>
     <div class="sec"><h3>${t('Salgo desde')}</h3></div>
-    <div class="desde">${rapidos.map(x => `<button data-o="${PUEBLOS.indexOf(x)}" class="${!origen.gps && origen.nombre === x.nombre ? 'on' : ''}">${esc(x.nombre)}</button>`).join('')}<button data-o="gps" class="${origen.gps ? 'on' : ''}">📍 ${t('Aquí')}</button>
+    <div class="desde">${rapidos.map(x => `<button data-o="${PUEBLOS.indexOf(x)}" class="${!origen.gps && origen.nombre === x.nombre ? 'on' : ''}">${esc(x.nombre)}</button>`).join('')}<button data-o="gps" class="${origen.gps ? 'on' : ''}">${ICO('navigation')} ${t('Aquí')}</button>
       <select id="pFrom" aria-label="${t('Otro pueblo')}"><option value="">${t('Otro pueblo')}…</option>${PUEBLOS.map((x, i) => RAPIDOS.includes(x.nombre) ? '' : `<option value="${i}" ${!origen.gps && origen.nombre === x.nombre ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></div>
     <div id="pRuta"><p class="note">${t('Calculando la ruta…')}</p></div>
     <div class="sec"><h3>${t('Últimas fotos en Instagram')}</h3></div>
@@ -133,7 +133,7 @@ window.planear = async function (p) {
       ? (llegaSol ? `<span>${t('Para la golden hour ya no llegas')}</span><b>${t('Si sales ya, llegas a las')} ${hm(llegada)}</b><span>${modoPlan === 'atardecer' ? t('El sol se pone a las') : t('El sol sale a las')} ${hm(ev.sol)}: ${t('lo verás por los pelos.')}</span>`
                   : `<span>${t('No llegas a tiempo')}</span><b>${t('Llegarías a las')} ${hm(llegada)}</b><span>${t('Mira abajo las opciones más cercanas.')}</span>`)
       : `<span>${t('Para llegar a la golden hour')} ${dia}</span><b>${t('Sal antes de las')} ${hm(salida)}</b><span>${t('Llegas a las')} ${hm(new Date(ev.objetivo - MARGEN * 60000))}, ${MARGEN} min ${t('de margen')}.</span>`}</div>
-    <div class="trip"><span>🚗 ${fmtMin(r.coche)} · ${r.km.toFixed(1)} km</span>${r.pie ? `<span>🚶 ${fmtMin(r.pie)} ${t('andando')} (~${Math.round(r.pieM * 1.3)} m)</span>` : `<span>🚶 ${t('Se llega casi en coche')}</span>`}<span>${t('Desde')} ${esc(origen.nombre)}</span></div>
+    <div class="trip"><span>${ICO('car')} ${fmtMin(r.coche)} · ${r.km.toFixed(1)} km</span>${r.pie ? `<span>${ICO('person-standing')} ${fmtMin(r.pie)} ${t('andando')} (~${Math.round(r.pieM * 1.3)} m)</span>` : `<span>${ICO('person-standing')} ${t('Se llega casi en coche')}</span>`}<span>${t('Desde')} ${esc(origen.nombre)}</span></div>
     <p class="note">${r.aprox ? t('Sin conexión con el servicio de rutas: tiempo estimado en línea recta.') : r.park ? t('Tiempo en coche sin tráfico hasta el aparcamiento, y desde allí a pie.') : t('Tiempo en coche sin tráfico (OpenStreetMap). El tramo a pie va desde la carretera más cercana.')}</p>
     <a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${origen.lat},${origen.lon}&destination=${dest.lat},${dest.lon}&travelmode=driving">${t('Cómo llegar (Google Maps)')}</a>`;
 
@@ -143,6 +143,6 @@ window.planear = async function (p) {
     .map(a => ({ ...a, golden: a.sal >= new Date(), sol: a.lleg < a.e.sol }))
     .sort((a, b) => (b.golden - a.golden) || (b.sol - a.sol) || (a.mins - b.mins)).slice(0, 5);
   $('#pAltHint').textContent = `${t('desde')} ${origen.nombre}`;
-  $('#pAlt').innerHTML = alts.map(a => `<div class="row" data-plan="${MIRA.indexOf(a.m)}" style="cursor:pointer"><span class="dot" style="background:${a.golden ? '#2a9a5c' : a.sol ? '#e8a33b' : '#d0533f'}"></span><div><b>${esc(a.m.nombre)}</b><span>🚗 ${fmtMin(a.coche)}${a.pie ? ` + 🚶 ${fmtMin(a.pie)}` : ''}</span></div><div class="r">${a.golden ? `<span class="ok">${t('Sal a las')} ${hm(a.sal)}</span>` : a.sol ? `<span>${t('Llegas')} ${hm(a.lleg)}</span>` : `<span class="bad">${t('No llegas')}</span>`}<br><span style="color:var(--soft)">${t('Sol')} ${hm(a.e.sol)}</span></div></div>`).join('');
+  $('#pAlt').innerHTML = alts.map(a => `<div class="row" data-plan="${MIRA.indexOf(a.m)}" style="cursor:pointer"><span class="dot" style="background:${a.golden ? '#2a9a5c' : a.sol ? '#e8a33b' : '#d0533f'}"></span><div><b>${esc(a.m.nombre)}</b><span>${ICO('car')} ${fmtMin(a.coche)}${a.pie ? ` + ${ICO('person-standing')} ${fmtMin(a.pie)}` : ''}</span></div><div class="r">${a.golden ? `<span class="ok">${t('Sal a las')} ${hm(a.sal)}</span>` : a.sol ? `<span>${t('Llegas')} ${hm(a.lleg)}</span>` : `<span class="bad">${t('No llegas')}</span>`}<br><span style="color:var(--soft)">${t('Sol')} ${hm(a.e.sol)}</span></div></div>`).join('');
 };
 }

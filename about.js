@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.4.1', FECHA = '2026-12-08';
+const VERSION = '1.5.0', FECHA = '2026-12-08';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.5.0', f: '2026-12-08', es: ['Los vídeos de la galería se reproducen solos.', 'La previsión se guarda una hora en el móvil y, si Open-Meteo no responde, sale de una copia de respaldo (Open-Meteo o MET Noruega).', 'Ideas de qué hacer en Menorca, en la pestaña Planes.', 'Mapa más limpio: zonas en un solo botón y controles con iconos.', 'Iconos nuevos, todos del mismo estilo.', 'Sin pantalla de entrada: la app abre directamente en el mapa.', 'Abre más rápido: el reproductor de las cámaras solo se carga cuando lo usas, y la animación del viento es más ligera.'],
+    en: ['Gallery videos play on their own.', 'The forecast is kept on your phone for an hour and, if Open-Meteo doesn\'t answer, comes from a backup copy (Open-Meteo or MET Norway).', 'Ideas for things to do in Menorca, in the Plans tab.', 'Cleaner map: areas in a single button and icon controls.', 'New icons, all in the same style.', 'No welcome screen: the app opens straight on the map.', 'Faster to open: the camera player only loads when you use it, and the wind animation is lighter.'] },
   { v: '1.4.1', f: '2026-12-08', es: ['Nuestra cuenta de Instagram es @menorca.live: enlaces corregidos.'],
     en: ['Our Instagram account is @menorca.live: links fixed.'] },
   { v: '1.4.0', f: '2026-12-08', es: ['Galería conectada a Instagram: Seleccionadas (nuestras publicaciones) y De la comunidad (fotos en las que nos etiquetáis y aceptamos).'],
@@ -59,6 +61,7 @@ function abrir() {
     <p><a href="privacidad.html" target="_blank" rel="noopener">privacidad.html ↗</a></p>
     <h3>${t('Contacto')}</h3>
     <p>Rubén Díaz · <a href="mailto:menorcalive@gmail.com">menorcalive@gmail.com</a><br>Instagram: <a href="https://www.instagram.com/menorca.live/" target="_blank" rel="noopener">@menorca.live</a></p>
+    ${/Android/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches && !document.referrer.startsWith('android-app://') ? `<p><a class="btn" href="https://github.com/Menorca-Live/menorca-live.github.io/releases/latest/download/menorca-live.apk">${t('Descargar la app para Android')}</a></p>` : ''}
     <p style="opacity:.7;font-size:13px">${t('Los datos del tiempo son previsiones: antes de meterte en el mar o en la montaña, mira los avisos oficiales.')}</p>
   </div>`;
   A.abrirModal(t('Acerca de'), html);
@@ -86,7 +89,7 @@ async function mirarVersion() {
     const txt = await fetch('about.js?v=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '');
     const m = txt.match(/VERSION = '([\d.]+)'/); if (!m || cmp(m[1], VERSION) <= 0 || avisada === m[1]) return;
     avisada = m[1];
-    banner(`✨ ${t('Hay una versión nueva')} (${m[1]}) · <b>${t('Actualizar')}</b>`, async () => {
+    banner(`${ICO('sparkles')} ${t('Hay una versión nueva')} (${m[1]}) · <b>${t('Actualizar')}</b>`, async () => {
       try { const r = await navigator.serviceWorker?.getRegistration(); await r?.update(); } catch {}
       location.reload();
     });
@@ -97,7 +100,7 @@ setInterval(mirarVersion, 30 * 60 * 1000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') mirarVersion(); });
 try {
   const vista = localStorage.getItem('version-vista');
-  if (vista && cmp(VERSION, vista) > 0) setTimeout(() => banner(`🎉 ${t('Actualizado a la versión')} ${VERSION} · <b>${t('Ver novedades')}</b>`, abrir), 2500);
+  if (vista && cmp(VERSION, vista) > 0) setTimeout(() => banner(`${ICO('party-popper')} ${t('Actualizado a la versión')} ${VERSION} · <b>${t('Ver novedades')}</b>`, abrir), 2500);
   localStorage.setItem('version-vista', VERSION);
 } catch {}
 window.mirarVersion = mirarVersion;

@@ -1,0 +1,32 @@
+name: Tiempo
+# Cada 3 horas: copia de respaldo de la previsión -> tiempo.json
+# (Open-Meteo y, si falla, MET Noruega). La app la usa si no puede pedir la previsión ella misma.
+on:
+  schedule:
+    - cron: '41 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tiempo
+  cancel-in-progress: false
+jobs:
+  tiempo:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Madrid
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/tiempo.mjs
+      - name: Guardar
+        run: |
+          git config user.name "tiempo-bot"
+          git config user.email "tiempo-bot@users.noreply.github.com"
+          git add tiempo.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Previsión de respaldo"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1

@@ -347,6 +347,13 @@ const R = [
 ["Cargar el mapa de Windy","Load the Windy map","Carregar el mapa de Windy","Windy-Karte laden","Carica la mappa di Windy","Charger la carte Windy"],
 ["Es un servicio externo y puede usar sus propias cookies.","It's an external service and may use its own cookies.","És un servei extern i pot fer servir les seves pròpies galetes.","Externer Dienst, kann eigene Cookies setzen.","È un servizio esterno e può usare i propri cookie.","C'est un service externe qui peut utiliser ses propres cookies."],
 ["Casitas blancas junto al mar","Little white houses by the sea","Casetes blanques vora la mar","Weiße Häuschen am Meer","Casette bianche sul mare","Petites maisons blanches au bord de la mer"],
+["Ideas para Menorca","Ideas for Menorca","Idees per a Menorca","Ideen für Menorca","Idee per Minorca","Idées pour Minorque"],
+["Ver más ideas","More ideas","Veure més idees","Mehr Ideen","Altre idee","Plus d'idées"],
+["Con buen tiempo","On a sunny day","Amb bon temps","Bei schönem Wetter","Con il bel tempo","Par beau temps"],
+["Cualquier día","Any day","Qualsevol dia","An jedem Tag","Qualsiasi giorno","N'importe quel jour"],
+["De noche","At night","De nit","Nachts","Di notte","La nuit"],
+["Ver en el mapa","Show on the map","Veure al mapa","Auf der Karte zeigen","Vedi sulla mappa","Voir sur la carte"],
+["Cómo llegar","Directions","Com arribar-hi","Route","Come arrivare","Itinéraire"],
 ];
 const D = {};
 IDIOMAS.slice(1).forEach((l, j) => { D[l] = {}; R.forEach(r => D[l][r[0]] = r[j + 1]); });

@@ -14,47 +14,47 @@
 const A = window.APP, $ = A.$, esc = A.esc, t = A.t, LANG = window.LANG, PLAYAS = window.PLAYAS;
 
 window.ACTIVIDADES = [
-  { id: 'snorkel', ico: '🤿', n: { es: 'Snorkel', en: 'Snorkelling', ca: 'Snorkel', de: 'Schnorcheln', it: 'Snorkeling', fr: 'Snorkeling' },
+  { id: 'snorkel', ico: 'rectangle-goggles', n: { es: 'Snorkel', en: 'Snorkelling', ca: 'Snorkel', de: 'Schnorcheln', it: 'Snorkeling', fr: 'Snorkeling' },
     d: { es: 'Agua clara en las calas resguardadas.', en: 'Clear water in the sheltered coves.', ca: 'Aigua clara a les cales arrecerades.', de: 'Klares Wasser in geschützten Buchten.', it: 'Acqua limpida nelle cale riparate.', fr: 'Eau claire dans les criques abritées.' },
     ideal: { viento: [0, 18], ola: .4, lluvia: 30, temp: [20, 40], agua: 21 }, vale: { viento: [0, 25], ola: .7, lluvia: 50, temp: [16, 40], agua: 17 },
     busca: 'snorkel', donde: 'costa', mar: true, meses: [5, 10] },
-  { id: 'paddle', ico: '🏄', n: { es: 'Paddle surf', en: 'Paddleboarding', ca: 'Paddle surf', de: 'Stand-up-Paddling', it: 'Paddle surf', fr: 'Paddle' },
+  { id: 'paddle', ico: 'waves', n: { es: 'Paddle surf', en: 'Paddleboarding', ca: 'Paddle surf', de: 'Stand-up-Paddling', it: 'Paddle surf', fr: 'Paddle' },
     d: { es: 'Necesita mar plano y poco viento.', en: 'Needs flat water and little wind.', ca: 'Necessita mar plana i poc vent.', de: 'Braucht flaches Wasser und wenig Wind.', it: 'Serve mare piatto e poco vento.', fr: 'Il faut une mer plate et peu de vent.' },
     ideal: { viento: [0, 12], ola: .3, lluvia: 30, temp: [18, 40] }, vale: { viento: [0, 18], ola: .5, lluvia: 50, temp: [14, 40] },
     busca: 'alquiler paddle surf', donde: 'costa', mar: true, tierra: true, meses: [5, 10] },
-  { id: 'kayak', ico: '🛶', n: { es: 'Kayak', en: 'Kayaking', ca: 'Caiac', de: 'Kajak', it: 'Kayak', fr: 'Kayak' },
+  { id: 'kayak', ico: 'kayak', n: { es: 'Kayak', en: 'Kayaking', ca: 'Caiac', de: 'Kajak', it: 'Kayak', fr: 'Kayak' },
     d: { es: 'Llega a calas que solo se ven desde el mar.', en: 'Reach coves you can only see from the sea.', ca: 'Arriba a cales que només es veuen des de la mar.', de: 'Buchten, die man nur vom Meer aus sieht.', it: 'Arriva a cale che si vedono solo dal mare.', fr: 'Des criques visibles seulement depuis la mer.' },
     ideal: { viento: [0, 15], ola: .5, lluvia: 30, temp: [16, 40] }, vale: { viento: [0, 22], ola: .8, lluvia: 50, temp: [12, 40] },
     busca: 'kayak', donde: 'costa', mar: true, tierra: true, meses: [4, 10] },
-  { id: 'buceo', ico: '🐠', n: { es: 'Buceo', en: 'Scuba diving', ca: 'Busseig', de: 'Tauchen', it: 'Immersioni', fr: 'Plongée' },
+  { id: 'buceo', ico: 'fish', n: { es: 'Buceo', en: 'Scuba diving', ca: 'Busseig', de: 'Tauchen', it: 'Immersioni', fr: 'Plongée' },
     d: { es: 'Con neopreno vale casi todo el año si el mar deja.', en: 'With a wetsuit it works most of the year if the sea allows.', ca: 'Amb neoprè val gairebé tot l\'any si la mar ho permet.', de: 'Mit Neopren fast ganzjährig, wenn das Meer mitspielt.', it: 'Con la muta va bene quasi tutto l\'anno se il mare lo permette.', fr: 'Avec une combinaison, presque toute l\'année si la mer le permet.' },
     ideal: { viento: [0, 25], ola: .8, lluvia: 60 }, vale: { viento: [0, 32], ola: 1.2, lluvia: 80 },
     busca: 'centro de buceo', donde: 'costa', mar: true, meses: [4, 11] },
-  { id: 'barco', ico: '⛵', n: { es: 'Excursión en barco', en: 'Boat trip', ca: 'Excursió en barca', de: 'Bootsausflug', it: 'Gita in barca', fr: 'Sortie en bateau' },
+  { id: 'barco', ico: 'sailboat', n: { es: 'Excursión en barco', en: 'Boat trip', ca: 'Excursió en barca', de: 'Bootsausflug', it: 'Gita in barca', fr: 'Sortie en bateau' },
     d: { es: 'Vuelta a las calas o alquiler de barca sin titulación.', en: 'Cove tours or license-free boat hire.', ca: 'Volta a les cales o lloguer de barca sense títol.', de: 'Buchtentouren oder führerscheinfreie Boote.', it: 'Giro delle cale o barca senza patente.', fr: 'Tour des criques ou bateau sans permis.' },
     ideal: { viento: [0, 20], ola: .6, lluvia: 30, temp: [18, 40] }, vale: { viento: [0, 28], ola: 1, lluvia: 50, temp: [14, 40] },
     busca: 'excursiones en barco', donde: 'costa', mar: true, meses: [5, 10] },
-  { id: 'vela', ico: '🌬️', n: { es: 'Windsurf y vela', en: 'Windsurfing & sailing', ca: 'Windsurf i vela', de: 'Windsurfen & Segeln', it: 'Windsurf e vela', fr: 'Planche à voile et voile' },
+  { id: 'vela', ico: 'wind', n: { es: 'Windsurf y vela', en: 'Windsurfing & sailing', ca: 'Windsurf i vela', de: 'Windsurfen & Segeln', it: 'Windsurf e vela', fr: 'Planche à voile et voile' },
     d: { es: 'La bahía de Fornells: agua tranquila y viento constante.', en: 'Fornells bay: calm water and steady wind.', ca: 'La badia de Fornells: aigua tranquil·la i vent constant.', de: 'Bucht von Fornells: ruhiges Wasser, konstanter Wind.', it: 'Baia di Fornells: acqua calma e vento costante.', fr: 'Baie de Fornells : eau calme et vent régulier.' },
     ideal: { viento: [15, 32], lluvia: 40, temp: [16, 40] }, vale: { viento: [10, 40], lluvia: 60, temp: [12, 40] },
     busca: 'windsurf Fornells', donde: { es: 'Bahía de Fornells', en: 'Fornells bay', ca: 'Badia de Fornells', de: 'Bucht von Fornells', it: 'Baia di Fornells', fr: 'Baie de Fornells' }, meses: [4, 10] },
-  { id: 'caballo', ico: '🐎', n: { es: 'Ruta a caballo', en: 'Horse riding', ca: 'Ruta a cavall', de: 'Ausritt', it: 'Passeggiata a cavallo', fr: 'Balade à cheval' },
+  { id: 'caballo', ico: 'paw-print', n: { es: 'Ruta a caballo', en: 'Horse riding', ca: 'Ruta a cavall', de: 'Ausritt', it: 'Passeggiata a cavallo', fr: 'Balade à cheval' },
     d: { es: 'Por el Camí de Cavalls, con caballo menorquín.', en: 'Along the Camí de Cavalls on a Menorcan horse.', ca: 'Pel Camí de Cavalls, amb cavall menorquí.', de: 'Auf dem Camí de Cavalls mit Menorca-Pferden.', it: 'Sul Camí de Cavalls con cavallo minorchino.', fr: 'Sur le Camí de Cavalls, avec un cheval minorquin.' },
     ideal: { viento: [0, 35], lluvia: 30, temp: [10, 29] }, vale: { viento: [0, 45], lluvia: 50, temp: [6, 33] },
     busca: 'rutas a caballo', donde: { es: 'Sobre todo en la zona de Ciutadella', en: 'Mostly around Ciutadella', ca: 'Sobretot a la zona de Ciutadella', de: 'Vor allem bei Ciutadella', it: 'Soprattutto nella zona di Ciutadella', fr: 'Surtout autour de Ciutadella' } },
-  { id: 'parapente', ico: '🪂', n: { es: 'Parapente', en: 'Paragliding', ca: 'Parapent', de: 'Gleitschirmfliegen', it: 'Parapendio', fr: 'Parapente' },
+  { id: 'parapente', ico: 'wind-arrow-up', n: { es: 'Parapente', en: 'Paragliding', ca: 'Parapent', de: 'Gleitschirmfliegen', it: 'Parapendio', fr: 'Parapente' },
     d: { es: 'Vuelos biplaza con pilotos locales. Confírmalo antes: depende mucho del viento.', en: 'Tandem flights with local pilots. Check first: it depends a lot on the wind.', ca: 'Vols biplaça amb pilots locals. Confirma-ho abans: depèn molt del vent.', de: 'Tandemflüge mit lokalen Piloten. Vorher fragen: stark windabhängig.', it: 'Voli biposto con piloti locali. Chiedi prima: dipende molto dal vento.', fr: 'Vols biplace avec des pilotes locaux. Vérifie avant : ça dépend beaucoup du vent.' },
     ideal: { viento: [8, 20], rachas: 30, lluvia: 10, temp: [8, 34] }, vale: { viento: [5, 25], rachas: 38, lluvia: 25, temp: [5, 36] },
     busca: 'parapente', donde: { es: 'Despegues en el centro, como Monte Toro', en: 'Take-offs inland, such as Monte Toro', ca: 'Enlairaments al centre, com Monte Toro', de: 'Startplätze im Inland, z. B. Monte Toro', it: 'Decolli nell\'entroterra, come Monte Toro', fr: 'Décollages à l\'intérieur, comme le Monte Toro' } },
-  { id: 'cami', ico: '🥾', n: { es: 'Caminar el Camí de Cavalls', en: 'Hike the Camí de Cavalls', ca: 'Caminar el Camí de Cavalls', de: 'Wandern auf dem Camí de Cavalls', it: 'Camminare sul Camí de Cavalls', fr: 'Randonnée sur le Camí de Cavalls' },
+  { id: 'cami', ico: 'footprints', n: { es: 'Caminar el Camí de Cavalls', en: 'Hike the Camí de Cavalls', ca: 'Caminar el Camí de Cavalls', de: 'Wandern auf dem Camí de Cavalls', it: 'Camminare sul Camí de Cavalls', fr: 'Randonnée sur le Camí de Cavalls' },
     d: { es: 'Elige un tramo de la costa resguardada. Las etapas están en el mapa.', en: 'Pick a stretch on the sheltered coast. The stages are on the map.', ca: 'Tria un tram de la costa arrecerada. Les etapes són al mapa.', de: 'Wähle einen Abschnitt an der geschützten Küste. Die Etappen sind auf der Karte.', it: 'Scegli un tratto della costa riparata. Le tappe sono sulla mappa.', fr: 'Choisis un tronçon sur la côte abritée. Les étapes sont sur la carte.' },
     ideal: { viento: [0, 40], lluvia: 30, temp: [8, 27] }, vale: { viento: [0, 55], lluvia: 50, temp: [4, 31] },
     donde: 'costa' },
-  { id: 'bici', ico: '🚴', n: { es: 'Bici', en: 'Cycling', ca: 'Bici', de: 'Radfahren', it: 'Bici', fr: 'Vélo' },
+  { id: 'bici', ico: 'bike', n: { es: 'Bici', en: 'Cycling', ca: 'Bici', de: 'Radfahren', it: 'Bici', fr: 'Vélo' },
     d: { es: 'Carreteras tranquilas entre pueblos y caminos rurales.', en: 'Quiet roads between villages and country lanes.', ca: 'Carreteres tranquil·les entre pobles i camins rurals.', de: 'Ruhige Straßen und Feldwege.', it: 'Strade tranquille tra paesi e sentieri di campagna.', fr: 'Routes calmes entre villages et chemins ruraux.' },
     ideal: { viento: [0, 25], lluvia: 20, temp: [10, 28] }, vale: { viento: [0, 35], lluvia: 40, temp: [6, 32] },
     busca: 'alquiler bicicletas' },
-  { id: 'talaiots', ico: '🗿', n: { es: 'Poblados talayóticos', en: 'Talayotic sites', ca: 'Poblats talaiòtics', de: 'Talayotische Stätten', it: 'Villaggi talaiotici', fr: 'Sites talayotiques' },
+  { id: 'talaiots', ico: 'stone', n: { es: 'Poblados talayóticos', en: 'Talayotic sites', ca: 'Poblats talaiòtics', de: 'Talayotische Stätten', it: 'Villaggi talaiotici', fr: 'Sites talayotiques' },
     d: { es: 'Navetas, taulas y talayots: con nubes la luz es mejor.', en: 'Navetas, taulas and talayots: clouds give better light.', ca: 'Navetes, taules i talaiots: amb núvols la llum és millor.', de: 'Navetas, Taulas und Talayots: Wolken geben besseres Licht.', it: 'Navetas, taulas e talaiots: con le nuvole la luce è migliore.', fr: 'Navetas, taulas et talayots : avec des nuages la lumière est meilleure.' },
     ideal: { viento: [0, 50], lluvia: 40, temp: [6, 30] }, vale: { viento: [0, 65], lluvia: 60, temp: [3, 34] },
     busca: 'yacimiento talayótico', boton: 'Ver dónde están' },
@@ -77,12 +77,40 @@ window.MAL_TIEMPO = [
   { tipo: 'abrigo', n: 'Monte Toro', z: 'Es Mercadal', ll: [39.9851, 4.1129], d: { es: 'El punto más alto: cuando escampa se ve toda la isla.', en: 'The highest point: when it clears you see the whole island.' } },
 ];
 
+// Ideas de qué hacer en Menorca (texto propio, sin enlazar a otras webs)
+//   con: 'sol' = mejor con buen tiempo · 'siempre' = cualquier día · 'noche' = de noche
+//   ll: coordenadas para «Ver en el mapa» · meses: [desde, hasta] si solo es en temporada
+window.IDEAS = [
+  { ico: 'ship', con: 'siempre', n: { es: 'Barco por el puerto de Maó', en: 'Boat trip around Maó harbour' }, z: 'Maó', ll: [39.8895, 4.2690],
+    d: { es: 'Uno de los puertos naturales más grandes del Mediterráneo: la Illa del Rei, el Lazareto y las fortalezas desde el agua. Dentro del puerto el mar está tranquilo aunque haga viento.', en: 'One of the largest natural harbours in the Mediterranean: Illa del Rei, the Lazaretto and the forts from the water. Inside the harbour the sea stays calm even when it\'s windy.' } },
+  { ico: 'soup', con: 'siempre', n: { es: 'Caldereta de langosta en Fornells', en: 'Lobster stew in Fornells' }, z: 'Fornells', ll: [40.0560, 4.1320],
+    d: { es: 'El plato más famoso de la isla, en el pueblo de pescadores de la bahía. Reserva, sobre todo en verano.', en: 'The island\'s most famous dish, in the fishing village on the bay. Book ahead, especially in summer.' } },
+  { ico: 'bird', con: 'siempre', n: { es: "S'Albufera des Grau", en: "S'Albufera des Grau" }, z: 'Es Grau', ll: [39.9570, 4.2570],
+    d: { es: 'El corazón de la Reserva de Biosfera: laguna, aves y senderos fáciles que llegan hasta el mar en Es Grau.', en: 'The heart of the Biosphere Reserve: a lagoon, birds and easy trails down to the sea at Es Grau.' } },
+  { ico: 'house', con: 'sol', n: { es: 'Binibeca Vell', en: 'Binibeca Vell' }, z: 'Sant Lluís', ll: [39.8170, 4.2280],
+    d: { es: 'Callejuelas blancas que parecen un pueblo de pescadores. Ve temprano o al final del día: es una urbanización con vecinos, respeta el silencio.', en: 'White alleys that look like a fishing village. Go early or late: people live here, so keep it quiet.' } },
+  { ico: 'tree-palm', con: 'sol', meses: [5, 10], n: { es: 'Macarella y Macarelleta', en: 'Macarella and Macarelleta' }, z: 'Ciutadella', ll: [39.9373, 3.9372],
+    d: { es: 'Las calas vírgenes más conocidas del sur. En verano el acceso en coche está limitado: ve temprano, en bus o caminando por el Camí de Cavalls desde Cala Galdana.', en: 'The best-known unspoilt coves in the south. In summer car access is limited: go early, by bus, or walk the Camí de Cavalls from Cala Galdana.' } },
+  { ico: 'waves', con: 'sol', n: { es: 'Cala Pregonda', en: 'Cala Pregonda' }, z: 'Es Mercadal', ll: [40.0555, 4.0408],
+    d: { es: 'Arena dorada y rocas rojizas en la costa norte. Elige un día sin tramontana: con viento del norte el mar entra fuerte.', en: 'Golden sand and reddish rocks on the north coast. Pick a day without tramuntana: with a north wind the sea gets rough.' } },
+  { ico: 'castle', con: 'sol', n: { es: "Castell de Santa Àgueda", en: "Santa Àgueda castle" }, z: 'Ferreries', ll: [39.9830, 3.9680],
+    d: { es: 'Subida por un camino empedrado hasta las ruinas de un castillo en lo alto de un monte, con vistas a las dos costas.', en: 'A cobbled path up to castle ruins on a hilltop, with views of both coasts.' } },
+  { ico: 'mountain', con: 'siempre', n: { es: 'Cova des Coloms', en: 'Cova des Coloms' }, z: 'Es Migjorn Gran', ll: [39.9283, 4.0360],
+    d: { es: 'Una cueva enorme en el barranco de Binigaus, a la que llaman «la catedral». Paseo por el barranco, también fresco en verano.', en: 'A huge cave in the Binigaus gorge, nicknamed "the cathedral". A walk through the gorge that stays cool in summer.' } },
+  { ico: 'store', con: 'siempre', n: { es: 'Avarcas menorquinas', en: 'Menorcan avarcas' }, z: { es: 'Ciutadella y Ferreries', en: 'Ciutadella and Ferreries' }, ll: [40.0017, 3.8389],
+    d: { es: 'La sandalia tradicional de la isla, hecha a mano. Buen plan para una tarde por el centro de Ciutadella.', en: 'The island\'s traditional handmade sandal. A nice plan for an afternoon in central Ciutadella.' } },
+  { ico: 'telescope', con: 'noche', n: { es: 'Mirar las estrellas', en: 'Stargazing' }, z: { es: 'Lejos de los pueblos', en: 'Away from towns' },
+    d: { es: 'Menorca tiene cielos muy oscuros. En la pestaña Sol tienes la luna y cuándo se ve la Vía Láctea.', en: 'Menorca has very dark skies. The Sun tab shows the moon and when the Milky Way is visible.' } },
+  { ico: 'party-popper', con: 'siempre', meses: [6, 6], n: { es: 'Fiestas de Sant Joan', en: 'Sant Joan festival' }, z: 'Ciutadella', ll: [40.0017, 3.8389],
+    d: { es: 'A finales de junio, caballos y jinetes llenan Ciutadella en la fiesta más famosa de la isla.', en: 'At the end of June, horses and riders fill Ciutadella for the island\'s most famous festival.' } },
+];
+
 /* ---------- utilidades ---------- */
 const FALL = { ca: 'es', de: 'en', it: 'en', fr: 'en', en: 'es' };
 const tx = v => v == null ? '' : typeof v === 'string' ? v : (v[LANG] || v[FALL[LANG]] || v.es || v.en || '');
 const gmaps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 const ABRE = { N: 0, E: 90, S: 180, W: 270 }, ZONA = { N: 'norte', S: 'sur', E: 'este', W: 'oeste' };
-const COSTAS = { N: [40.09, 4.10], S: [39.86, 4.05], E: [39.90, 4.34], W: [39.99, 3.77] };
+const COSTAS = window.TIEMPO.COSTAS;
 const dif = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
 const media = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 const hh = h => String(h).padStart(2, '0') + ':00';
@@ -94,7 +122,7 @@ async function cargarCostas() {
   if (olasCosta) return olasCosta;
   const ks = Object.keys(COSTAS);
   try {
-    const j = await fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=${ks.map(k => COSTAS[k][0]).join(',')}&longitude=${ks.map(k => COSTAS[k][1]).join(',')}&hourly=wave_height&forecast_days=7&timezone=Europe%2FMadrid`).then(r => r.json());
+    const j = await window.TIEMPO.pedir('costas', window.TIEMPO.DIR.costas);
     const arr = Array.isArray(j) ? j : [j];
     olasCosta = {}; ks.forEach((k, i) => { if (arr[i]?.hourly) olasCosta[k] = arr[i].hourly; });
   } catch { olasCosta = {}; }
@@ -175,8 +203,8 @@ function horasBuenas(a, c, costa) {
 
 function resumen(c) {
   const viento = `${A.viento(c.dir, c.viento)}`, mar = c.ola != null ? ` · ${t('olas')} ${c.ola.toFixed(1)} m` : '', agua = c.agua != null ? ` · ${t('agua')} ${c.agua}°` : '';
-  const [ico, tit] = c.llueve ? ['🌧️', t('Día de lluvia: planes bajo techo')] : c.ventoso ? ['💨', t('Día de viento: busca abrigo')] : c.calma && (c.ola ?? 0) < .5 ? ['🌊', t('Mar en calma: día de agua')] : [c.code <= 1 ? '☀️' : c.code === 2 ? '🌤️' : '⛅', t('Buen día para salir')];
-  return `<div class="plHoy"><span class="plIco">${ico}</span><div><b>${tit}</b><span>${A.WMO(c.code)} · ${c.temp}° · ${viento}${mar}${agua} · ${t('lluvia')} ${c.lluvia}%</span></div></div>`;
+  const [ico, tit] = c.llueve ? ['cloud-rain', t('Día de lluvia: planes bajo techo')] : c.ventoso ? ['wind', t('Día de viento: busca abrigo')] : c.calma && (c.ola ?? 0) < .5 ? ['waves', t('Mar en calma: día de agua')] : [c.code <= 1 ? 'sun' : c.code === 2 ? 'cloud-sun' : 'cloud', t('Buen día para salir')];
+  return `<div class="plHoy"><span class="plIco">${ICO(ico)}</span><div><b>${tit}</b><span>${A.WMO(c.code)} · ${c.temp}° · ${viento}${mar}${agua} · ${t('lluvia')} ${c.lluvia}%</span></div></div>`;
 }
 
 const EXPO = { resg: 'Resguardada', calma: 'Calma', lat: 'Viento lateral', cara: 'Viento de cara' };
@@ -187,9 +215,22 @@ function porque(a, c, r) {
   return r.v[1] || tx(a.donde) || `${t('Viento')} ${c.viento} km/h · ${t('lluvia')} ${c.lluvia}%`;
 }
 
+const CON = { sol: 'Con buen tiempo', siempre: 'Cualquier día', noche: 'De noche' }, CON_ICO = { sol: 'sun', siempre: 'calendar', noche: 'moon' };
+const capaIdea = L.layerGroup();
+function verIdea(p) {
+  A.abrirModal(tx(p.n), `<div class="about plDet"><p>${esc(tx(p.d))}</p><p class="plMot">${ICO('map-pin')} ${esc(tx(p.z))} · ${ICO(CON_ICO[p.con])} ${t(CON[p.con])}</p>
+    <div class="plBotones">${p.ll ? `<button class="btn" id="ideaMapa">${t('Ver en el mapa')}</button><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${p.ll.join(',')}" target="_blank" rel="noopener">${t('Cómo llegar')} ↗</a>` : ''}</div></div>`);
+  const b = document.getElementById('ideaMapa');
+  if (b) b.onclick = () => {
+    $('#mClose').click(); A.ir('mapa'); capaIdea.clearLayers().addTo(A.map);
+    L.marker(p.ll, { icon: L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="reco">${ICO(p.ico)}</div>` }) }).bindPopup(`<b>${esc(tx(p.n))}</b>`).addTo(capaIdea).openPopup();
+    setTimeout(() => A.map.setView(p.ll, 14), 80);
+  };
+}
+
 function filaMal(p) {
   const n = tx(p.n);
-  return `<a class="row plMal" href="${gmaps(p.q || n + ' Menorca')}" target="_blank" rel="noopener"><span class="plIco">${p.tipo === 'techo' ? '🏛️' : '🌳'}</span><div><b>${esc(n)}</b><span>${esc(tx(p.d))}</span></div><div class="r">${esc(tx(p.z))}<br><small>${t('Horario')} ↗</small></div></a>`;
+  return `<a class="row plMal" href="${gmaps(p.q || n + ' Menorca')}" target="_blank" rel="noopener"><span class="plIco">${ICO(p.tipo === 'techo' ? 'landmark' : 'trees')}</span><div><b>${esc(n)}</b><span>${esc(tx(p.d))}</span></div><div class="r">${esc(tx(p.z))}<br><small>${t('Horario')} ↗</small></div></a>`;
 }
 
 /* ---------- detalle de una actividad ---------- */
@@ -201,30 +242,30 @@ function detalle(id) {
   const tramoTxt = l => l.map(([x, y]) => `${hh(x)}–${hh(y)}`).join(', ');
   let horas;
   if (hs.vacio) horas = t('Hoy ya ha pasado la mejor hora.');
-  else if (hs.ideal.length) horas = `✅ ${t('Ideal')}: <b>${tramoTxt(hs.ideal)}</b>`;
-  else if (hs.vale.length) horas = `🟡 ${t('Se puede')}: <b>${tramoTxt(hs.vale)}</b>`;
+  else if (hs.ideal.length) horas = `${ICO('check')} ${t('Ideal')}: <b>${tramoTxt(hs.ideal)}</b>`;
+  else if (hs.vale.length) horas = `${ICO('circle-alert')} ${t('Se puede')}: <b>${tramoTxt(hs.vale)}</b>`;
   else horas = t('Ninguna hora buena este día.');
-  if (hs.lluviaDesde != null) horas += `<br>🌧️ ${t('Lluvia probable desde las {h}: mejor antes.', { h: hh(hs.lluviaDesde) })}`;
+  if (hs.lluviaDesde != null) horas += `<br>${ICO('cloud-rain')} ${t('Lluvia probable desde las {h}: mejor antes.', { h: hh(hs.lluviaDesde) })}`;
   const mes = new Date(c.fecha + 'T12:00').getMonth() + 1, fuera = a.meses && (mes < a.meses[0] || mes > a.meses[1]);
   let donde = '';
   if (r.costas) {
     const b = mejorCosta, playas = PLAYAS.filter(p => p.zona === b.zona).sort((x, y) => dif(c.dir, ABRE[y.abierta]) - dif(c.dir, ABRE[x.abierta])).slice(0, 4).map(p => p.nombre);
-    const aviso = a.tierra && b.expo === 'resg' && c.viento >= 15 ? `<p class="plAviso">⚠️ ${t('Viento de tierra: en la costa resguardada el agua está plana, pero el viento te aleja de la orilla. No te separes de la costa.')}</p>` : '';
-    donde = `<h3>📍 ${t('Dónde')}</h3>
+    const aviso = a.tierra && b.expo === 'resg' && c.viento >= 15 ? `<p class="plAviso">${ICO('triangle-alert')} ${t('Viento de tierra: en la costa resguardada el agua está plana, pero el viento te aleja de la orilla. No te separes de la costa.')}</p>` : '';
+    donde = `<h3>${ICO('map-pin')} ${t('Dónde')}</h3>
       <p>${nivel ? t('Mejor en la <b>costa {z}</b>.', { z: t(b.zona) }) : t('Hoy no hay ninguna costa buena.')}${playas.length && nivel ? ` ${t('Por ejemplo')}: ${esc(playas.join(', '))}.` : ''}</p>${aviso}
       <div class="plCostas">${r.costas.map(co => `<button class="plCosta" data-zona="${co.zona}"><b>${t('Costa ' + co.zona)}</b><span>${co.ola != null ? co.ola.toFixed(1) + ' m' : '–'} · ${t(EXPO[co.expo])}</span>${NIVEL()[co.v[0]]}</button>`).join('')}</div>`;
-  } else if (a.donde === 'costa') donde = `<h3>📍 ${t('Dónde')}</h3><p>${c.calma ? t('Toda la isla: hoy no hay viento') : t('Mejor en la <b>costa {z}</b>.', { z: t(ZONA[c.mejor]) })}</p><button class="plCosta" data-zona="${ZONA[c.mejor]}"><b>${t('Costa ' + ZONA[c.mejor])} ↗</b><span>${t('Ver las etapas en el mapa')}</span></button>`;
-  else if (a.donde) donde = `<h3>📍 ${t('Dónde')}</h3><p>${esc(tx(a.donde))}</p>`;
+  } else if (a.donde === 'costa') donde = `<h3>${ICO('map-pin')} ${t('Dónde')}</h3><p>${c.calma ? t('Toda la isla: hoy no hay viento') : t('Mejor en la <b>costa {z}</b>.', { z: t(ZONA[c.mejor]) })}</p><button class="plCosta" data-zona="${ZONA[c.mejor]}"><b>${t('Costa ' + ZONA[c.mejor])} ↗</b><span>${t('Ver las etapas en el mapa')}</span></button>`;
+  else if (a.donde) donde = `<h3>${ICO('map-pin')} ${t('Dónde')}</h3><p>${esc(tx(a.donde))}</p>`;
   const otros = A.wx.daily.time.map((f, i) => { if (i === dia) return ''; const cc = condiciones(i), n = valora(a, cc).v[0]; return `<button class="plOtro" data-pd2="${i}"><b>${A.nomDia(f, i)}</b>${NIVEL()[n]}</button>`; }).join('');
-  const alternativa = nivel === 0 ? `<h3>☔ ${t('Plan B para hoy')}</h3><div class="list">${MAL_TIEMPO.filter(p => c.llueve ? p.tipo === 'techo' : true).slice(0, 3).map(filaMal).join('')}</div>` : '';
+  const alternativa = nivel === 0 ? `<h3>${ICO('umbrella')} ${t('Plan B para hoy')}</h3><div class="list">${MAL_TIEMPO.filter(p => c.llueve ? p.tipo === 'techo' : true).slice(0, 3).map(filaMal).join('')}</div>` : '';
   const html = `<div class="about plDet">
-    <div class="plCab"><span class="plIco">${a.ico}</span><div><b>${esc(tx(a.n))}</b><span>${esc(tx(a.d))}</span></div>${NIVEL()[nivel]}</div>
+    <div class="plCab"><span class="plIco">${ICO(a.ico)}</span><div><b>${esc(tx(a.n))}</b><span>${esc(tx(a.d))}</span></div>${NIVEL()[nivel]}</div>
     <p class="plMot">${A.nomDia(c.fecha, dia)} · ${esc(motivo || `${A.WMO(c.code)}, ${c.temp}°, ${t('Viento')} ${c.viento} km/h, ${t('lluvia')} ${c.lluvia}%`)}</p>
     ${donde}
-    <h3>🕒 ${t('Mejor hora')}</h3><p>${horas}</p>
+    <h3>${ICO('clock')} ${t('Mejor hora')}</h3><p>${horas}</p>
     ${fuera ? `<p class="plAviso">${t('Fuera de temporada: llama antes, muchas empresas cierran.')}</p>` : ''}
     ${alternativa}
-    <h3>📅 ${t('Otros días')}</h3><div class="plOtros">${otros}</div>
+    <h3>${ICO('calendar')} ${t('Otros días')}</h3><div class="plOtros">${otros}</div>
     ${a.busca ? `<a class="btn alt" href="${gmaps(a.busca + ' Menorca')}" target="_blank" rel="noopener">${t(a.boton || 'Buscar empresas')} ↗</a>` : ''}
   </div>`;
   A.abrirModal(tx(a.n), html);
@@ -236,35 +277,43 @@ window.pintarPlanes = async function () {
   if (!A.wx) { box.innerHTML = `<p class="note">${t('Cargando…')}</p>`; return; }
   if (!olasCosta) { box.innerHTML = `<p class="note">${t('Cargando…')}</p>`; await cargarCostas(); }
   const dias = A.wx.daily.time;
-  $('#plDias').innerHTML = dias.map((f, i) => { const c = condiciones(i); return `<button class="day ${i === dia ? 'on' : ''}" data-pd="${i}"><b>${A.nomDia(f, i)}</b><span class="sc">${c.llueve ? '🌧️' : c.ventoso ? '💨' : c.calma && (c.ola ?? 0) < .5 ? '🌊' : c.code <= 1 ? '☀️' : c.code === 2 ? '🌤️' : '⛅'}</span><small>${c.temp}°<br>${c.viento} km/h</small></button>`; }).join('');
+  $('#plDias').innerHTML = dias.map((f, i) => { const c = condiciones(i); return `<button class="day ${i === dia ? 'on' : ''}" data-pd="${i}"><b>${A.nomDia(f, i)}</b><span class="sc">${ICO(c.llueve ? 'cloud-rain' : c.ventoso ? 'wind' : c.calma && (c.ola ?? 0) < .5 ? 'waves' : c.code <= 1 ? 'sun' : c.code === 2 ? 'cloud-sun' : 'cloud')}</span><small>${c.temp}°<br>${c.viento} km/h</small></button>`; }).join('');
   const c = condiciones(dia);
   const acts = ACTIVIDADES.map(a => ({ a, r: valora(a, c) }));
   // lo mejor: primero las ideales (las de mar delante: son las que más dependen del día), luego las posibles
   const top = acts.filter(x => x.r.v[0] > 0).sort((x, y) => y.r.v[0] - x.r.v[0] || (!!y.a.mar - !!x.a.mar)).slice(0, 3);
   const malDia = c.llueve || c.ventoso || !top.some(x => x.r.v[0] === 2);
-  const mejor = `<div class="sec"><h3>⭐ ${dia === 0 ? t('Lo mejor para hoy') : t('Lo mejor para ese día')}</h3></div>
+  const mejor = `<div class="sec"><h3>${ICO('star')} ${dia === 0 ? t('Lo mejor para hoy') : t('Lo mejor para ese día')}</h3></div>
     ${c.llueve ? `<div class="list">${MAL_TIEMPO.filter(p => p.tipo === 'techo').slice(0, 3).map(filaMal).join('')}</div>` : ''}
-    <div class="plTop">${top.map(({ a, r }) => `<button class="plBig n${r.v[0]}" data-act="${a.id}"><span class="plIco">${a.ico}</span><div><b>${esc(tx(a.n))}</b><span>${esc(porque(a, c, r))}</span></div>${NIVEL()[r.v[0]]}</button>`).join('') || (c.llueve ? '' : `<p class="note">${t('Hoy el tiempo no acompaña para actividades al aire libre.')}</p>`)}</div>`;
+    <div class="plTop">${top.map(({ a, r }) => `<button class="plBig n${r.v[0]}" data-act="${a.id}"><span class="plIco">${ICO(a.ico)}</span><div><b>${esc(tx(a.n))}</b><span>${esc(porque(a, c, r))}</span></div>${NIVEL()[r.v[0]]}</button>`).join('') || (c.llueve ? '' : `<p class="note">${t('Hoy el tiempo no acompaña para actividades al aire libre.')}</p>`)}</div>`;
   const todas = `<div class="sec"><h3>${t('Actividades')}</h3></div><p class="note" style="margin:-4px 0 10px">${t('Toca una para ver dónde y cuándo')}</p>
-    <div class="plGrid">${acts.map(({ a, r }) => `<button class="plTile n${r.v[0]}" data-act="${a.id}"><span class="plIco">${a.ico}</span><b>${esc(tx(a.n))}</b>${NIVEL()[r.v[0]]}</button>`).join('')}</div>`;
+    <div class="plGrid">${acts.map(({ a, r }) => `<button class="plTile n${r.v[0]}" data-act="${a.id}"><span class="plIco">${ICO(a.ico)}</span><b>${esc(tx(a.n))}</b>${NIVEL()[r.v[0]]}</button>`).join('')}</div>`;
   const techo = MAL_TIEMPO.filter(p => p.tipo === 'techo'), abrigo = MAL_TIEMPO.filter(p => p.tipo === 'abrigo');
   const bloqueMal = `<div class="sec" id="plMal"><h3>${t('Si hace mal tiempo')}</h3><small>${t('Toca para ver horario')}</small></div>
-    <h4 class="plSub">🏛️ ${t('Bajo techo')}</h4><div class="list">${techo.map(filaMal).join('')}</div>
-    <h4 class="plSub">🌳 ${t('Excursiones al abrigo del viento')}</h4><div class="list">${abrigo.map(filaMal).join('')}</div>`;
-  box.innerHTML = resumen(c) + mejor + (malDia ? bloqueMal + todas : todas + bloqueMal) +
+    <h4 class="plSub">${ICO('landmark')} ${t('Bajo techo')}</h4><div class="list">${techo.map(filaMal).join('')}</div>
+    <h4 class="plSub">${ICO('trees')} ${t('Excursiones al abrigo del viento')}</h4><div class="list">${abrigo.map(filaMal).join('')}</div>`;
+  // Ideas: las que encajan con el tiempo del día primero; las de temporada solo en su temporada
+  const mes = new Date(c.fecha + 'T12:00').getMonth() + 1, peso = { siempre: 1, noche: 2, sol: malDia ? 3 : 0 };
+  const ideas = IDEAS.map((p, i) => ({ p, i })).filter(({ p }) => !p.meses || (mes >= p.meses[0] && mes <= p.meses[1])).sort((x, y) => peso[x.p.con] - peso[y.p.con]);
+  const filaIdea = ({ p, i }, n) => `<button class="row plIdea" data-idea="${i}"${n >= 4 ? ' hidden' : ''}><span class="plIco">${ICO(p.ico)}</span><div><b>${esc(tx(p.n))}</b><span>${esc(tx(p.z))} · ${t(CON[p.con])}</span></div></button>`;
+  const bloqueIdeas = `<div class="sec"><h3>${ICO('lightbulb')} ${t('Ideas para Menorca')}</h3></div>
+    <div class="list" id="plIdeas">${ideas.map(filaIdea).join('')}</div>${ideas.length > 4 ? `<button class="btn alt" id="plMasIdeas">${t('Ver más ideas')} (${ideas.length - 4})</button>` : ''}`;
+  box.innerHTML = resumen(c) + mejor + (malDia ? bloqueMal + todas : todas + bloqueMal) + bloqueIdeas +
     `<p class="note">${t('Las notas usan la media de viento de 10 a 18 h, las olas máximas de cada costa y la probabilidad de lluvia. Los horarios cambian según la temporada: compruébalos antes de ir.')}</p>`;
 };
 
 $('#plDias').addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (b) { dia = +b.dataset.pd; pintarPlanes(); } });
 document.addEventListener('click', e => {
   const act = e.target.closest('[data-act]'); if (act) { detalle(act.dataset.act); return; }
+  const idea = e.target.closest('[data-idea]'); if (idea) { verIdea(IDEAS[+idea.dataset.idea]); return; }
+  if (e.target.closest('#plMasIdeas')) { document.querySelectorAll('#plIdeas [hidden]').forEach(x => x.hidden = false); e.target.closest('#plMasIdeas').remove(); return; }
   const z = e.target.closest('.plCosta[data-zona]'); if (z) { $('#mClose').click(); A.elegirZona(z.dataset.zona); return; }
   const d2 = e.target.closest('[data-pd2]'); if (d2) { const id = document.querySelector('.plDet') && detId; dia = +d2.dataset.pd2; pintarPlanes(); if (id) detalle(id); }
 });
 
 /* ---------- capa del mapa: recomendado ahora ---------- */
 const capaReco = L.layerGroup();
-const icoReco = e => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="reco">${e}</div>` });
+const icoReco = e => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 15], html: `<div class="reco">${ICO(e)}</div>` });
 async function pintarReco() {
   if (!A.wx || !window.CAPAS) return;
   await cargarCostas();
@@ -274,19 +323,19 @@ async function pintarReco() {
   const proxLluvia = Math.max(0, ...w.time.map((x, j) => x.startsWith(c.fecha) && +x.slice(11, 13) >= h0 && +x.slice(11, 13) <= h0 + 3 ? w.precipitation_probability[j] ?? 0 : 0));
   let nota;
   if (proxLluvia >= 60 || c.llueve && h0 < 18) {
-    MAL_TIEMPO.filter(p => p.ll && p.tipo === 'techo').forEach(p => L.marker(p.ll, { icon: icoReco('🏛️'), title: tx(p.n) }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')} · ${t('Bajo techo')}</small><b>${esc(tx(p.n))}</b><span>${esc(tx(p.d))}</span><a href="${gmaps(p.q || tx(p.n) + ' Menorca')}" target="_blank" rel="noopener">${t('Horario')} ↗</a></div>`, { maxWidth: 240 }).addTo(capaReco));
+    MAL_TIEMPO.filter(p => p.ll && p.tipo === 'techo').forEach(p => L.marker(p.ll, { icon: icoReco('landmark'), title: tx(p.n) }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')} · ${t('Bajo techo')}</small><b>${esc(tx(p.n))}</b><span>${esc(tx(p.d))}</span><a href="${gmaps(p.q || tx(p.n) + ' Menorca')}" target="_blank" rel="noopener">${t('Horario')} ↗</a></div>`, { maxWidth: 240 }).addTo(capaReco));
     nota = t('Va a llover: planes bajo techo');
   } else {
     const buenas = c.costas.filter(co => co.expo === 'resg' || co.expo === 'calma').map(co => co.zona);
     const playas = PLAYAS.filter(p => c.calma ? true : dif(c.dir, ABRE[p.abierta]) >= 110).filter(p => !buenas.length || buenas.includes(p.zona) || c.calma);
-    playas.forEach(p => L.marker([p.lat, p.lon], { icon: icoReco('⭐'), title: p.nombre }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')}</small><b>${esc(p.nombre)}</b><span>${c.calma ? t('Día tranquilo: toda la isla vale') : t('Resguardada') + ' · ' + A.viento(c.dir, c.viento)}</span></div>`, { maxWidth: 240 }).addTo(capaReco));
+    playas.forEach(p => L.marker([p.lat, p.lon], { icon: icoReco('star'), title: p.nombre }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')}</small><b>${esc(p.nombre)}</b><span>${c.calma ? t('Día tranquilo: toda la isla vale') : t('Resguardada') + ' · ' + A.viento(c.dir, c.viento)}</span></div>`, { maxWidth: 240 }).addTo(capaReco));
     const sol = A.ranking && A.ranking('atardecer', 0)[0];
-    if (sol && sol.n >= 50 && sol.ev > new Date()) L.marker([sol.m.lat, sol.m.lon], { icon: icoReco('🌅'), title: sol.m.nombre, zIndexOffset: 500 }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')}</small><b>${esc(sol.m.nombre)}</b><span>${t('Atardecer')} ${A.hm(sol.ev)} · ${sol.n}/100</span></div>`, { maxWidth: 240 }).addTo(capaReco);
+    if (sol && sol.n >= 50 && sol.ev > new Date()) L.marker([sol.m.lat, sol.m.lon], { icon: icoReco('sunset'), title: sol.m.nombre, zIndexOffset: 500 }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')}</small><b>${esc(sol.m.nombre)}</b><span>${t('Atardecer')} ${A.hm(sol.ev)} · ${sol.n}/100</span></div>`, { maxWidth: 240 }).addTo(capaReco);
     const ws = ACTIVIDADES.find(a => a.id === 'vela');
-    if (ws && valora(ws, c).v[0] === 2) L.marker([40.035, 4.128], { icon: icoReco('🌬️'), title: 'Fornells' }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')}</small><b>${esc(tx(ws.n))}</b><span>${esc(tx(ws.donde))} · ${c.viento} km/h</span></div>`, { maxWidth: 240 }).addTo(capaReco);
+    if (ws && valora(ws, c).v[0] === 2) L.marker([40.035, 4.128], { icon: icoReco('wind'), title: 'Fornells' }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')}</small><b>${esc(tx(ws.n))}</b><span>${esc(tx(ws.donde))} · ${c.viento} km/h</span></div>`, { maxWidth: 240 }).addTo(capaReco);
     nota = c.calma ? t('Día tranquilo: toda la isla vale') : t('Playas resguardadas del') + ' ' + A.VIENTOS[A.sector(c.dir)];
   }
-  if (!pintarReco.hecho) { pintarReco.hecho = true; CAPAS.add({ id: 'reco', nombre: '⭐ ' + t('Recomendado ahora'), ico: '⭐', col: '#ffc93c', capa: capaReco, arriba: true, nota }); }
+  if (!pintarReco.hecho) { pintarReco.hecho = true; CAPAS.add({ id: 'reco', nombre: t('Recomendado ahora'), ico: 'star', col: '#ffc93c', capa: capaReco, arriba: true, nota }); }
   else CAPAS.nota('reco', nota);
 }
 document.addEventListener('tiempo-listo', () => { olasCosta = null; pintarReco(); if ($('#v-planes').classList.contains('on')) pintarPlanes(); });

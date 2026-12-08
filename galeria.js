@@ -15,10 +15,19 @@ async function cargar() {
   return datos;
 }
 const fecha = f => f ? new Date(f).toLocaleDateString(LANG, { day: 'numeric', month: 'short' }) : '';
-const celda = (p, i, lista) => `<button data-ig="${lista}:${i}"><img src="${esc(p.img)}" alt="${esc(p.texto || '')}" loading="lazy" onerror="this.parentNode.remove()">${p.video ? '<span class="vid">▶</span>' : ''}${p.autor ? `<small>@${esc(p.autor)}</small>` : ''}</button>`;
+// Los vídeos se reproducen solos, sin sonido, mientras se ven en pantalla
+// (no si el móvil pide ahorrar datos o reducir el movimiento: entonces sale la portada con ▶)
+const autoVideo = !matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData;
+const vid = (p, extra = '') => `<video src="${esc(p.mp4)}" poster="${esc(p.img)}" muted loop playsinline preload="none" ${extra}></video>`;
+const celda = (p, i, lista) => `<button data-ig="${lista}:${i}">${p.mp4 && autoVideo ? vid(p) : `<img src="${esc(p.img)}" alt="${esc(p.texto || '')}" loading="lazy" onerror="this.parentNode.remove()">${p.video ? '<span class="vid">▶</span>' : ''}`}${p.autor ? `<small>@${esc(p.autor)}</small>` : ''}</button>`;
+const visto = 'IntersectionObserver' in window && new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target; if (e.isIntersecting) v.play().catch(() => {}); else v.pause();
+}), { threshold: 0.6 });
+const animar = box => visto && box.querySelectorAll('.gal video').forEach(v => visto.observe(v));
 
 function verIg(p) {
-  A.abrirModal(p.autor ? '📷 @' + p.autor : 'Menorca live', `<img src="${esc(p.img)}" alt="${esc(p.texto || '')}">`);
+  A.abrirModal(p.autor ? '@' + p.autor : 'Menorca live', p.mp4 ? vid(p, 'autoplay controls') : `<img src="${esc(p.img)}" alt="${esc(p.texto || '')}">`);
+  const v = document.querySelector('#modal video'); if (v) v.play().catch(() => {});
   const cr = document.querySelector('#modal .credit');
   if (cr) cr.innerHTML = `${p.texto ? `<div class="igTxt">${esc(p.texto)}</div>` : ''}${fecha(p.fecha)} · <a href="${esc(p.permalink)}" target="_blank" rel="noopener">${t('Ver en Instagram')} ↗</a>`;
 }
@@ -36,6 +45,7 @@ window.pintarGaleria = async function () {
     if (!etiq.length) { box.innerHTML = vacio(t('De la comunidad'), t('Etiqueta a @menorca.live en tu foto de Menorca. Cuando aceptemos la etiqueta, saldrá aquí con tu nombre.')); return; }
     box.innerHTML = `<div class="gal">${etiq.map((p, i) => celda(p, i, 'e')).join('')}</div>`;
   }
+  animar(box);
   if (j.actualizado) box.insertAdjacentHTML('beforeend', `<p class="note">${t('Actualizado')}: ${new Date(j.actualizado).toLocaleString(LANG, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</p>`);
 };
 $('#galSeg').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { modo = b.dataset.g; pintarGaleria(); } });

@@ -31,8 +31,15 @@ function ir(v) {
 $('#nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ir(b.dataset.v); });
 
 /* ---------- vídeo en directo ---------- */
-function ponerHls(video, url, onFail) {
+// hls.js (la librería para ver los directos) solo se descarga la primera vez que se abre una cámara
+let hlsLib = null;
+const cargarHls = () => hlsLib || (hlsLib = new Promise(ok => {
+  const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js';
+  s.onload = ok; s.onerror = () => { hlsLib = null; ok(); }; document.head.append(s);
+}));
+async function ponerHls(video, url, onFail) {
   video.muted = true; video.playsInline = true; video.autoplay = true; video.setAttribute('playsinline', '');
+  if (!window.Hls && (window.MediaSource || window.ManagedMediaSource)) { await cargarHls(); if (!video.isConnected) return; }
   if (window.Hls && Hls.isSupported()) {
     const h = new Hls({ maxBufferLength: 8, liveSyncDurationCount: 2 });
     h.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) { h.destroy(); video._hls = null; onFail && onFail(); } });
@@ -82,19 +89,29 @@ const verIsla = () => map.fitBounds(ISLA, { paddingTopLeft: [4, 60], paddingBott
 verIsla();
 const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imágenes © Esri' }).addTo(map);
 const callejero = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
-const capasCtl = L.control.layers({ [t('Satélite')]: satelite, [t('Mapa')]: callejero }, null, { position: 'bottomright' }).addTo(map);
+// Fondo del mapa: se elige en el panel de Capas (capas.js)
+const capasCtl = { fondo(sat) { if (sat) { map.removeLayer(callejero); satelite.addTo(map); } else { map.removeLayer(satelite); callejero.addTo(map); } }, sat: () => map.hasLayer(satelite) };
 const icoCam = col => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: `<div class="pin" style="background:${col}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3z"/></svg></div>` });
 const icoSol = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="pin" style="background:#ff7a59"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="14" r="5"/><path d="M2 20h20v2H2z"/></svg></div>' });
 const capaCams = L.layerGroup().addTo(map), capaSol = L.layerGroup().addTo(map), capaFotos = L.layerGroup().addTo(map);
 CAMS.forEach(c => L.marker([c.lat, c.lon], { icon: icoCam(zonaDe(c.zona).color), title: c.nombre }).on('click', () => abrirCam(c)).addTo(capaCams));
 MIRA.forEach(m => L.marker([m.lat, m.lon], { icon: icoSol, title: m.nombre }).on('click', () => window.planear && planear(m)).addTo(capaSol));
 
-$('#chips').innerHTML = `<button class="chip on" data-z="">${t('Toda la isla')}</button>` + ZONAS.map(z => `<button class="chip" data-z="${z.id}"><i style="background:${z.color}"></i>${t(z.nombre)}</button>`).join('') + `<button class="chip" id="addFoto">+ ${t('Foto')}</button>`;
+// Zonas: un solo botón («Toda la isla ▾») que abre la lista
+$('#chips').innerHTML = `<button id="zonaBtn" aria-haspopup="true">${ICO('map-pin')}<span></span>${ICO('chevron-down', 'chev')}</button><div id="zonaMenu">`
+  + `<button class="chip on" data-z="">${t('Toda la isla')}</button>` + ZONAS.map(z => `<button class="chip" data-z="${z.id}"><i style="background:${z.color}"></i>${t(z.nombre)}</button>`).join('') + '</div>';
+function marcarZona(z) {
+  document.querySelectorAll('#zonaMenu .chip').forEach(x => x.classList.toggle('on', (x.dataset.z || null) === (z || null)));
+  const zz = z && zonaDe(z); $('#zonaBtn span').innerHTML = zz ? `<i style="background:${zz.color}"></i>${t(zz.nombre)}` : t('Toda la isla');
+  $('#chips').classList.remove('abierto');
+}
+marcarZona(null);
 $('#chips').addEventListener('click', e => {
-  const b = e.target.closest('.chip'); if (!b || b.id === 'addFoto') return;
-  document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x === b));
-  elegirZona(b.dataset.z || null);
+  if (e.target.closest('#zonaBtn')) { $('#chips').classList.toggle('abierto'); return; }
+  const b = e.target.closest('.chip'); if (!b) return;
+  marcarZona(b.dataset.z); elegirZona(b.dataset.z || null);
 });
+map.on('click', () => $('#chips').classList.remove('abierto'));
 $('#grab').onclick = () => $('#sheet').classList.toggle('min');
 
 function elegirZona(id) {
@@ -116,7 +133,7 @@ function pintarZona() {
     <div class="grid">${cams.map(tileCam).join('')}</div>
     ${pl.length ? `<div class="sec"><h3>${t('Playas hoy')}</h3><small>${t('según el viento')}</small></div><div class="list">${pl.map(filaPlaya).join('')}</div>` : ''}
     ${mir.length ? `<div class="sec"><h3>${t('Para el sol')}</h3><small>${t('Toca para ver cuánto tardas')}</small></div><div class="list">${mir.map(m => `<div class="row" data-plan="${MIRA.indexOf(m)}" style="cursor:pointer"><span class="dot" style="background:#ff7a59"></span><div><b>${esc(m.nombre)}</b><span>${esc(t(m.nota))}</span></div><div class="r">${nombreMira(m)}</div></div>`).join('')}</div>` : ''}
-    ${fotos.length ? `<div class="sec"><h3>${t('Fotos')}</h3><small>#${HASHTAG}</small></div><div class="grid">${fotos.map(f => `<button class="cam" data-foto="${esc(f.id)}"><img src="${esc(f.src)}" alt=""><span class="lbl">${esc(f.titulo)}${autorDe(f) ? `<br><small>📷 @${esc(autorDe(f))}</small>` : ''}</span></button>`).join('')}</div>` : ''}
+    ${fotos.length ? `<div class="sec"><h3>${t('Fotos')}</h3><small>#${HASHTAG}</small></div><div class="grid">${fotos.map(f => `<button class="cam" data-foto="${esc(f.id)}"><img src="${esc(f.src)}" alt=""><span class="lbl">${esc(f.titulo)}${autorDe(f) ? `<br><small>${ICO('camera')} @${esc(autorDe(f))}</small>` : ''}</span></button>`).join('')}</div>` : ''}
     ${invitaFotos()}`;
   hidratar(box);
 }
@@ -142,7 +159,7 @@ function pintarConsejo() {
   const m = marAhora(), calma = w.v < 12;
   $('#tip').innerHTML = `<div class="arrow">${flecha(w.d, '#fff')}</div>
     <div><h2>${calma ? t('Día tranquilo: toda la isla vale') : t('Hoy, mejor en el ' + zm)}</h2><p>${viento(w.d, w.v)}, ${t('rachas')} ${Math.round(w.r)}${m.ola != null ? ` · ${t('olas')} ${m.ola.toFixed(1)} m` : ''}${m.agua != null ? ` · ${t('agua')} ${Math.round(m.agua)}°` : ''}</p></div>`;
-  $('#tip').onclick = () => { if (!calma) { document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x.dataset.z === zm)); elegirZona(zm); } };
+  $('#tip').onclick = () => { if (!calma) { marcarZona(zm); elegirZona(zm); } };
   $('#now').innerHTML = `<b>${Math.round(w.t)}°</b>${m.agua != null ? ` <span class="agua">${t('agua')} ${Math.round(m.agua)}°</span>` : ''}<br>${flecha(w.d)} ${CARD[sector(w.d)]} ${Math.round(w.v)} km/h`;
 }
 
@@ -156,7 +173,7 @@ const HASHTAG = 'menorcalive', IG = 'https://www.instagram.com/';
 const autorDe = f => (f.autor || '').replace(/^@/, '');
 function verFoto(f) {
   const a = autorDe(f);
-  abrirModal(f.titulo, `<img src="${esc(f.src)}" alt="${esc(f.titulo)}">${a ? `<p class="credito">📷 <a href="${IG}${encodeURIComponent(a)}/" target="_blank" rel="noopener">@${esc(a)}</a>${f.post ? ` · <a href="${esc(f.post)}" target="_blank" rel="noopener">${t('Ver en Instagram')} ↗</a>` : ''}</p>` : ''}`);
+  abrirModal(f.titulo, `<img src="${esc(f.src)}" alt="${esc(f.titulo)}">${a ? `<p class="credito">${ICO('camera')} <a href="${IG}${encodeURIComponent(a)}/" target="_blank" rel="noopener">@${esc(a)}</a>${f.post ? ` · <a href="${esc(f.post)}" target="_blank" rel="noopener">${t('Ver en Instagram')} ↗</a>` : ''}</p>` : ''}`);
 }
 const invitaFotos = () => `<div class="invita"><b>${t('¿Tienes una foto bonita de Menorca?')}</b>
   <span>${t('Súbela a Instagram con #menorcalive. Las mejores salen en el mapa, con tu nombre.')}</span>
@@ -167,7 +184,7 @@ function pintarFotos() {
     .on('click', () => verFoto(f)).addTo(capaFotos));
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-foto]'); if (b) { const f = todasFotos().find(x => x.id === b.dataset.foto); f && verFoto(f); } });
-document.addEventListener('click', e => { if (e.target.id === 'addFoto') { modoFoto = true; toast(t('Toca en el mapa el sitio donde hiciste la foto'), 4000); } });
+document.addEventListener('click', e => { if (e.target.closest('#addFoto')) { modoFoto = true; toast(t('Toca en el mapa el sitio donde hiciste la foto'), 4000); } });
 map.on('click', e => {
   if (!modoFoto) { window.planear && planear({ nombre: t('Punto elegido'), lat: e.latlng.lat, lon: e.latlng.lng, mira: 'ambos', nota: 'Punto que has tocado en el mapa' }); return; }
   modoFoto = false; posFoto = e.latlng; $('#fileIn').click();
@@ -253,7 +270,10 @@ function pintarAlerta() {
   const p = proximoEvento(), el = $('#alerta'); if (!p) return;
   const top = p.n >= 70;
   el.className = top ? 'on top' : 'on';
-  el.innerHTML = `<b>${top ? '🔥 ' : ''}${p.modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} ${p.dia ? t('mañana') : t('hoy')} ${hm(p.ev)} · ${p.n}/100</b><span>${t('Mejor desde')} ${esc(p.m.nombre)}</span>`;
+  // Pastilla pequeña: icono, hora y nota; el texto completo queda como ayuda
+  const txt = `${p.modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} ${p.dia ? t('mañana') : t('hoy')} ${hm(p.ev)} · ${p.n}/100 · ${t('Mejor desde')} ${p.m.nombre}`;
+  el.innerHTML = `${ICO(p.modo === 'atardecer' ? 'sunset' : 'sunrise')}<b>${p.dia ? t('mañana') + ' ' : ''}${hm(p.ev)}</b><span class="nota">${p.n}</span>`;
+  el.title = txt; el.setAttribute('aria-label', txt);
   el.onclick = () => planear(p.m);
   // Notificación (solo cuando se abre la app; sin servidor no hay avisos en segundo plano)
   const k = 'avisado-' + clave(p.ev);
@@ -331,20 +351,20 @@ async function cargarAvisos() {
   const fila = x => { const [n, c] = NIVEL[x.nivel] || ['', '#999'], tx = x.textos[LANG] || x.textos.es || Object.values(x.textos)[0] || {}; return `<div class="row aviso" style="border-left:6px solid ${c}"><div><b>${t(n)} · ${t(TIPO[x.tipo] || x.tipo)}</b><span>${esc(f(x.inicio))} → ${esc(f(x.fin))}</span>${tx.texto ? `<span>${esc(tx.texto)}</span>` : ''}</div></div>`; };
   $('#avisosList').innerHTML = a.length ? a.map(fila).join('') : `<div class="row"><span class="dot" style="background:#2a9a5c"></span><div><b>${t('Sin avisos activos')}</b><span>AEMET · Menorca</span></div></div>`;
   const el = $('#avisoMapa');
-  if (a.length) { const x = a[0], [n, c] = NIVEL[x.nivel]; el.style.display = 'flex'; el.style.background = c; el.textContent = `⚠ ${t(n)} · ${t(TIPO[x.tipo] || x.tipo)}${a.length > 1 ? ` (+${a.length - 1})` : ''}`; el.onclick = () => { ir('tiempo'); setTimeout(() => $('#avisosSec').scrollIntoView({ behavior: 'smooth' }), 100); }; }
+  if (a.length) { const x = a[0], [n, c] = NIVEL[x.nivel]; el.style.display = 'grid'; el.style.background = c; const txt = `${t(n)} · ${t(TIPO[x.tipo] || x.tipo)}${a.length > 1 ? ` (+${a.length - 1})` : ''}`; el.innerHTML = ICO('triangle-alert') + (a.length > 1 ? `<small>${a.length}</small>` : ''); el.title = txt; el.setAttribute('aria-label', txt); el.onclick = () => { ir('tiempo'); setTimeout(() => $('#avisosSec').scrollIntoView({ behavior: 'smooth' }), 100); }; }
   else el.style.display = 'none';
 }
 
 /* ---------- carga de datos ---------- */
 async function cargar() {
-  const base = 'latitude=39.95&longitude=4.08&timezone=Europe%2FMadrid';
-  const lat = MIRA.map(m => m.lat).join(','), lon = MIRA.map(m => m.lon).join(',');
+  const { DIR, pedir } = window.TIEMPO;
   try {
     const [wx, mar, pts] = await Promise.all([
-      fetch(`https://api.open-meteo.com/v1/forecast?${base}&forecast_days=7&hourly=temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max`).then(r => r.json()),
-      fetch(`https://marine-api.open-meteo.com/v1/marine?${base}&forecast_days=7&hourly=wave_height,sea_surface_temperature`).then(r => r.json()).catch(() => null),
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&timezone=Europe%2FMadrid&forecast_days=3&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability`).then(r => r.json()).catch(() => null),
+      pedir('wx', DIR.wx),
+      pedir('mar', DIR.mar).catch(() => null),
+      pedir('pts', DIR.pts(MIRA)).catch(() => null),
     ]);
+    if (!wx || !wx.hourly || !wx.daily) throw new Error('sin datos');
     S.wx = wx; S.mar = mar && mar.hourly ? mar : null; S.puntos = Array.isArray(pts) ? pts : null;
     pintarConsejo(); pintarSol(); pintarSemana(); dibujar48(); pintarAlerta(); if (S.zona) pintarZona();
     if (window.pintarNoche && $('#v-sol').classList.contains('on')) pintarNoche();
@@ -354,7 +374,7 @@ async function cargar() {
 }
 $('#medusas').href = `https://jellyfinder.eu/${['es', 'en', 'de', 'fr', 'it'].includes(LANG) ? LANG : 'es'}?zone=menorca`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b && window.planear) { if (!$('#v-mapa').classList.contains('on')) ir('mapa'); planear(MIRA[b.dataset.plan]); } });
-window.APP = { map, capasCtl, capaCams, capaSol, capaFotos, verFoto, todasFotos, autorDe, S, $, esc, t, hm, toast, zonaDe, abrirModal, pintarZona, pararVideos, soles, nota, notaEn, etiqueta, colNota, ir, flecha, viento, CARD, VIENTOS, sector, ranking, nomDia, WMO, elegirZona: z => { ir('mapa'); document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x.dataset.z === z)); elegirZona(z); }, get wx() { return S.wx; }, get mar() { return S.mar; }, get listo() { return S.wx; } };
+window.APP = { map, capasCtl, capaCams, capaSol, capaFotos, verFoto, todasFotos, autorDe, S, $, esc, t, hm, toast, zonaDe, abrirModal, pintarZona, pararVideos, soles, nota, notaEn, etiqueta, colNota, ir, flecha, viento, CARD, VIENTOS, sector, ranking, nomDia, WMO, elegirZona: z => { ir('mapa'); marcarZona(z); elegirZona(z); }, get wx() { return S.wx; }, get mar() { return S.mar; }, get listo() { return S.wx; } };
 pintarZona(); pintarFotos(); cargar(); cargarAvisos();
 setInterval(() => { cargar(); cargarAvisos(); }, 30 * 60 * 1000);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

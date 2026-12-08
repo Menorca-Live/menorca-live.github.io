@@ -10,7 +10,7 @@ function ficha(p, tipo) {
   const d = document.createElement('div'); d.className = 'ficha';
   d.innerHTML = `${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
     <small>${esc(t(tipo))}</small><b>${esc(p.n)}</b>
-    ${p.park ? `<span>🅿️ ${t('Aparcamiento cerca')}</span>` : ''}
+    ${p.park ? `<span>${ICO('circle-parking')} ${t('Aparcamiento cerca')}</span>` : ''}
     <button class="btn" data-ir>${t('Cómo llegar y ver el sol')}</button>
     ${p.web ? `<a href="${esc(p.web)}" target="_blank" rel="noopener">${t('Más información')} ↗</a>` : ''}`;
   d.querySelector('[data-ir]').onclick = () => { map.closePopup(); window.planear && planear({ nombre: p.n, lat: p.lat, lon: p.lon, mira: 'ambos', park: p.park }); };
@@ -23,15 +23,18 @@ const REG = [];
 let guard = {};
 try { guard = JSON.parse(localStorage.getItem('capas') || '{}'); } catch {}
 const btn = document.createElement('button'); btn.dataset.f = 'capas'; btn.className = 'capasBtn';
-btn.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></svg> ${t('Capas')}`;
+btn.innerHTML = ICO('layers'); btn.title = t('Capas'); btn.setAttribute('aria-label', t('Capas'));
 const panel = document.createElement('div'); panel.id = 'panelCapas';
 function pintarPanel() {
-  panel.innerHTML = `<b>${t('Qué ver en el mapa')}</b>` + REG.map((c, i) => `<label class="pc${c.on ? ' on' : ''}"><input type="checkbox" data-c="${i}" ${c.on ? 'checked' : ''}><span class="pcIco" style="background:${c.col}">${c.ico}</span><span class="pcTxt">${c.nombre}${c.nota ? `<small>${c.nota}</small>` : ''}</span><i class="sw"></i></label>`).join('');
+  const sat = A.capasCtl.sat();
+  panel.innerHTML = `<b>${t('Qué ver en el mapa')}</b><div class="seg pcFondo"><button data-fondo="1" class="${sat ? 'on' : ''}">${t('Satélite')}</button><button data-fondo="0" class="${sat ? '' : 'on'}">${t('Mapa')}</button></div>` + REG.map((c, i) => `<label class="pc${c.on ? ' on' : ''}"><input type="checkbox" data-c="${i}" ${c.on ? 'checked' : ''}><span class="pcIco" style="background:${c.col}">${ICO(c.ico)}</span><span class="pcTxt">${c.nombre}${c.nota ? `<small>${c.nota}</small>` : ''}</span><i class="sw"></i></label>`).join('');
 }
 function poner(c, on) {
   c.on = on; if (on) c.capa.addTo(map); else map.removeLayer(c.capa);
   guard[c.id] = on; try { localStorage.setItem('capas', JSON.stringify(guard)); } catch {}
 }
+panel.addEventListener('click', e => { const f = e.target.closest('[data-fondo]'); if (f) { A.capasCtl.fondo(f.dataset.fondo === '1'); try { localStorage.setItem('fondo', f.dataset.fondo); } catch {} pintarPanel(); } });
+if (localStorage.getItem('fondo') === '0') A.capasCtl.fondo(false);
 panel.addEventListener('change', e => { const i = e.target.dataset.c; if (i != null) { poner(REG[i], e.target.checked); pintarPanel(); } });
 L.DomEvent.disableClickPropagation(panel); L.DomEvent.disableScrollPropagation(panel);
 const abrir = v => { panel.classList.toggle('on', v); btn.classList.toggle('on', v); try { localStorage.setItem('capas-panel', v ? '1' : '0'); } catch {} };
@@ -51,26 +54,25 @@ window.CAPAS = {
 const montar = () => {
   const col = document.getElementById('capas'); if (!col) return setTimeout(montar, 100);
   col.append(btn); $('#v-mapa').append(panel);
-  if (localStorage.getItem('capas-panel') !== '0' && !localStorage.getItem('capas-visto')) { abrir(true); try { localStorage.setItem('capas-visto', '1'); } catch {} }
 };
 setTimeout(montar, 0);
 
-CAPAS.add({ id: 'cams', nombre: t('Webcams'), ico: '📷', col: '#2f7dd1', capa: A.capaCams });
-CAPAS.add({ id: 'sol', nombre: t('Miradores del sol'), ico: '🌅', col: '#ff7a59', capa: A.capaSol });
+CAPAS.add({ id: 'cams', nombre: t('Webcams'), ico: 'video', col: '#2f7dd1', capa: A.capaCams });
+CAPAS.add({ id: 'sol', nombre: t('Miradores del sol'), ico: 'sunset', col: '#ff7a59', capa: A.capaSol });
 if (LG) {
   const talay = LG.monumentos.filter(m => TALAYOT.test(m.n)), monus = LG.monumentos.filter(m => !TALAYOT.test(m.n));
-  CAPAS.add({ id: 'playas', nombre: t('Calas y playas'), ico: '🏖️', col: '#3fd8cb', capa: capa(LG.playas, 'Playa', p => L.circleMarker([p.lat, p.lon], punto('#3fd8cb', 6))) });
-  CAPAS.add({ id: 'monus', nombre: t('Monumentos'), ico: '🏰', col: '#b8875a', capa: capa(monus, 'Monumento', p => L.circleMarker([p.lat, p.lon], punto('#b8875a', 5))) });
-  CAPAS.add({ id: 'talay', nombre: t('Talayots'), ico: '🗿', col: '#8d6e63', capa: capa(talay, 'Talayot', p => L.circleMarker([p.lat, p.lon], punto('#7a5a48', 5))) });
-  CAPAS.add({ id: 'faros', nombre: t('Faros'), ico: '🗼', col: '#ff7a59', capa: capa(LG.faros, 'Faro', p => L.marker([p.lat, p.lon], { icon: icoFaro, title: p.n })) });
+  CAPAS.add({ id: 'playas', nombre: t('Calas y playas'), ico: 'tree-palm', col: '#3fd8cb', capa: capa(LG.playas, 'Playa', p => L.circleMarker([p.lat, p.lon], punto('#3fd8cb', 6))) });
+  CAPAS.add({ id: 'monus', nombre: t('Monumentos'), ico: 'castle', col: '#b8875a', capa: capa(monus, 'Monumento', p => L.circleMarker([p.lat, p.lon], punto('#b8875a', 5))) });
+  CAPAS.add({ id: 'talay', nombre: t('Talayots'), ico: 'stone', col: '#8d6e63', capa: capa(talay, 'Talayot', p => L.circleMarker([p.lat, p.lon], punto('#7a5a48', 5))) });
+  CAPAS.add({ id: 'faros', nombre: t('Faros'), ico: 'lighthouse', col: '#ff7a59', capa: capa(LG.faros, 'Faro', p => L.marker([p.lat, p.lon], { icon: icoFaro, title: p.n })) });
   const cami = L.layerGroup();
   LG.cami.forEach((e, i) => {
     const l = L.polyline(e.l, { color: i % 2 ? '#ffd166' : '#ff9f43', weight: 4, opacity: .9 })
-      .bindPopup(`<div class="ficha"><small>Camí de Cavalls</small><b>${esc(e.n)}</b><span>🥾 ${e.km} km · ~${Math.round(e.km / 4 * 2) / 2} h ${t('andando')}</span></div>`, { maxWidth: 240 });
+      .bindPopup(`<div class="ficha"><small>Camí de Cavalls</small><b>${esc(e.n)}</b><span>${ICO('footprints')} ${e.km} km · ~${Math.round(e.km / 4 * 2) / 2} h ${t('andando')}</span></div>`, { maxWidth: 240 });
     l.on('mouseover', () => l.setStyle({ weight: 7 })).on('mouseout', () => l.setStyle({ weight: 4 }));
     l.addTo(cami);
   });
-  CAPAS.add({ id: 'cami', nombre: 'Camí de Cavalls', ico: '🥾', col: '#ff9f43', capa: cami });
+  CAPAS.add({ id: 'cami', nombre: 'Camí de Cavalls', ico: 'footprints', col: '#ff9f43', capa: cami });
 }
-CAPAS.add({ id: 'fotos', nombre: t('Fotos'), ico: '🖼️', col: '#8134af', capa: A.capaFotos });
+CAPAS.add({ id: 'fotos', nombre: t('Fotos'), ico: 'image', col: '#8134af', capa: A.capaFotos });
 }

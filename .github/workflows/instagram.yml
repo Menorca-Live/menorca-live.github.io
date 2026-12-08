@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: ffmpeg (para reducir los vídeos)
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
       - run: node scripts/instagram.mjs
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}

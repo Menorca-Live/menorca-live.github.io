@@ -8,6 +8,7 @@
 // Las fotos se descargan a ig/ para que la app no dependa de enlaces de Instagram que caducan.
 import fs from 'fs';
 import path from 'path';
+import { execFileSync } from 'child_process';
 const { IG_TOKEN, IG_USER_ID } = process.env;
 if (!IG_TOKEN || !IG_USER_ID) { console.log('Sin IG_TOKEN / IG_USER_ID: no se actualiza'); process.exit(0); }
 
@@ -40,11 +41,14 @@ const imagen = m => {
   return m.media_type === 'VIDEO' ? m.thumbnail_url : m.media_url;
 };
 const esVideo = m => m.media_type === 'VIDEO' || m.children?.data?.[0]?.media_type === 'VIDEO';
+const video = m => m.media_type === 'VIDEO' ? m.media_url : m.children?.data?.find(c => c.media_type === 'VIDEO')?.media_url;
+// Vídeos: se copian los más recientes para que se reproduzcan solos en la galería (con un tope para no llenar el repositorio)
+const MAX_VIDEOS = 12, MAX_MB = 20;
 
 async function lista(edge, fields, autor) {
   try {
     const { data = [] } = await get(`/${IG_USER_ID}/${edge}`, { fields, limit: MAX });
-    return data.map(m => ({ id: m.id, permalink: m.permalink, url: imagen(m), video: esVideo(m), fecha: m.timestamp, autor: autor(m), texto: (m.caption || '').slice(0, 140) }))
+    return data.map(m => ({ id: m.id, permalink: m.permalink, url: imagen(m), vurl: esVideo(m) ? video(m) : null, video: esVideo(m), fecha: m.timestamp, autor: autor(m), texto: (m.caption || '').slice(0, 140) }))
       .filter(x => x.url && /^https?:\/\//.test(x.url) && x.permalink);
   } catch (e) { console.log(`::warning::No se pudo leer ${edge}: ${e.message}`); return null; }
 }
@@ -56,22 +60,43 @@ if (!propias && !etiquetadas) { console.log('::error::No se ha podido leer nada 
 // Copia local de las fotos (y borra las que ya no salen)
 fs.mkdirSync(DIR, { recursive: true });
 const usadas = new Set();
+let videos = 0;
+async function copiarVideo(x) {
+  const f = `${DIR}/${x.id}.mp4`;
+  if (fs.existsSync(f)) { usadas.add(path.basename(f)); return f; }
+  try {
+    const r = await fetch(x.vurl); if (!r.ok) return null;
+    const b = Buffer.from(await r.arrayBuffer()); if (b.length > 200 * 1048576) return null;
+    // Se reduce a 720 px con ffmpeg (si está instalado): pesa varias veces menos y en el móvil se ve igual
+    const tmp = f + '.orig'; fs.writeFileSync(tmp, b);
+    try {
+      execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', tmp, '-vf', "scale='min(720,iw)':-2", '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '28', '-c:a', 'aac', '-b:a', '96k', '-movflags', '+faststart', f]);
+      fs.unlinkSync(tmp);
+      console.log(`vídeo ${x.id}: ${(b.length / 1048576).toFixed(1)} MB -> ${(fs.statSync(f).size / 1048576).toFixed(1)} MB`);
+    } catch { fs.renameSync(tmp, f); }
+    // Si aun así es muy grande, no se guarda: sale la portada con ▶
+    if (fs.statSync(f).size > MAX_MB * 1048576) { fs.unlinkSync(f); return null; }
+    usadas.add(path.basename(f)); return f;
+  } catch { return null; }
+}
 async function copiar(x) {
   const f = `${DIR}/${x.id}.jpg`; usadas.add(path.basename(f));
   if (!fs.existsSync(f)) {
     const r = await fetch(x.url); if (!r.ok) return null;
     fs.writeFileSync(f, Buffer.from(await r.arrayBuffer()));
   }
-  const { url, id, ...resto } = x; return { ...resto, img: f };
+  const mp4 = x.vurl && videos++ < MAX_VIDEOS ? await copiarVideo(x) : null;
+  const { url, vurl, id, ...resto } = x; return { ...resto, img: f, ...(mp4 && { mp4 }) };
 }
-const prep = async l => l ? (await Promise.all(l.map(copiar))).filter(Boolean) : [];
+// De una en una y de la más nueva a la más antigua, para que el tope de vídeos se quede con los últimos
+const prep = async l => { if (!l) return []; const out = []; for (const x of l) { const c = await copiar(x); if (c) out.push(c); } return out; };
 const salida = { actualizado: new Date().toISOString(), propias: await prep(propias), etiquetadas: await prep(etiquetadas) };
 // Si una de las dos listas ha fallado, se conserva la anterior (y sus fotos)
 try {
   const ant = JSON.parse(fs.readFileSync('instagram.json', 'utf8'));
   if (!propias) salida.propias = ant.propias || [];
   if (!etiquetadas) salida.etiquetadas = ant.etiquetadas || [];
-  [...salida.propias, ...salida.etiquetadas].forEach(x => x.img && usadas.add(path.basename(x.img)));
+  [...salida.propias, ...salida.etiquetadas].forEach(x => [x.img, x.mp4].forEach(f => f && usadas.add(path.basename(f))));
 } catch {}
 for (const f of fs.readdirSync(DIR)) if (!usadas.has(f)) fs.unlinkSync(path.join(DIR, f));
 const antes = fs.existsSync('instagram.json') ? fs.readFileSync('instagram.json', 'utf8') : '';
