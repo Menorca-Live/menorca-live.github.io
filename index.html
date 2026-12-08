@@ -405,7 +405,7 @@ header h1{font-size:clamp(19px,5.6vw,24px);white-space:nowrap;overflow:hidden;mi
   const intro = document.getElementById('intro'), v = document.getElementById('introVid');
   // Enlace a la APK solo en Android y cuando no se está ya dentro de la app
   const enApp = matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://');
-  const APK_LISTA = false; // pasar a true cuando exista la primera APK en Releases
+  const APK_LISTA = true; // la APK está en Releases (github.com/cherocom-web/menorca-live/releases)
   if (APK_LISTA && /Android/i.test(navigator.userAgent) && !enApp) document.getElementById('apk').hidden = false;
   const cerrar = () => { intro.classList.add('fuera'); setTimeout(() => { v.pause(); intro.remove(); }, 700); try { sessionStorage.setItem('intro', '1'); } catch {} };
   let visto = false; try { visto = sessionStorage.getItem('intro') === '1'; } catch {}
