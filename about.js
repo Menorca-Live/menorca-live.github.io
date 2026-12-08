@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.3.0', FECHA = '2026-12-08';
+const VERSION = '1.3.1', FECHA = '2026-12-08';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.3.1', f: '2026-12-08', es: ['Nueva dirección: menorca-live.github.io (la antigua te trae aquí sola).', 'La app de Android se abre a pantalla completa, sin barra de dirección.'],
+    en: ['New address: menorca-live.github.io (the old one redirects here).', 'The Android app opens full screen, with no address bar.'] },
   { v: '1.3.0', f: '2026-12-08', es: ['Panel de capas en el mapa: webcams, miradores, calas y playas, monumentos, talayots, faros, Camí de Cavalls y fotos.', 'Capa «Recomendado ahora»: playas resguardadas, el mejor atardecer o planes bajo techo si va a llover.', 'Planes: lo mejor para hoy arriba, y en cada actividad la mejor costa, las mejores horas y otros días.', 'Nueva animación de olas: las crestas avanzan hacia la isla.'],
     en: ['Map layers panel: webcams, viewpoints, coves and beaches, monuments, Talayotic sites, lighthouses, Camí de Cavalls and photos.', '"Recommended now" layer: sheltered beaches, the best sunset, or indoor plans if rain is coming.', 'Plans: today\'s best at the top, and for each activity the best coast, best hours and other days.', 'New wave animation: crests roll in towards the island.'] },
   { v: '1.2.0', f: '2026-12-08', es: ['Aviso cuando hay una versión nueva, y resumen de novedades al actualizar.', 'Datos de contacto del responsable en la privacidad.'],

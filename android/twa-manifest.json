@@ -1,6 +1,6 @@
 {
   "packageId": "com.menorcalive.app",
-  "host": "cherocom-web.github.io",
+  "host": "menorca-live.github.io",
   "name": "Menorca live",
   "launcherName": "Menorca live",
   "display": "standalone",
@@ -13,10 +13,10 @@
   "navigationDividerColorDark": "#08262E",
   "backgroundColor": "#08262E",
   "enableNotifications": true,
-  "startUrl": "/menorca-live/",
-  "iconUrl": "https://cherocom-web.github.io/menorca-live/media/icon-512.png",
-  "maskableIconUrl": "https://cherocom-web.github.io/menorca-live/media/icon-mask-512.png",
-  "webManifestUrl": "https://cherocom-web.github.io/menorca-live/manifest.json",
+  "startUrl": "/",
+  "iconUrl": "https://menorca-live.github.io/media/icon-512.png",
+  "maskableIconUrl": "https://menorca-live.github.io/media/icon-mask-512.png",
+  "webManifestUrl": "https://menorca-live.github.io/manifest.json",
   "splashScreenFadeOutDuration": 300,
   "signingKey": { "path": "./android.keystore", "alias": "android" },
   "appVersionName": "1.0.0",
@@ -28,7 +28,7 @@
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
-  "fullScopeUrl": "https://cherocom-web.github.io/menorca-live/",
+  "fullScopeUrl": "https://menorca-live.github.io/",
   "minSdkVersion": 21,
-  "fingerprints": []
+  "fingerprints": [{ "name": "android", "value": "3A:0C:C9:9D:1F:5A:DE:18:6C:2F:E4:98:A0:F5:7C:64:E2:BE:F1:80:EB:21:06:7F:92:9E:97:F4:15:5A:C0:6E" }]
 }

@@ -333,7 +333,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
   <div class="in-txt">
     <p data-t="Cámaras en directo, atardeceres y viento para saber dónde ir.">Cámaras en directo, atardeceres y viento para saber dónde ir.</p>
     <button id="introGo" data-t="Entrar">Entrar</button>
-    <a id="apk" hidden href="https://github.com/cherocom-web/menorca-live/releases/latest/download/menorca-live.apk" data-t="Descargar la app para Android">Descargar la app para Android</a>
+    <a id="apk" hidden href="https://github.com/Menorca-Live/menorca-live.github.io/releases/latest/download/menorca-live.apk" data-t="Descargar la app para Android">Descargar la app para Android</a>
   </div>
   <small class="in-cap" data-t="Far de Favàritx al amanecer">Far de Favàritx al amanecer</small>
 </div>
@@ -481,7 +481,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
   const intro = document.getElementById('intro'), v = document.getElementById('introVid');
   // Enlace a la APK solo en Android y cuando no se está ya dentro de la app
   const enApp = matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://');
-  const APK_LISTA = true; // la APK está en Releases (github.com/cherocom-web/menorca-live/releases)
+  const APK_LISTA = true; // la APK está en Releases (github.com/Menorca-Live/menorca-live.github.io/releases)
   if (APK_LISTA && /Android/i.test(navigator.userAgent) && !enApp) document.getElementById('apk').hidden = false;
   const cerrar = () => { intro.classList.add('fuera'); setTimeout(() => { v.pause(); intro.remove(); }, 700); try { sessionStorage.setItem('intro', '1'); } catch {} };
   let visto = false; try { visto = sessionStorage.getItem('intro') === '1'; } catch {}
