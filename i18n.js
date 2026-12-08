@@ -239,6 +239,15 @@ const R = [
 ["Faro en el extremo norte","Lighthouse at the northern tip","Far a l'extrem nord","Leuchtturm an der Nordspitze","Faro all'estremità nord","Phare à la pointe nord"],
 ["Paisaje lunar de pizarra","Lunar slate landscape","Paisatge lunar de pissarra","Mondlandschaft aus Schiefer","Paesaggio lunare di ardesia","Paysage lunaire d'ardoise"],
 ["El primer sol de España","Spain's first sunrise","El primer sol d'Espanya","Spaniens erste Sonne","Il primo sole di Spagna","Le premier soleil d'Espagne"],
+["Playa","Beach","Platja","Strand","Spiaggia","Plage"],
+["Monumento","Monument","Monument","Sehenswürdigkeit","Monumento","Monument"],
+["Faro","Lighthouse","Far","Leuchtturm","Faro","Phare"],
+["Monumentos","Monuments","Monuments","Sehenswürdigkeiten","Monumenti","Monuments"],
+["Faros","Lighthouses","Fars","Leuchttürme","Fari","Phares"],
+["Aparcamiento cerca","Parking nearby","Aparcament a prop","Parkplatz in der Nähe","Parcheggio vicino","Parking à proximité"],
+["Cómo llegar y ver el sol","Directions and sun times","Com arribar-hi i veure el sol","Anfahrt und Sonnenzeiten","Come arrivare e vedere il sole","Itinéraire et heures du soleil"],
+["Más información","More info","Més informació","Mehr Infos","Più informazioni","Plus d'infos"],
+["Tiempo en coche sin tráfico hasta el aparcamiento, y desde allí a pie.","Driving time without traffic to the car park, then on foot.","Temps en cotxe sense trànsit fins a l'aparcament, i d'allà a peu.","Fahrzeit ohne Verkehr bis zum Parkplatz, dann zu Fuß.","Tempo in auto senza traffico fino al parcheggio, poi a piedi.","Temps en voiture sans trafic jusqu'au parking, puis à pied."],
 ["Casitas blancas junto al mar","Little white houses by the sea","Casetes blanques vora la mar","Weiße Häuschen am Meer","Casette bianche sul mare","Petites maisons blanches au bord de la mer"],
 ];
 const D = {};

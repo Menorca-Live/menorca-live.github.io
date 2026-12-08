@@ -80,7 +80,7 @@ const verIsla = () => map.fitBounds(ISLA, { paddingTopLeft: [4, 60], paddingBott
 verIsla();
 const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imágenes © Esri' }).addTo(map);
 const callejero = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
-L.control.layers({ [t('Satélite')]: satelite, [t('Mapa')]: callejero }, null, { position: 'bottomright' }).addTo(map);
+const capasCtl = L.control.layers({ [t('Satélite')]: satelite, [t('Mapa')]: callejero }, null, { position: 'bottomright' }).addTo(map);
 const icoCam = col => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: `<div class="pin" style="background:${col}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3z"/></svg></div>` });
 const icoSol = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="pin" style="background:#ff7a59"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="14" r="5"/><path d="M2 20h20v2H2z"/></svg></div>' });
 const capaCams = L.layerGroup().addTo(map), capaSol = L.layerGroup().addTo(map), capaFotos = L.layerGroup().addTo(map);
@@ -338,7 +338,7 @@ async function cargar() {
 }
 $('#medusas').href = `https://jellyfinder.eu/${['es', 'en', 'de', 'fr', 'it'].includes(LANG) ? LANG : 'es'}?zone=menorca`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b && window.planear) { if (!$('#v-mapa').classList.contains('on')) ir('mapa'); planear(MIRA[b.dataset.plan]); } });
-window.APP = { map, S, $, esc, t, hm, toast, zonaDe, abrirModal, pintarZona, pararVideos, soles, nota, notaEn, etiqueta, colNota, ir, flecha, viento, CARD, VIENTOS, sector, ranking, nomDia, WMO, elegirZona: z => { ir('mapa'); document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x.dataset.z === z)); elegirZona(z); }, get wx() { return S.wx; }, get mar() { return S.mar; }, get listo() { return S.wx; } };
+window.APP = { map, capasCtl, S, $, esc, t, hm, toast, zonaDe, abrirModal, pintarZona, pararVideos, soles, nota, notaEn, etiqueta, colNota, ir, flecha, viento, CARD, VIENTOS, sector, ranking, nomDia, WMO, elegirZona: z => { ir('mapa'); document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x.dataset.z === z)); elegirZona(z); }, get wx() { return S.wx; }, get mar() { return S.mar; }, get listo() { return S.wx; } };
 pintarZona(); pintarFotos(); cargar(); cargarAvisos();
 setInterval(() => { cargar(); cargarAvisos(); }, 30 * 60 * 1000);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

@@ -46,6 +46,12 @@ async function ruta(o, d) {
   } catch { const km = distKm(o, d) * 1.4; r = { coche: km / 50 * 60, km, pie: 0, pieM: 0, linea: null, aprox: true }; }
   cache.set(k, r); return r;
 }
+// Si el sitio tiene aparcamiento conocido, el coche va al parking y el resto es a pie
+async function rutaA(o, p) {
+  if (!p.park) return ruta(o, p);
+  const pk = { lat: p.park[0], lon: p.park[1] }, r = await ruta(o, pk), m = distKm(pk, p) * 1000;
+  return { ...r, pie: Math.max(r.pie, andar(m)), pieM: Math.max(r.pieM, m), park: pk };
+}
 async function tabla(o, destinos) {
   try {
     const q = [o, ...destinos].map(p => `${p.lon},${p.lat}`).join(';');
@@ -71,7 +77,8 @@ window.limpiarPlan = () => capa.clearLayers();
 
 /* --- el panel --- */
 let modoPlan = null, token = 0;
-const tagsDe = p => p.tags || [PUEBLOS.slice().sort((a, b) => distKm(p, a) - distKm(p, b))[0].nombre.toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''), 'menorca'];
+const slug = s => s.toLowerCase().normalize('NFD').replace(/^(playa|platja|faro|far) de /, '').replace(/[^a-z]/g, '');
+const tagsDe = p => p.tags || [...new Set([slug(p.nombre), slug(PUEBLOS.slice().sort((a, b) => distKm(p, a) - distKm(p, b))[0].nombre), 'menorca'])];
 
 window.planear = async function (p) {
   modoPlan = p.mira === 'ambos' ? (modoPlan || A.S.modo) : p.mira;
@@ -113,11 +120,13 @@ window.planear = async function (p) {
   dibujarSol(p, ev, modoPlan);
   L.marker([p.lat, p.lon], { icon: icoD }).addTo(capa);
 
-  const r = await ruta(origen, p); if (yo !== token) return;
+  const r = await rutaA(origen, p); if (yo !== token) return;
+  const dest = r.park || p;
   const salida = new Date(ev.objetivo - (r.coche + r.pie + MARGEN) * 60000), llegada = new Date(Date.now() + (r.coche + r.pie) * 60000);
   const tarde = salida < new Date(), llegaSol = llegada < ev.sol;
   L.marker([origen.lat, origen.lon], { icon: icoO }).addTo(capa);
   if (r.linea) L.polyline(r.linea, { color: '#2f9bd1', weight: 5, opacity: .9 }).addTo(capa);
+  if (r.park) L.polyline([[r.park.lat, r.park.lon], [p.lat, p.lon]], { color: '#fff', weight: 3, dashArray: '2 7', interactive: false }).addTo(capa);
   map.fitBounds(L.latLngBounds([[origen.lat, origen.lon], [p.lat, p.lon], AS.destino(p.lat, p.lon, ev.rumbo, 4)]), { paddingTopLeft: [30, 70], paddingBottomRight: [30, Math.round(innerHeight * .55)], maxZoom: 14 });
   $('#pRuta').innerHTML = `
     <div class="big ${tarde ? 'late' : ''}">${tarde
@@ -125,8 +134,8 @@ window.planear = async function (p) {
                   : `<span>${t('No llegas a tiempo')}</span><b>${t('Llegarías a las')} ${hm(llegada)}</b><span>${t('Mira abajo las opciones más cercanas.')}</span>`)
       : `<span>${t('Para llegar a la golden hour')} ${dia}</span><b>${t('Sal antes de las')} ${hm(salida)}</b><span>${t('Llegas a las')} ${hm(new Date(ev.objetivo - MARGEN * 60000))}, ${MARGEN} min ${t('de margen')}.</span>`}</div>
     <div class="trip"><span>🚗 ${fmtMin(r.coche)} · ${r.km.toFixed(1)} km</span>${r.pie ? `<span>🚶 ${fmtMin(r.pie)} ${t('andando')} (~${Math.round(r.pieM * 1.3)} m)</span>` : `<span>🚶 ${t('Se llega casi en coche')}</span>`}<span>${t('Desde')} ${esc(origen.nombre)}</span></div>
-    <p class="note">${r.aprox ? t('Sin conexión con el servicio de rutas: tiempo estimado en línea recta.') : t('Tiempo en coche sin tráfico (OpenStreetMap). El tramo a pie va desde la carretera más cercana.')}</p>
-    <a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${origen.lat},${origen.lon}&destination=${p.lat},${p.lon}&travelmode=driving">${t('Cómo llegar (Google Maps)')}</a>`;
+    <p class="note">${r.aprox ? t('Sin conexión con el servicio de rutas: tiempo estimado en línea recta.') : r.park ? t('Tiempo en coche sin tráfico hasta el aparcamiento, y desde allí a pie.') : t('Tiempo en coche sin tráfico (OpenStreetMap). El tramo a pie va desde la carretera más cercana.')}</p>
+    <a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${origen.lat},${origen.lon}&destination=${dest.lat},${dest.lon}&travelmode=driving">${t('Cómo llegar (Google Maps)')}</a>`;
 
   const cands = MIRA.filter(m => m !== p && (m.mira === modoPlan || m.mira === 'ambos'));
   const tb = await tabla(origen, cands); if (yo !== token) return;
