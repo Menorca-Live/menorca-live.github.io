@@ -106,7 +106,7 @@ const nombreMira = m => m.mira === 'ambos' ? t('Los dos') : m.mira === 'amanecer
 function pintarZona() {
   const box = $('#zonaInfo'); pararVideos(box);
   window.limpiarPlan && limpiarPlan();
-  if (!S.zona) { box.innerHTML = `<p class="note">${t('Elige una zona arriba para ver sus cámaras en directo, sus playas y dónde ver el sol. Toca un mirador o cualquier punto del mapa para saber cuánto tardas.')}</p>`; return; }
+  if (!S.zona) { box.innerHTML = `<p class="note">${t('Elige una zona arriba para ver sus cámaras en directo, sus playas y dónde ver el sol. Toca un mirador o cualquier punto del mapa para saber cuánto tardas.')}</p>${invitaFotos()}`; return; }
   const z = zonaDe(S.zona), cams = CAMS.filter(c => c.zona === S.zona), mir = MIRA.filter(m => m.zona === S.zona), pl = PLAYAS.filter(p => p.zona === S.zona);
   const fotos = todasFotos().filter(f => f.zona === S.zona);
   box.innerHTML = `
@@ -114,7 +114,8 @@ function pintarZona() {
     <div class="grid">${cams.map(tileCam).join('')}</div>
     ${pl.length ? `<div class="sec"><h3>${t('Playas hoy')}</h3><small>${t('según el viento')}</small></div><div class="list">${pl.map(filaPlaya).join('')}</div>` : ''}
     ${mir.length ? `<div class="sec"><h3>${t('Para el sol')}</h3><small>${t('Toca para ver cuánto tardas')}</small></div><div class="list">${mir.map(m => `<div class="row" data-plan="${MIRA.indexOf(m)}" style="cursor:pointer"><span class="dot" style="background:#ff7a59"></span><div><b>${esc(m.nombre)}</b><span>${esc(t(m.nota))}</span></div><div class="r">${nombreMira(m)}</div></div>`).join('')}</div>` : ''}
-    ${fotos.length ? `<div class="sec"><h3>${t('Fotos')}</h3></div><div class="grid">${fotos.map(f => `<button class="cam" data-foto="${esc(f.id)}"><img src="${esc(f.src)}" alt=""><span class="lbl">${esc(f.titulo)}</span></button>`).join('')}</div>` : ''}`;
+    ${fotos.length ? `<div class="sec"><h3>${t('Fotos')}</h3><small>#${HASHTAG}</small></div><div class="grid">${fotos.map(f => `<button class="cam" data-foto="${esc(f.id)}"><img src="${esc(f.src)}" alt=""><span class="lbl">${esc(f.titulo)}${autorDe(f) ? `<br><small>📷 @${esc(autorDe(f))}</small>` : ''}</span></button>`).join('')}</div>` : ''}
+    ${invitaFotos()}`;
   hidratar(box);
 }
 
@@ -148,12 +149,22 @@ let modoFoto = false, posFoto = null;
 function misFotos() { try { return JSON.parse(localStorage.getItem('mis-fotos') || '[]'); } catch { return []; } }
 function todasFotos() { return [...(window.FOTOS || []).map((f, i) => ({ ...f, id: 'd' + i, src: f.archivo })), ...misFotos()]; }
 function zonaCercana(lat, lon) { return ZONAS.slice().sort((a, b) => (a.centro[0] - lat) ** 2 + (a.centro[1] - lon) ** 2 - ((b.centro[0] - lat) ** 2 + (b.centro[1] - lon) ** 2))[0].id; }
+// Fotos de la comunidad (#menorcalive): siempre con el crédito del autor y enlace a su publicación
+const HASHTAG = 'menorcalive', IG = 'https://www.instagram.com/';
+const autorDe = f => (f.autor || '').replace(/^@/, '');
+function verFoto(f) {
+  const a = autorDe(f);
+  abrirModal(f.titulo, `<img src="${esc(f.src)}" alt="${esc(f.titulo)}">${a ? `<p class="credito">📷 <a href="${IG}${encodeURIComponent(a)}/" target="_blank" rel="noopener">@${esc(a)}</a>${f.post ? ` · <a href="${esc(f.post)}" target="_blank" rel="noopener">${t('Ver en Instagram')} ↗</a>` : ''}</p>` : ''}`);
+}
+const invitaFotos = () => `<div class="invita"><b>${t('¿Tienes una foto bonita de Menorca?')}</b>
+  <span>${t('Súbela a Instagram con #menorcalive. Las mejores salen en el mapa, con tu nombre.')}</span>
+  <a class="btn" href="${IG}explore/tags/${HASHTAG}/" target="_blank" rel="noopener">${t('Ver')} #${HASHTAG}</a></div>`;
 function pintarFotos() {
   capaFotos.clearLayers();
   todasFotos().forEach(f => L.marker([f.lat, f.lon], { icon: L.divIcon({ className: '', iconSize: [42, 42], html: `<div class="ph" style="background-image:url('${f.src.replace(/'/g, '%27')}')"></div>` }) })
-    .on('click', () => abrirModal(f.titulo, `<img src="${esc(f.src)}" alt="${esc(f.titulo)}">`)).addTo(capaFotos));
+    .on('click', () => verFoto(f)).addTo(capaFotos));
 }
-document.addEventListener('click', e => { const b = e.target.closest('[data-foto]'); if (b) { const f = todasFotos().find(x => x.id === b.dataset.foto); f && abrirModal(f.titulo, `<img src="${esc(f.src)}" alt="">`); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-foto]'); if (b) { const f = todasFotos().find(x => x.id === b.dataset.foto); f && verFoto(f); } });
 document.addEventListener('click', e => { if (e.target.id === 'addFoto') { modoFoto = true; toast(t('Toca en el mapa el sitio donde hiciste la foto'), 4000); } });
 map.on('click', e => {
   if (!modoFoto) { window.planear && planear({ nombre: t('Punto elegido'), lat: e.latlng.lat, lon: e.latlng.lng, mira: 'ambos', nota: 'Punto que has tocado en el mapa' }); return; }
@@ -267,12 +278,14 @@ $('#share').onclick = async () => {
   g.fillStyle = '#0a2433'; g.beginPath(); g.moveTo(0, sunY); g.lineTo(0, sunY - 40); g.lineTo(140, sunY - 70); g.lineTo(220, sunY - 40); g.lineTo(330, sunY - 20); g.lineTo(380, sunY); g.fill();
   g.fillStyle = '#fff'; g.textBaseline = 'top';
   g.font = '800 64px Syne, sans-serif'; g.fillText('Menorca', 80, 140);
+  const wM = g.measureText('Menorca ').width; g.fillStyle = '#3fd8cb'; g.fillText('live', 80 + wM, 140); g.fillStyle = '#fff';
   g.font = '500 48px Inter, sans-serif'; g.fillText(`${S.modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} · ${nomDia(s.fecha, S.dia)}`, 80, 240);
   g.font = '800 260px Syne, sans-serif'; g.fillText(s.hora, 70, 320);
   g.font = '700 64px Inter, sans-serif'; g.fillText(`${n}/100 · ${etiqueta(n)}`, 80, 620);
   const mejor = (ranking(S.modo, S.dia)[0] || {}).m || MIRA.find(m => m.mira === S.modo) || MIRA[0];
   g.font = '500 46px Inter, sans-serif'; g.fillText(`${t('Mejor desde')} ${mejor.nombre}`, 80, 720);
   const w = vientoAhora(); if (w && S.dia === 0) g.fillText(`${VIENTOS[sector(w.d)]} ${Math.round(w.v)} km/h · ${Math.round(w.t)}°`, 80, 790);
+  g.font = '700 48px Inter, sans-serif'; g.fillStyle = '#3fd8cb'; g.fillText('#menorcalive', 80, H - 240); g.fillStyle = '#fff';
   g.font = '500 40px Inter, sans-serif'; g.globalAlpha = .85; g.fillText(t('Previsión de nubes') + ': Open-Meteo', 80, H - 160); g.globalAlpha = 1;
   const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
   const file = new File([blob], `menorca-${S.modo}-${s.fecha}.png`, { type: 'image/png' });

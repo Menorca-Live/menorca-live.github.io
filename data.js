@@ -96,9 +96,10 @@ window.PLAYAS = [
 ];
 
 // ------------------------------------------------------------
-//  FOTOS propias: pon los archivos en la carpeta /fotos y añádelos aquí.
-//  (También se pueden añadir desde la app tocando el mapa.)
+//  FOTOS: las tuyas y las de la gente que etiqueta #menorcalive en Instagram
+//  (siempre con permiso del autor). Archivo en la carpeta /fotos.
+//  autor = su usuario de Instagram (sale como crédito), post = enlace a su publicación.
 // ------------------------------------------------------------
 window.FOTOS = [
-  // { titulo: 'Atardecer en Punta Nati', archivo: 'fotos/punta-nati.jpg', lat: 40.051, lon: 3.824, zona: 'oeste' },
+  // { titulo: 'Atardecer en Punta Nati', archivo: 'fotos/punta-nati.jpg', lat: 40.051, lon: 3.824, zona: 'oeste', autor: 'usuario', post: 'https://www.instagram.com/p/XXXX/' },
 ];
