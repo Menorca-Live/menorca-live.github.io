@@ -140,6 +140,8 @@ nav button.on{color:var(--sea)}
 #intro .in-txt{opacity:0;animation:sube .7s ease 3.4s forwards;text-align:center;z-index:2}
 #intro p{font-size:17px;margin:8px auto 20px;max-width:30ch}
 @media (prefers-reduced-motion:reduce){.m-isla,.m-nom b,.m-nom span,#intro .in-txt{animation-duration:.01s;animation-delay:0s}.m-nom i{animation:none}}
+#apk{display:block;margin:14px auto 0;color:#fff;font-size:14px;font-weight:600;opacity:.9}
+#apk[hidden]{display:none}
 #introGo{border:0;border-radius:999px;background:#fff;color:#10262d;font-weight:700;font-size:17px;padding:14px 34px;min-height:50px}
 #intro .in-cap{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:16px;z-index:1;font-size:13px;opacity:.85}
 /* plan */
@@ -267,6 +269,7 @@ header h1{font-size:clamp(19px,5.6vw,24px);white-space:nowrap;overflow:hidden;mi
   <div class="in-txt">
     <p data-t="Cámaras en directo, atardeceres y viento para saber dónde ir.">Cámaras en directo, atardeceres y viento para saber dónde ir.</p>
     <button id="introGo" data-t="Entrar">Entrar</button>
+    <a id="apk" hidden href="https://github.com/cherocom-web/menorca-live/releases/latest/download/menorca-live.apk" data-t="Descargar la app para Android">Descargar la app para Android</a>
   </div>
   <small class="in-cap" data-t="Far de Favàritx al amanecer">Far de Favàritx al amanecer</small>
 </div>
@@ -400,6 +403,10 @@ header h1{font-size:clamp(19px,5.6vw,24px);white-space:nowrap;overflow:hidden;mi
 <script>
 { // vídeo de bienvenida: una vez por sesión
   const intro = document.getElementById('intro'), v = document.getElementById('introVid');
+  // Enlace a la APK solo en Android y cuando no se está ya dentro de la app
+  const enApp = matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://');
+  const APK_LISTA = false; // pasar a true cuando exista la primera APK en Releases
+  if (APK_LISTA && /Android/i.test(navigator.userAgent) && !enApp) document.getElementById('apk').hidden = false;
   const cerrar = () => { intro.classList.add('fuera'); setTimeout(() => { v.pause(); intro.remove(); }, 700); try { sessionStorage.setItem('intro', '1'); } catch {} };
   let visto = false; try { visto = sessionStorage.getItem('intro') === '1'; } catch {}
   if (visto) intro.remove(); else { document.getElementById('introGo').onclick = cerrar; v.onended = cerrar; v.play().catch(() => {}); }

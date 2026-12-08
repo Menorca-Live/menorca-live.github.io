@@ -243,6 +243,7 @@ const R = [
 ["Súbela a Instagram con #menorcalive. Las mejores salen en el mapa, con tu nombre.","Post it on Instagram with #menorcalive. The best ones appear on the map, with your name.","Penja-la a Instagram amb #menorcalive. Les millors surten al mapa, amb el teu nom.","Poste es auf Instagram mit #menorcalive. Die besten erscheinen auf der Karte, mit deinem Namen.","Pubblicala su Instagram con #menorcalive. Le migliori appaiono sulla mappa, con il tuo nome.","Publiez-la sur Instagram avec #menorcalive. Les meilleures apparaissent sur la carte, avec votre nom."],
 ["Ver","See","Veure","Ansehen","Vedi","Voir"],
 ["Ver en Instagram","View on Instagram","Veure a Instagram","Auf Instagram ansehen","Vedi su Instagram","Voir sur Instagram"],
+["Descargar la app para Android","Download the Android app","Descarrega l'app per a Android","Android-App herunterladen","Scarica l'app per Android","Télécharger l'app Android"],
 ["Galería","Gallery","Galeria","Galerie","Galleria","Galerie"],
 ["Seleccionadas","Featured","Seleccionades","Ausgewählt","Selezionate","Sélection"],
 ["Últimas etiquetadas","Latest tagged","Darreres etiquetades","Neueste markiert","Ultime taggate","Dernières taguées"],

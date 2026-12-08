@@ -1,0 +1,66 @@
+name: APK Android
+# Crea la APK (Trusted Web Activity: la web dentro de una app) y la publica en Releases.
+# Necesita los secretos ANDROID_KEYSTORE_B64 y ANDROID_KS_PASS (la clave de firma de la app).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['android/**', 'manifest.json', 'media/icon-*.png', '.github/workflows/apk.yml']
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar la clave de firma
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS" ]; then echo "::warning::Falta el secreto ANDROID_KEYSTORE_B64 (ver README): no se crea la APK"; echo "SKIP=1" >> "$GITHUB_ENV"; fi
+      - uses: actions/setup-java@v4
+        if: env.SKIP != '1'
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v4
+        if: env.SKIP != '1'
+        with:
+          node-version: 20
+      - name: Preparar Bubblewrap
+        if: env.SKIP != '1'
+        run: |
+          npm i -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - name: Generar proyecto Android
+        if: env.SKIP != '1'
+        working-directory: android
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          echo "$KS" | base64 -d > android.keystore
+          V=$((100 + GITHUB_RUN_NUMBER))
+          jq ".appVersionCode=$V | .appVersionName=\"1.0.$GITHUB_RUN_NUMBER\"" twa-manifest.json > t.json && mv t.json twa-manifest.json
+          bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+      - name: Compilar y firmar
+        if: env.SKIP != '1'
+        working-directory: android
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KS_PASS }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KS_PASS }}
+        run: |
+          bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json
+          ls -la *.apk *.aab
+          keytool -list -v -keystore android.keystore -storepass "$BUBBLEWRAP_KEYSTORE_PASSWORD" | grep -i 'SHA256:' || true
+      - name: Publicar en Releases
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          T="apk-1.0.$GITHUB_RUN_NUMBER"
+          cp android/app-release-signed.apk menorca-live.apk
+          cp android/app-release-bundle.aab menorca-live.aab
+          gh release create "$T" menorca-live.apk menorca-live.aab --title "Menorca live 1.0.$GITHUB_RUN_NUMBER (Android)" \
+            --notes "Descarga **menorca-live.apk** e instálala en Android (permite instalar apps de fuentes desconocidas). El .aab es para Google Play."
