@@ -1,0 +1,26 @@
+name: Instagram #menorcalive
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  instagram:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/instagram.mjs
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+      - name: Guardar si han cambiado
+        run: |
+          [ -f instagram.json ] || exit 0
+          git config user.name "instagram-bot"
+          git config user.email "instagram-bot@users.noreply.github.com"
+          git add instagram.json
+          git diff --cached --quiet || (git commit -m "Instagram #menorcalive actualizado" && git pull --rebase && git push)
