@@ -349,11 +349,12 @@ async function cargar() {
     pintarConsejo(); pintarSol(); pintarSemana(); dibujar48(); pintarAlerta(); if (S.zona) pintarZona();
     if (window.pintarNoche && $('#v-sol').classList.contains('on')) pintarNoche();
     window.pintarViaje && pintarViaje();
+    document.dispatchEvent(new Event('tiempo-listo'));
   } catch (e) { $('#now').textContent = t('Sin conexión'); $('#tip').innerHTML = `<div><h2>${t('Sin previsión')}</h2><p>${t('No se ha podido cargar el tiempo. Revisa la conexión.')}</p></div>`; }
 }
 $('#medusas').href = `https://jellyfinder.eu/${['es', 'en', 'de', 'fr', 'it'].includes(LANG) ? LANG : 'es'}?zone=menorca`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b && window.planear) { if (!$('#v-mapa').classList.contains('on')) ir('mapa'); planear(MIRA[b.dataset.plan]); } });
-window.APP = { map, capasCtl, verFoto, todasFotos, autorDe, S, $, esc, t, hm, toast, zonaDe, abrirModal, pintarZona, pararVideos, soles, nota, notaEn, etiqueta, colNota, ir, flecha, viento, CARD, VIENTOS, sector, ranking, nomDia, WMO, elegirZona: z => { ir('mapa'); document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x.dataset.z === z)); elegirZona(z); }, get wx() { return S.wx; }, get mar() { return S.mar; }, get listo() { return S.wx; } };
+window.APP = { map, capasCtl, capaCams, capaSol, capaFotos, verFoto, todasFotos, autorDe, S, $, esc, t, hm, toast, zonaDe, abrirModal, pintarZona, pararVideos, soles, nota, notaEn, etiqueta, colNota, ir, flecha, viento, CARD, VIENTOS, sector, ranking, nomDia, WMO, elegirZona: z => { ir('mapa'); document.querySelectorAll('#chips .chip').forEach(x => x.classList.toggle('on', x.dataset.z === z)); elegirZona(z); }, get wx() { return S.wx; }, get mar() { return S.mar; }, get listo() { return S.wx; } };
 pintarZona(); pintarFotos(); cargar(); cargarAvisos();
 setInterval(() => { cargar(); cargarAvisos(); }, 30 * 60 * 1000);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});

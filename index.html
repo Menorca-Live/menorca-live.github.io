@@ -192,6 +192,37 @@ nav button.on{color:var(--sea)}
 #lang option{color:#10262d}
 @media(max-width:430px){header{gap:6px;padding-left:12px;padding-right:12px}}
 #modal:has(.about){background:#08262e}
+.plTop{display:grid;gap:8px}
+.plBig{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:16px;padding:14px;font:inherit}
+.plBig.n2{border-color:#2bb673;box-shadow:0 0 0 1px #2bb673 inset}
+.plBig b{display:block;font-size:17px}.plBig div{flex:1;min-width:0}.plBig div span{color:var(--soft);font-size:14px}.plBig span.plIco{font-size:34px}
+.plBig em,.plTile em,.plCosta em,.plOtro em{flex:none;font-style:normal;font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 9px}
+.plGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.plTile{display:grid;justify-items:center;gap:4px;background:var(--card);color:inherit;border:1px solid var(--line);border-radius:14px;padding:12px 8px;font:inherit;text-align:center;min-height:118px}
+.plTile.n0{opacity:.6}.plTile.n2{border-color:#2bb673}
+.plTile span.plIco{font-size:30px}.plTile b{font-size:14.5px;line-height:1.2}
+.plDet .plCab b{color:#fff;font-size:19px}.plDet .plCab span{color:#cfe3e6}.plDet .plMot{margin:10px 0 0;color:#cfe3e6}
+.plAviso{background:#f5a62326;border-left:3px solid #f5a623;border-radius:8px;padding:8px 10px;color:#ffe2b0!important}
+.plCostas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.plCosta{display:grid;gap:3px;justify-items:start;text-align:left;background:#ffffff12;border:1px solid #ffffff22;color:#fff;border-radius:12px;padding:10px;font:inherit}
+.plCosta span{font-size:13px;color:#cfe3e6}
+.plOtros{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.plOtro{flex:none;display:grid;gap:4px;justify-items:center;background:#ffffff12;border:1px solid #ffffff22;color:#fff;border-radius:12px;padding:8px 10px;font:inherit;font-size:14px}
+.plDet .btn{margin-top:20px}
+#capas .capasBtn{display:flex;align-items:center;gap:6px;justify-content:center}
+#panelCapas{position:absolute;right:10px;top:290px;z-index:600;width:min(260px,calc(100% - 20px));max-height:calc(100% - 420px);min-height:180px;overflow-y:auto;background:var(--card);color:var(--ink);border-radius:16px;box-shadow:0 10px 30px #0006;padding:10px 10px 6px;display:none}
+#panelCapas.on{display:block}
+#panelCapas>b{display:block;font:800 15px Syne,Inter,sans-serif;margin:2px 4px 6px}
+.pc{display:flex;align-items:center;gap:10px;padding:6px 4px;min-height:44px;cursor:pointer;border-radius:10px}
+.pc input{position:absolute;opacity:0;pointer-events:none}
+.pcIco{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:16px;opacity:.45;transition:opacity .2s}
+.pc.on .pcIco{opacity:1}
+.pcTxt{flex:1;font-weight:600;font-size:15px;line-height:1.2}.pcTxt small{display:block;font-weight:500;font-size:12px;color:var(--soft)}
+.pc .sw{flex:none;width:38px;height:22px;border-radius:11px;background:#8884;position:relative;transition:background .2s}
+.pc .sw::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px #0004}
+.pc.on .sw{background:var(--sea)}.pc.on .sw::after{transform:translateX(16px)}
+.reco{width:30px;height:30px;border-radius:50%;background:#ffc93c;border:2px solid #fff;display:grid;place-items:center;font-size:15px;box-shadow:0 0 0 0 #ffc93caa;animation:recoP 2s infinite}
+@keyframes recoP{70%{box-shadow:0 0 0 12px #ffc93c00}100%{box-shadow:0 0 0 0 #ffc93c00}}
 #nueva{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:1500;display:flex;align-items:center;background:linear-gradient(90deg,#0e5a6b,#1aa6b7);color:#fff;border-radius:16px;box-shadow:0 10px 30px #0007;animation:nvIn .35s ease-out}
 #nueva button{background:none;border:0;color:#fff;font:600 15px Inter,sans-serif;min-height:52px}
 #nueva .nvOk{flex:1;text-align:left;padding:8px 6px 8px 16px}#nueva .nvOk b{color:#bff7f1}

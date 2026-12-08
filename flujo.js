@@ -57,11 +57,31 @@ function colocar() {
   W = s.x; H = s.y; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   L.DomUtil.setPosition(cv, map.containerPointToLayerPoint([0, 0]));
-  parts = Array.from({ length: Math.round(W * H / (modo === 'olas' ? 2600 : 1800)) }, () => nueva({}));
+  parts = Array.from({ length: Math.round(W * H / (modo === 'olas' ? 1500 : 1800)) }, () => nueva({}));
 }
 function nueva(p) { p.x = Math.random() * W; p.y = Math.random() * H; p.edad = Math.random() * 60 | 0; return p; }
+// Olas: crestas (rayas perpendiculares a la marcha) que avanzan hacia la costa y se apagan al llegar a tierra
+function pasoOlas(f) {
+  g.clearRect(0, 0, W, H);
+  g.lineCap = 'round'; g.strokeStyle = '#dff8ff';
+  for (const p of parts) {
+    const ll = map.containerPointToLatLng([p.x, p.y]), m = muestra(f, ll.lat, ll.lng);
+    if (!p.vida) p.vida = 90 + Math.random() * 90;
+    if (!m || ++p.edad > p.vida) { nueva(p); p.edad = 0; p.vida = 0; continue; }
+    const alto = Math.hypot(m.u, m.v); if (alto < .02) continue;
+    const dx = m.u / alto, dy = -m.v / alto, vel = .25 + Math.min(alto, 3) * .35;
+    p.x += dx * vel; p.y += dy * vel;
+    const largo = 7 + Math.min(alto, 3) * 9, px = -dy * largo / 2, py = dx * largo / 2, curva = 2 + alto * 2;
+    g.globalAlpha = Math.sin(Math.PI * p.edad / p.vida) * (.45 + Math.min(alto, 2) * .2);
+    g.lineWidth = 1.3 + Math.min(alto, 2) * .6;
+    g.beginPath(); g.moveTo(p.x - px, p.y - py); g.quadraticCurveTo(p.x + dx * curva, p.y + dy * curva, p.x + px, p.y + py); g.stroke();
+    if (p.x < -20 || p.y < -20 || p.x > W + 20 || p.y > H + 20) { nueva(p); p.edad = 0; }
+  }
+  g.globalAlpha = 1;
+}
 function paso() {
   const f = datos[modo]; if (!f) return;
+  if (modo === 'olas') return pasoOlas(f);
   g.globalCompositeOperation = 'destination-in'; g.fillStyle = 'rgba(0,0,0,.86)'; g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'source-over';
   g.lineWidth = 1; g.lineCap = 'round';
