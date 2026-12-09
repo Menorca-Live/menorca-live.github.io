@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.6.2', FECHA = '2026-12-09';
+const VERSION = '1.7.0', FECHA = '2026-12-09';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.7.0', f: '2026-12-09', es: ['Nota del atardecer y del amanecer más precisa: ahora también tiene en cuenta la visibilidad, la humedad y la media de las horas alrededor del sol, no solo las nubes.', 'Capa nueva en el mapa, «Previsión del sol»: cada mirador muestra la nota de su próximo amanecer y atardecer con su color.'],
+    en: ['More accurate sunset and sunrise score: it now also takes visibility, humidity and the hours around the sun into account, not just the clouds.', 'New map layer, "Sun forecast": each viewpoint shows the score of its next sunrise and sunset, colour-coded.'] },
   { v: '1.6.2', f: '2026-12-09', es: ['Miradores del sol y puntos recomendados colocados con su ubicación exacta: ninguno sale en el mar.', 'Monte Toro en el aparcamiento de la cima y nuevo mirador de amanecer en Cales Fonts (Es Castell).', 'Las playas recomendadas salen en la arena.'],
     en: ['Sun viewpoints and recommended spots now sit at their exact location: none appear in the sea.', 'Monte Toro at the car park on the top, and a new sunrise viewpoint at Cales Fonts (Es Castell).', 'Recommended beaches now show on the sand.'] },
   { v: '1.6.1', f: '2026-12-09', es: ['Brújula del sol: al tocar un sitio del mapa ves por dónde sale y por dónde se pone el sol, con la hora. Un toque, atardecer; otro toque en el mismo punto, amanecer.', 'En el mapa salen las dos líneas: amarilla para el amanecer y naranja para el atardecer.', 'El panel de abajo se ve mejor: pestaña «Ver más» para abrirlo, y también se abre deslizando hacia arriba.', 'Miradores y playas colocados en su sitio exacto (algunos salían en el mar).', 'En el ordenador, las cámaras ya caben en la pantalla.'],

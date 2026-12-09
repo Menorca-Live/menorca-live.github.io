@@ -226,14 +226,41 @@ $('#camSeg').addEventListener('click', e => { const b = e.target.closest('button
 function pintarCamaras() { const g = $('#camGrid'); pararVideos(g); g.innerHTML = CAMS.filter(c => camZona === 'todas' || c.zona === camZona).map(tileCam).join(''); hidratar(g); }
 
 /* ---------- sol ---------- */
-function nota(low, mid, high, lluvia) {
-  const c = Math.max(mid, high);
-  const color = c < 10 ? .5 : c <= 75 ? .8 + .2 * (1 - Math.abs(c - 40) / 35) : Math.max(.25, 1 - (c - 75) / 35);
-  return Math.max(0, Math.min(100, Math.round(100 * color * (1 - .9 * low / 100) * (1 - .5 * (lluvia || 0) / 100))));
+// Nota del cielo (0-100), igual para el atardecer y el amanecer. Los factores (nubes por capas, visibilidad,
+// humedad y lluvia) se inspiran en el modelo de r-ayin/sunset-prediction (MIT); el cálculo es nuestro.
+// Se hace la media de la hora del sol, la anterior y la siguiente. Si falta la visibilidad o la humedad
+// (copia de MET Noruega), ese factor cuenta como neutro.
+function medias(h, k) {
+  const m = c => { const a = h[c]; if (!a) return null; const v = [k - 1, k, k + 1].map(i => a[i]).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const low = m('cloud_cover_low'), mid = m('cloud_cover_mid'), high = m('cloud_cover_high');
+  if (low == null || high == null) return null;
+  const alto = Math.max(mid ?? 0, high);
+  return { low, alto, tc: m('cloud_cover') ?? 100 - (100 - low) * (100 - alto) / 100, vis: m('visibility'), hum: m('relative_humidity_2m'), lluvia: m('precipitation_probability') ?? 0 };
+}
+function nota(h, k) {
+  const x = k < 0 || !h ? null : medias(h, k); if (!x) return null;
+  const { low, alto, tc, hum, lluvia } = x, vis = x.vis == null ? null : x.vis / 1000, cubierto = tc > 80;
+  let p = 0;
+  // 1. Tipo de nubes: las altas y medias se tiñen de color; las bajas tapan el sol
+  if (alto >= 30 && low < 40 && !cubierto) p += 45;
+  else if (low >= 20 && low <= 55 && alto < 40 && !cubierto) p += 30;
+  else if (tc >= 10 && tc <= 75) p += 25;
+  else if (tc < 10) p += 8;
+  else p -= 10;
+  if (alto > 15 && low > 10) p += 8; else if (alto > 40 && low < 40 && !cubierto) p += 4;
+  // 2. Visibilidad (aire limpio = colores más vivos)
+  p += vis == null ? 10 : vis >= 20 ? 20 : vis >= 12 ? 14 : vis >= 6 ? 6 : -8;
+  // 3. Humedad
+  p += hum == null ? 8 : hum >= 40 && hum <= 60 ? 16 : (hum >= 30 && hum < 40) || (hum > 60 && hum <= 75) ? 9 : hum > 85 ? -10 : hum > 75 ? 3 : 5;
+  // 4. Lluvia
+  p -= lluvia > 50 ? 18 : lluvia > 25 ? 9 : 0;
+  // 5. Cielo total: muy cubierto resta, algo de nubes suma
+  if (tc > 75) p -= 10 * (tc - 75) / 25; else if (tc >= 15 && tc <= 60) p += 6;
+  return Math.max(0, Math.min(100, Math.round(p * 100 / 95)));
 }
 const etiqueta = n => n >= 75 ? t('Espectacular') : n >= 55 ? t('Muy bonito') : n >= 35 ? t('Normalito') : t('Gris');
 const colNota = n => n >= 75 ? '#ff5a3c' : n >= 55 ? '#ff9a3c' : n >= 35 ? '#e0b860' : '#8a9aa3';
-function notaEn(h, fecha) { const k = h.time.indexOf(clave(new Date(fecha.getTime() + 30 * 60000))); return k < 0 ? null : nota(h.cloud_cover_low[k], h.cloud_cover_mid[k], h.cloud_cover_high[k], h.precipitation_probability[k]); }
+function notaEn(h, fecha) { return h ? nota(h, h.time.indexOf(clave(new Date(fecha.getTime() + 30 * 60000)))) : null; }
 function soles() {
   if (!S.wx) return [];
   const d = S.wx.daily, h = S.wx.hourly;
@@ -241,8 +268,8 @@ function soles() {
     const iso = S.modo === 'atardecer' ? d.sunset[i] : d.sunrise[i];
     const hh = +iso.slice(11, 13), mm = +iso.slice(14, 16);
     const k = h.time.indexOf(`${f}T${String(Math.min(23, hh + (mm >= 30 ? 1 : 0))).padStart(2, '0')}:00`);
-    const n = k < 0 ? null : nota(h.cloud_cover_low[k], h.cloud_cover_mid[k], h.cloud_cover_high[k], h.precipitation_probability[k]);
-    return { fecha: f, hora: iso.slice(11, 16), n, k, low: k < 0 ? 0 : h.cloud_cover_low[k], alt: k < 0 ? 0 : Math.max(h.cloud_cover_mid[k], h.cloud_cover_high[k]) };
+    const x = k < 0 ? null : medias(h, k);
+    return { fecha: f, hora: iso.slice(11, 16), n: nota(h, k), k, low: x ? Math.round(x.low) : 0, alt: x ? Math.round(x.alto) : 0, vis: x && x.vis != null ? Math.round(x.vis / 1000) : null, hum: x && x.hum != null ? Math.round(x.hum) : null };
   });
 }
 const nomDia = (f, i) => i === 0 ? t('Hoy') : i === 1 ? t('Mañana') : new Date(f + 'T12:00').toLocaleDateString(LANG, { weekday: 'short', day: 'numeric' });
@@ -265,7 +292,7 @@ function ranking(modo, diaIdx) {
 function pintarSol() {
   const lista = soles(); if (!lista.length) return;
   const s = lista[S.dia], rk = ranking(S.modo, S.dia);
-  $('#hero').innerHTML = cielo(s.n ?? 0) + `<div class="q">${S.modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} · ${nomDia(s.fecha, S.dia)}</div><div class="t">${s.hora}</div><div class="q">${s.n == null ? t('Sin datos') : `${s.n}/100 · ${etiqueta(s.n)}`}</div><div style="font-size:14px;opacity:.9">${t('Nubes bajas')} ${s.low}% · ${t('nubes altas')} ${s.alt}%</div>`;
+  $('#hero').innerHTML = cielo(s.n ?? 0) + `<div class="q">${S.modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} · ${nomDia(s.fecha, S.dia)}</div><div class="t">${s.hora}</div><div class="q">${s.n == null ? t('Sin datos') : `${s.n}/100 · ${etiqueta(s.n)}`}</div><div style="font-size:14px;opacity:.9">${t('Nubes bajas')} ${s.low}% · ${t('nubes altas')} ${s.alt}%${s.vis != null ? ` · ${t('visibilidad')} ${s.vis} km` : ''}${s.hum != null ? ` · ${t('humedad')} ${s.hum}%` : ''}</div>`;
   $('#days').innerHTML = lista.map((d, i) => `<button class="day ${i === S.dia ? 'on' : ''}" data-d="${i}"><b>${nomDia(d.fecha, i)}</b><span class="sc" style="color:${colNota(d.n ?? 0)}">${d.n ?? '–'}</span><small>${d.hora}</small><div class="meter"><i style="width:${d.n ?? 0}%;background:${colNota(d.n ?? 0)}"></i></div></button>`).join('');
   $('#spotHint').textContent = rk.length ? t('Nota en cada sitio') : (S.modo === 'atardecer' ? t('Mirando al oeste') : t('Mirando al este'));
   const filas = rk.length ? rk : MIRA.filter(m => m.mira === S.modo || m.mira === 'ambos').map(m => ({ m, n: null }));

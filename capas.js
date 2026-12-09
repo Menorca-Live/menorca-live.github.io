@@ -73,6 +73,33 @@ setTimeout(montar, 0);
 
 CAPAS.add({ id: 'cams', nombre: t('Webcams'), ico: 'video', col: '#2f7dd1', capa: A.capaCams });
 CAPAS.add({ id: 'sol', nombre: t('Miradores del sol'), ico: 'sunset', col: '#ff7a59', capa: A.capaSol });
+
+/* ---------- previsión: nota del próximo amanecer y atardecer en cada mirador ---------- */
+const capaPrev = L.layerGroup();
+function proximo(m, modo) {
+  const ahora = new Date();
+  for (const dia of [0, 1, 2]) {
+    const f = new Date(); f.setDate(f.getDate() + dia);
+    const h = window.ASTRO.horasSol(f, m.lat, m.lon), ev = modo === 'atardecer' ? h.atardecer : h.amanecer;
+    if (ev > ahora) return { ev, dia };
+  }
+  return null;
+}
+function pintarPrev() {
+  capaPrev.clearLayers(); const pts = A.S.puntos; if (!pts) return;
+  (window.MIRADORES || []).forEach((m, i) => {
+    const modos = m.mira === 'ambos' ? ['amanecer', 'atardecer'] : [m.mira];
+    const datos = modos.map(modo => { const p = proximo(m, modo), n = p && pts[i] ? A.notaEn(pts[i].hourly, p.ev) : null; return n == null ? null : { modo, n, ...p }; }).filter(Boolean);
+    if (!datos.length) return;
+    const dia = d => d.dia === 0 ? t('hoy') : d.dia === 1 ? t('mañana') : d.ev.toLocaleDateString(document.documentElement.lang || 'es', { weekday: 'long' });
+    const txt = m.nombre + ' · ' + datos.map(d => `${d.modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} ${dia(d)} ${A.hm(d.ev)}: ${d.n}/100 (${A.etiqueta(d.n)})`).join(' · ');
+    const html = `<div class="prevSol">${datos.map(d => `<span style="background:${A.colNota(d.n)}">${ICO(d.modo === 'atardecer' ? 'sunset' : 'sunrise')}${d.n}</span>`).join('')}</div>`;
+    L.marker([m.lat, m.lon], { icon: L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html }), title: txt, alt: txt })
+      .on('click', e => { L.DomEvent.stop(e); window.planear && planear({ ...m, modo: alternarSol(m, datos[0].modo) }); }).addTo(capaPrev);
+  });
+}
+CAPAS.add({ id: 'prev', nombre: t('Previsión del sol'), ico: 'sun', col: '#ff9a3c', capa: capaPrev, nota: t('Nota del próximo amanecer y atardecer en cada mirador') });
+document.addEventListener('tiempo-listo', pintarPrev); pintarPrev();
 if (LG) {
   const talay = LG.monumentos.filter(m => TALAYOT.test(m.n)), monus = LG.monumentos.filter(m => !TALAYOT.test(m.n));
   CAPAS.add({ id: 'playas', nombre: t('Calas y playas'), ico: 'tree-palm', col: '#3fd8cb', capa: capa(LG.playas, 'Playa', p => L.circleMarker([p.lat, p.lon], punto('#3fd8cb', 6))) });

@@ -11,9 +11,9 @@ const BASE = [39.95, 4.08], base = `latitude=${BASE[0]}&longitude=${BASE[1]}&${T
 const COSTAS = { N: [40.09, 4.10], S: [39.86, 4.05], E: [39.90, 4.34], W: [39.99, 3.77] };
 const ll = pts => `latitude=${pts.map(p => p[0]).join(',')}&longitude=${pts.map(p => p[1]).join(',')}`;
 const DIR = {
-  wx: `${OM}?${base}&forecast_days=7&hourly=temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max`,
+  wx: `${OM}?${base}&forecast_days=7&hourly=temperature_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,cloud_cover,visibility,relative_humidity_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min,weather_code,wind_speed_10m_max,wind_direction_10m_dominant,precipitation_probability_max`,
   mar: `${MAR}?${base}&forecast_days=7&hourly=wave_height,sea_surface_temperature`,
-  pts: mira => `${OM}?${ll(mira.map(m => [m.lat, m.lon]))}&${TZ}&forecast_days=3&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,precipitation_probability`,
+  pts: mira => `${OM}?${ll(mira.map(m => [m.lat, m.lon]))}&${TZ}&forecast_days=3&hourly=cloud_cover_low,cloud_cover_mid,cloud_cover_high,cloud_cover,visibility,relative_humidity_2m,precipitation_probability`,
   costas: `${MAR}?${ll(Object.values(COSTAS))}&hourly=wave_height&forecast_days=7&${TZ}`,
   viento: pts => `${OM}?${ll(pts)}&hourly=wind_speed_10m,wind_direction_10m&forecast_days=2&${TZ}`,
   olas: pts => `${MAR}?${ll(pts)}&hourly=wave_height,wave_direction&forecast_days=2&${TZ}`,
