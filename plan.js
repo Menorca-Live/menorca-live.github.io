@@ -124,7 +124,7 @@ window.planear = async function (p) {
   A.pararVideos(box);
   $('#sheet').classList.remove('min');
   fijarSol(p, modoPlan); capaFicha.clearLayers();
-  const ev = evento(p, modoPlan), dia = ev.dia ? t('mañana') : t('hoy'), n = A.wx ? A.notaEn(A.wx.hourly, ev.sol) : null;
+  const ev = evento(p, modoPlan), dia = ev.dia ? t('mañana') : t('hoy'), n = window.notaPrevista ? notaPrevista(p, ev.sol, modoPlan) : A.wx ? A.notaEn(A.wx.hourly, ev.sol) : null;
   const rapidos = RAPIDOS.map(nm => PUEBLOS.find(x => x.nombre === nm));
   box.innerHTML = `<div class="plan">
     <button class="back" id="pBack">← ${t('Volver')}</button>
@@ -136,6 +136,7 @@ window.planear = async function (p) {
       <div><span>${t('Dirección del sol')}</span><b>${Math.round(ev.rumbo)}° ${puntoCard(ev.rumbo)}</b></div>
       <div><span>${t('Previsión del cielo')}</span><b style="color:${n == null ? 'inherit' : A.colNota(n)}">${n == null ? '–' : n + '/100'}</b></div>
     </div>
+    <button class="btn" id="pFoto">${ICO('camera')} ${t('Comparte tu foto con la previsión')}</button>
     <p class="note">${ev.extra[0]}: ${hm(ev.extra[1])}. ${t('En el mapa, la línea amarilla marca por dónde sale el sol y la naranja por dónde se pone.')}</p>
     <div class="sec"><h3>${t('Salgo desde')}</h3></div>
     <div class="desde">${rapidos.map(x => `<button data-o="${PUEBLOS.indexOf(x)}" class="${!origen.gps && origen.nombre === x.nombre ? 'on' : ''}">${esc(x.nombre)}</button>`).join('')}<button data-o="gps" class="${origen.gps ? 'on' : ''}">${ICO('navigation')} ${t('Aquí')}</button>
@@ -147,6 +148,7 @@ window.planear = async function (p) {
     <div class="sec"><h3>${t('Otras opciones')}</h3><small id="pAltHint"></small></div>
     <div class="list" id="pAlt"><p class="note">${t('Buscando alternativas…')}</p></div>
   </div>`;
+  $('#pFoto').onclick = () => window.compartirFoto && compartirFoto(p, modoPlan);
   $('#pBack').onclick = () => { capa.clearLayers(); A.pintarZona(); };
   box.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { modoPlan = b.dataset.pm; planear({ ...p, modo: b.dataset.pm }); });
   box.querySelectorAll('[data-o]').forEach(b => b.onclick = async () => {

@@ -46,8 +46,9 @@ for (const f of x.matchAll(/<Folder>\s*<name>([\s\S]*?)<\/name>([\s\S]*?)<\/Fold
 if (out.playas.length < 10 || out.monumentos.length < 10) { console.log('::error::El KML no trae las carpetas esperadas: no se actualiza'); process.exit(1); }
 const js = '// Localizaciones del mapa público de Menorca (Google My Maps del autor), convertidas con scripts/lugares.mjs\n'
   + 'window.LUGARES = ' + JSON.stringify(out).replace(/\},\{/g, '},\n{') + ';\n';
-// Google cambia los enlaces de las fotos en cada descarga: si solo cambia eso, se deja el archivo como está
-const sinFotos = s => s.replace(/"img":"[^"]*"/g, '');
+// Google cambia los enlaces de las fotos en cada descarga: si solo cambia el enlace, se deja el archivo como está.
+// Pero si un punto gana o pierde su foto, sí se guarda (antes se ignoraba y las fotos nuevas no llegaban a la app).
+const sinFotos = s => s.replace(/"img":"[^"]*"/g, '"img":1');
 const antes = fs.existsSync(outPath) ? fs.readFileSync(outPath, 'utf8') : '';
 if (sinFotos(antes) === sinFotos(js)) console.log('sin cambios en los puntos');
 else { fs.writeFileSync(outPath, js); console.log('lugares actualizados'); }

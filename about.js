@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.7.0', FECHA = '2026-12-09';
+const VERSION = '1.8.0', FECHA = '2026-12-09';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.8.0', f: '2026-12-09', es: ['Comparte tu foto con la previsión: en cada mirador, elige una foto que hayas hecho allí y la app le pone encima la nota que había previsto para ese atardecer o amanecer, con @menorca.live y #menorcalive, lista para tu historia de Instagram.', 'Para los vídeos, la app crea una pegatina con la previsión para pegarla encima en Instagram.'],
+    en: ['Share your photo with the forecast: at each viewpoint, pick a photo you took there and the app adds the score it had forecast for that sunset or sunrise, with @menorca.live and #menorcalive, ready for your Instagram story.', 'For videos, the app makes a forecast sticker to paste on top in Instagram.'] },
   { v: '1.7.0', f: '2026-12-09', es: ['Nota del atardecer y del amanecer más precisa: ahora también tiene en cuenta la visibilidad, la humedad y la media de las horas alrededor del sol, no solo las nubes.', 'Capa nueva en el mapa, «Previsión del sol»: cada mirador muestra la nota de su próximo amanecer y atardecer con su color.'],
     en: ['More accurate sunset and sunrise score: it now also takes visibility, humidity and the hours around the sun into account, not just the clouds.', 'New map layer, "Sun forecast": each viewpoint shows the score of its next sunrise and sunset, colour-coded.'] },
   { v: '1.6.2', f: '2026-12-09', es: ['Miradores del sol y puntos recomendados colocados con su ubicación exacta: ninguno sale en el mar.', 'Monte Toro en el aparcamiento de la cima y nuevo mirador de amanecer en Cales Fonts (Es Castell).', 'Las playas recomendadas salen en la arena.'],
