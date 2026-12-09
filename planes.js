@@ -81,42 +81,60 @@ window.MAL_TIEMPO = [
 //   con: 'sol' = mejor con buen tiempo · 'siempre' = cualquier día · 'noche' = de noche
 //   ll: coordenadas para «Ver en el mapa» · meses: [desde, hasta] si solo es en temporada
 window.IDEAS = [
-  { ico: 'ship', con: 'siempre', n: { es: 'Barco por el puerto de Maó', en: 'Boat trip around Maó harbour' }, z: 'Maó', ll: [39.8895, 4.2690],
+  { nivel: 'tipico', ico: 'ship', con: 'siempre', n: { es: 'Barco por el puerto de Maó', en: 'Boat trip around Maó harbour' }, z: 'Maó', ll: [39.8895, 4.2690],
     d: { es: 'Uno de los puertos naturales más grandes del Mediterráneo: la Illa del Rei, el Lazareto y las fortalezas desde el agua. Dentro del puerto el mar está tranquilo aunque haga viento.', en: 'One of the largest natural harbours in the Mediterranean: Illa del Rei, the Lazaretto and the forts from the water. Inside the harbour the sea stays calm even when it\'s windy.' } },
-  { ico: 'soup', con: 'siempre', n: { es: 'Caldereta de langosta en Fornells', en: 'Lobster stew in Fornells' }, z: 'Fornells', ll: [40.0560, 4.1320],
+  { nivel: 'tipico', ico: 'soup', con: 'siempre', n: { es: 'Caldereta de langosta en Fornells', en: 'Lobster stew in Fornells' }, z: 'Fornells', ll: [40.0560, 4.1320],
     d: { es: 'El plato más famoso de la isla, en el pueblo de pescadores de la bahía. Reserva, sobre todo en verano.', en: 'The island\'s most famous dish, in the fishing village on the bay. Book ahead, especially in summer.' } },
-  { ico: 'bird', con: 'siempre', n: { es: "S'Albufera des Grau", en: "S'Albufera des Grau" }, z: 'Es Grau', ll: [39.9570, 4.2570],
+  { nivel: 'diferente', ico: 'bird', con: 'siempre', n: { es: "S'Albufera des Grau", en: "S'Albufera des Grau" }, z: 'Es Grau', ll: [39.9570, 4.2570],
     d: { es: 'El corazón de la Reserva de Biosfera: laguna, aves y senderos fáciles que llegan hasta el mar en Es Grau.', en: 'The heart of the Biosphere Reserve: a lagoon, birds and easy trails down to the sea at Es Grau.' } },
-  { ico: 'house', con: 'sol', n: { es: 'Binibeca Vell', en: 'Binibeca Vell' }, z: 'Sant Lluís', ll: [39.8170, 4.2280],
+  { nivel: 'tipico', ico: 'house', con: 'sol', n: { es: 'Binibeca Vell', en: 'Binibeca Vell' }, z: 'Sant Lluís', ll: [39.8170, 4.2280],
     d: { es: 'Callejuelas blancas que parecen un pueblo de pescadores. Ve temprano o al final del día: es una urbanización con vecinos, respeta el silencio.', en: 'White alleys that look like a fishing village. Go early or late: people live here, so keep it quiet.' } },
-  { ico: 'tree-palm', con: 'sol', meses: [5, 10], n: { es: 'Macarella y Macarelleta', en: 'Macarella and Macarelleta' }, z: 'Ciutadella', ll: [39.9373, 3.9372],
+  { nivel: 'tipico', ico: 'tree-palm', con: 'sol', meses: [5, 10], n: { es: 'Macarella y Macarelleta', en: 'Macarella and Macarelleta' }, z: 'Ciutadella', ll: [39.9373, 3.9372],
     d: { es: 'Las calas vírgenes más conocidas del sur. En verano el acceso en coche está limitado: ve temprano, en bus o caminando por el Camí de Cavalls desde Cala Galdana.', en: 'The best-known unspoilt coves in the south. In summer car access is limited: go early, by bus, or walk the Camí de Cavalls from Cala Galdana.' } },
-  { ico: 'waves', con: 'sol', n: { es: 'Cala Pregonda', en: 'Cala Pregonda' }, z: 'Es Mercadal', ll: [40.0555, 4.0408],
+  { nivel: 'diferente', ico: 'waves', con: 'sol', n: { es: 'Cala Pregonda', en: 'Cala Pregonda' }, z: 'Es Mercadal', ll: [40.0555, 4.0408],
     d: { es: 'Arena dorada y rocas rojizas en la costa norte. Elige un día sin tramontana: con viento del norte el mar entra fuerte.', en: 'Golden sand and reddish rocks on the north coast. Pick a day without tramuntana: with a north wind the sea gets rough.' } },
-  { ico: 'castle', con: 'sol', n: { es: "Castell de Santa Àgueda", en: "Santa Àgueda castle" }, z: 'Ferreries', ll: [39.9830, 3.9680],
+  { nivel: 'diferente', ico: 'castle', con: 'sol', n: { es: "Castell de Santa Àgueda", en: "Santa Àgueda castle" }, z: 'Ferreries', ll: [39.9830, 3.9680],
     d: { es: 'Subida por un camino empedrado hasta las ruinas de un castillo en lo alto de un monte, con vistas a las dos costas.', en: 'A cobbled path up to castle ruins on a hilltop, with views of both coasts.' } },
-  { ico: 'mountain', con: 'siempre', n: { es: 'Cova des Coloms', en: 'Cova des Coloms' }, z: 'Es Migjorn Gran', ll: [39.9283, 4.0360],
+  { nivel: 'diferente', ico: 'mountain', con: 'siempre', n: { es: 'Cova des Coloms', en: 'Cova des Coloms' }, z: 'Es Migjorn Gran', ll: [39.9283, 4.0360],
     d: { es: 'Una cueva enorme en el barranco de Binigaus, a la que llaman «la catedral». Paseo por el barranco, también fresco en verano.', en: 'A huge cave in the Binigaus gorge, nicknamed "the cathedral". A walk through the gorge that stays cool in summer.' } },
-  { ico: 'store', con: 'siempre', n: { es: 'Avarcas menorquinas', en: 'Menorcan avarcas' }, z: { es: 'Ciutadella y Ferreries', en: 'Ciutadella and Ferreries' }, ll: [40.0017, 3.8389],
+  { nivel: 'tipico', ico: 'store', con: 'siempre', n: { es: 'Avarcas menorquinas', en: 'Menorcan avarcas' }, z: { es: 'Ciutadella y Ferreries', en: 'Ciutadella and Ferreries' }, ll: [40.0017, 3.8389],
     d: { es: 'La sandalia tradicional de la isla, hecha a mano. Buen plan para una tarde por el centro de Ciutadella.', en: 'The island\'s traditional handmade sandal. A nice plan for an afternoon in central Ciutadella.' } },
-  { ico: 'telescope', con: 'noche', n: { es: 'Mirar las estrellas', en: 'Stargazing' }, z: { es: 'Lejos de los pueblos', en: 'Away from towns' },
+  { nivel: 'nadie', ico: 'telescope', con: 'noche', n: { es: 'Mirar las estrellas', en: 'Stargazing' }, z: { es: 'Lejos de los pueblos', en: 'Away from towns' },
     d: { es: 'Menorca tiene cielos muy oscuros. En la pestaña Sol tienes la luna y cuándo se ve la Vía Láctea.', en: 'Menorca has very dark skies. The Sun tab shows the moon and when the Milky Way is visible.' } },
-  { ico: 'party-popper', con: 'siempre', meses: [6, 6], n: { es: 'Fiestas de Sant Joan', en: 'Sant Joan festival' }, z: 'Ciutadella', ll: [40.0017, 3.8389],
+  { nivel: 'tipico', ico: 'party-popper', con: 'siempre', meses: [6, 6], n: { es: 'Fiestas de Sant Joan', en: 'Sant Joan festival' }, z: 'Ciutadella', ll: [40.0017, 3.8389],
     d: { es: 'A finales de junio, caballos y jinetes llenan Ciutadella en la fiesta más famosa de la isla.', en: 'At the end of June, horses and riders fill Ciutadella for the island\'s most famous festival.' } },
-  { ico: 'party-popper', con: 'noche', meses: [7, 9], n: { es: 'Fiestas de los pueblos', en: 'Village festivals' }, z: { es: 'Toda la isla', en: 'All over the island' },
+  { nivel: 'tipico', ico: 'party-popper', con: 'noche', meses: [7, 9], n: { es: 'Fiestas de los pueblos', en: 'Village festivals' }, z: { es: 'Toda la isla', en: 'All over the island' },
     d: { es: 'De julio a septiembre cada pueblo tiene su fiesta con caballos, el jaleo en la plaza y verbena por la noche. En la Agenda de esta pestaña salen las fechas.', en: 'From July to September each town holds its festival: horses, the "jaleo" in the square and a dance at night. Dates show up in the Agenda on this tab.' } },
-  { ico: 'store', con: 'noche', meses: [6, 9], n: { es: 'Mercados artesanales de verano', en: 'Summer craft markets' }, z: { es: 'Varios pueblos', en: 'Several towns' },
+  { nivel: 'tipico', ico: 'store', con: 'noche', meses: [6, 9], n: { es: 'Mercados artesanales de verano', en: 'Summer craft markets' }, z: { es: 'Varios pueblos', en: 'Several towns' },
     d: { es: 'En verano casi cada noche hay mercadillo de artesanía en algún pueblo: bisutería, cerámica, quesos y productos de la isla. Un paseo tranquilo después de la playa.', en: 'In summer there is a craft market in some town almost every evening: jewellery, pottery, cheese and local produce. A relaxed stroll after the beach.' } },
-  { ico: 'shopping-basket', con: 'siempre', meses: [12, 12], n: { es: 'Mercados de Navidad', en: 'Christmas markets' }, z: { es: 'Alaior, Es Castell, Ciutadella…', en: 'Alaior, Es Castell, Ciutadella…' },
+  { nivel: 'diferente', ico: 'shopping-basket', con: 'siempre', meses: [12, 12], n: { es: 'Mercados de Navidad', en: 'Christmas markets' }, z: { es: 'Alaior, Es Castell, Ciutadella…', en: 'Alaior, Es Castell, Ciutadella…' },
     d: { es: 'En diciembre las plazas se llenan de casetas, música a la hora del vermut y visitas de Papá Noel. Buen plan de tarde aunque no haga tiempo de playa.', en: 'In December the town squares fill with stalls, music at aperitif time and visits from Father Christmas. A good afternoon plan when it\'s not beach weather.' } },
-  { ico: 'church', con: 'noche', meses: [12, 12], n: { es: 'Navidad menorquina: belenes y Sibil·la', en: 'Menorcan Christmas: nativity scenes and the Sibyl' }, z: { es: 'Iglesias de la isla', en: 'Island churches' },
+  { nivel: 'nadie', ico: 'church', con: 'noche', meses: [12, 12], n: { es: 'Navidad menorquina: belenes y Sibil·la', en: 'Menorcan Christmas: nativity scenes and the Sibyl' }, z: { es: 'Iglesias de la isla', en: 'Island churches' },
     d: { es: 'La noche del 24 se canta el Cant de la Sibil·la, una tradición medieval, en varias iglesias. Antes y después de Navidad, muchas parroquias montan belenes grandes que se pueden visitar.', en: 'On the night of the 24th the medieval Song of the Sibyl is sung in several churches. Around Christmas many parishes set up large nativity scenes you can visit.' } },
-  { ico: 'drama', con: 'noche', n: { es: 'Teatro o concierto en Maó', en: 'A play or concert in Maó' }, z: 'Maó', ll: [39.8883, 4.2620],
+  { nivel: 'diferente', ico: 'drama', con: 'noche', n: { es: 'Teatro o concierto en Maó', en: 'A play or concert in Maó' }, z: 'Maó', ll: [39.8883, 4.2620],
     d: { es: 'El Teatre Principal de Maó es el teatro de ópera más antiguo de España y sigue con programación todo el año. El Orfeó Maonès y el Ateneu también organizan actos casi cada semana.', en: 'Maó\'s Teatre Principal is the oldest opera house in Spain and still runs a full programme all year. The Orfeó Maonès and the Ateneu also host events almost every week.' } },
-  { ico: 'hammer', con: 'siempre', n: { es: 'Centre Artesanal de Menorca', en: 'Menorca Craft Centre' }, z: 'Es Mercadal', ll: [39.9905, 4.0905],
+  { nivel: 'nadie', ico: 'hammer', con: 'siempre', n: { es: 'Centre Artesanal de Menorca', en: 'Menorca Craft Centre' }, z: 'Es Mercadal', ll: [39.9905, 4.0905],
     d: { es: 'Muestra de la artesanía de la isla, con talleres para familias en vacaciones. Bajo techo, así que sirve también en días de lluvia.', en: 'A showcase of the island\'s crafts, with family workshops during the holidays. It\'s indoors, so it works on rainy days too.' } },
-  { ico: 'sailboat', con: 'siempre', n: { es: 'Thalassa, el mar de Es Castell', en: 'Thalassa, Es Castell\'s sea heritage' }, z: 'Es Castell', ll: [39.8775, 4.2935],
+  { nivel: 'nadie', ico: 'sailboat', con: 'siempre', n: { es: 'Thalassa, el mar de Es Castell', en: 'Thalassa, Es Castell\'s sea heritage' }, z: 'Es Castell', ll: [39.8775, 4.2935],
     d: { es: 'Centro dedicado a la tradición marinera de la isla, en Es Castell. Algunos fines de semana hay conciertos pequeños. Después se puede cenar en el puerto.', en: 'A centre about the island\'s seafaring tradition, in Es Castell. Some weekends it hosts small concerts. Then have dinner by the harbour.' } },
+  // Lo que no hace nadie
+  { nivel: 'nadie', ico: 'kayak', con: 'sol', n: { es: 'El puerto de Maó en kayak al amanecer', en: 'Maó harbour by kayak at sunrise' }, z: 'Maó', q: 'Port de Maó',
+    d: { es: 'A primera hora el puerto está quieto como un lago y casi no hay barcos. Remas entre calas pequeñas e islotes, y vuelves antes de que empiece el tráfico.', en: 'At first light the harbour is as still as a lake and there are hardly any boats. Paddle past little coves and islets and be back before the traffic starts.' } },
+  { nivel: 'nadie', ico: 'stone', con: 'sol', n: { es: 'Barracas de piedra seca', en: 'Dry-stone shelters' }, z: { es: 'Campo de Ciutadella', en: 'Ciutadella countryside' }, q: 'barraques de bestiar Ciutadella',
+    d: { es: 'Construcciones escalonadas de piedra que los payeses levantaban para el ganado. Están junto a los caminos rurales del oeste; mira desde el camino y respeta las fincas.', en: 'Stepped stone buildings that farmers built for livestock. You\'ll find them along the rural lanes in the west; look from the path and respect the farms.' } },
+  { nivel: 'nadie', ico: 'shopping-basket', con: 'siempre', n: { es: 'Queso comprado en el lloc', en: 'Cheese bought at the farm' }, z: { es: 'Fincas de toda la isla', en: 'Farms all over the island' }, q: 'queso Mahón-Menorca venta directa',
+    d: { es: 'Muchas fincas (llocs) venden su queso Mahón-Menorca directamente. Pregunta por el curado y el semicurado, y si se puede ver dónde lo hacen.', en: 'Many farms (llocs) sell their own Mahón-Menorca cheese directly. Ask for cured and semi-cured, and whether you can see where it\'s made.' } },
+  { nivel: 'diferente', ico: 'sunrise', con: 'sol', n: { es: 'Amanecer en Favàritx', en: 'Sunrise at Favàritx' }, z: 'Maó', ll: [39.99739, 4.26634],
+    d: { es: 'Un paisaje casi lunar de pizarra oscura alrededor del faro. Al amanecer, con la luz de lado, es cuando más impresiona.', en: 'An almost lunar landscape of dark slate around the lighthouse. At sunrise, with low side light, it\'s at its most striking.' } },
+  // Low cost (precio orientativo por persona)
+  { nivel: 'diferente', ico: 'sunset', con: 'sol', precio: { es: '≈ 8 € por persona', en: '≈ €8 per person' }, n: { es: 'Picnic al atardecer en el Pont d\'en Gil', en: 'Sunset picnic at Pont d\'en Gil' }, z: 'Ciutadella', ll: [40.0109191, 3.7942378],
+    d: { es: 'Compra bocadillos, fruta y bebida en el súper y llévatelo a ver el sol caer detrás del arco. Uno de los mejores atardeceres de la isla por el precio de una merienda.', en: 'Grab sandwiches, fruit and drinks at the supermarket and watch the sun go down behind the arch. One of the island\'s best sunsets for the price of a snack.' } },
+  { nivel: 'tipico', ico: 'footprints', con: 'sol', precio: { es: 'Gratis', en: 'Free' }, n: { es: 'Una etapa del Camí de Cavalls', en: 'A stage of the Camí de Cavalls' }, z: { es: 'Toda la costa', en: 'The whole coast' }, q: 'Camí de Cavalls',
+    d: { es: 'El camino que da la vuelta a la isla, dividido en etapas. Elige una corta, lleva agua y bañador: casi todas pasan por calas.', en: 'The path that circles the island, split into stages. Pick a short one and bring water and swimwear: most pass by coves.' } },
+  { nivel: 'tipico', ico: 'rectangle-goggles', con: 'sol', precio: { es: 'Gratis con tus gafas', en: 'Free with your own mask' }, n: { es: 'Snorkel por tu cuenta', en: 'Snorkelling on your own' }, z: { es: 'Costa resguardada del día', en: 'The sheltered coast of the day' }, q: 'calas snorkel Menorca',
+    d: { es: 'Con unas gafas y un tubo basta. Elige la costa resguardada del viento (la tienes arriba en Planes) y ve por la mañana, cuando el agua está más clara.', en: 'A mask and snorkel is all you need. Pick the coast sheltered from the wind (shown above in Plans) and go in the morning, when the water is clearest.' } },
+  { nivel: 'tipico', ico: 'store', con: 'noche', meses: [6, 9], precio: { es: 'Gratis (pasear)', en: 'Free (just browsing)' }, n: { es: 'Paseo por un mercadillo nocturno', en: 'Stroll round a night market' }, z: { es: 'Varios pueblos', en: 'Several towns' },
+    d: { es: 'En verano hay mercadillo casi cada noche en algún pueblo. Mira cuál toca hoy en la Guía de Mercadillos.', en: 'In summer there\'s a market almost every evening in some town. Check which one is on today in the Markets guide.' } },
 ];
 
 /* ---------- utilidades ---------- */
@@ -230,10 +248,42 @@ function porque(a, c, r) {
 }
 
 const CON = { sol: 'Con buen tiempo', siempre: 'Cualquier día', noche: 'De noche' }, CON_ICO = { sol: 'sun', siempre: 'calendar', noche: 'moon' };
+const NIVELES = { todas: 'Todas', tipico: 'Lo típico', diferente: 'Lo diferente', nadie: 'Lo que no hace nadie', low: 'Low cost' };
+let filtroIdeas = 'todas';
+
+/* ---------- trucos del día: consejos que dependen del tiempo (como mucho dos) ---------- */
+const TRUCOS = [
+  { ico: 'sparkles', si: c => c.viento < 15 && c.dir >= 135 && c.dir <= 225 && !c.llueve, q: 'Salines de Fornells',
+    es: 'Poco viento del sur: buen día para ver el efecto espejo en las salinas de Fornells, mejor al amanecer o al atardecer.',
+    en: 'Light southerly wind: a good day for the mirror effect at the Fornells salt flats, best at sunrise or sunset.' },
+  { ico: 'waves', si: c => (c.ola ?? 0) >= 2 || c.rachas >= 70, costa: c => c.costas.find(x => x.expo === 'cara'),
+    es: 'Día de temporal: el mar rompe fuerte en la {costa}. Se ve muy bien desde un mirador alto, siempre lejos del borde y de las rocas mojadas.',
+    en: 'Stormy day: big waves on the {costa}. Watch from a high viewpoint, well away from the edge and wet rocks.' },
+  { ico: 'video', si: c => c.llueve, ir: 'camaras',
+    es: 'Si llueve, mira las webcams: muchas veces en una punta de la isla llueve y en la otra está despejado.',
+    en: 'If it rains, check the webcams: often it rains at one end of the island and it\'s clear at the other.' },
+  { ico: 'trees', si: c => c.temp >= 30, q: 'calas con pinar sombra Menorca',
+    es: 'Mucho calor: busca calas con pinar para tener sombra natural, lleva más agua de la que crees y evita caminar entre las 12 y las 17 h.',
+    en: 'Very hot: look for coves with pine woods for natural shade, take more water than you think and avoid walking between 12 and 5 pm.' },
+  { ico: 'rectangle-goggles', si: c => c.calma && (c.ola ?? 0) < .4 && !c.llueve,
+    es: 'Mar en calma: el agua estará muy transparente. Aprovecha la mañana para hacer snorkel, antes de que se levante la brisa.',
+    en: 'Calm sea: the water will be very clear. Go snorkelling in the morning, before the breeze picks up.' },
+];
+function trucos(c) {
+  const l = TRUCOS.filter(x => { try { return x.si(c); } catch { return false; } }).slice(0, 2);
+  if (!l.length) return '';
+  return `<div class="plTrucos">${l.map(x => {
+    const co = x.costa && x.costa(c), txt = tx(x).replace('{costa}', co ? t('Costa ' + co.zona).toLowerCase() : t('costa expuesta'));
+    const acc = x.ir ? `<button class="plTrucoBtn" data-truco-ir="${x.ir}">${t('Ver cámaras')} →</button>` : x.q ? `<a class="plTrucoBtn" href="${gmaps(x.q)}" target="_blank" rel="noopener">${t('Buscar en Google Maps')} ↗</a>` : '';
+    return `<div class="plTruco"><span class="plIco">${ICO(x.ico)}</span><div><small>${t('Truco del día')}</small><p>${esc(txt)}</p>${acc}</div></div>`;
+  }).join('')}</div>`;
+}
+
 const capaIdea = L.layerGroup();
 function verIdea(p) {
-  A.abrirModal(tx(p.n), `<div class="about plDet"><p>${esc(tx(p.d))}</p><p class="plMot">${ICO('map-pin')} ${esc(tx(p.z))} · ${ICO(CON_ICO[p.con])} ${t(CON[p.con])}</p>
-    <div class="plBotones">${p.ll ? `<button class="btn" id="ideaMapa">${t('Ver en el mapa')}</button><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${p.ll.join(',')}" target="_blank" rel="noopener">${t('Cómo llegar')} ↗</a>` : ''}</div></div>`);
+  A.abrirModal(tx(p.n), `<div class="about plDet"><p>${esc(tx(p.d))}</p><p class="plMot">${ICO('map-pin')} ${esc(tx(p.z))} · ${ICO(CON_ICO[p.con])} ${t(CON[p.con])}${p.nivel ? ` · ${t(NIVELES[p.nivel])}` : ''}</p>
+    ${p.precio ? `<p class="plMot">${ICO('piggy-bank')} ${esc(tx(p.precio))} · <small>${t('precio orientativo')}</small></p>` : ''}
+    <div class="plBotones">${p.ll ? `<button class="btn" id="ideaMapa">${t('Ver en el mapa')}</button><a class="btn alt" href="https://www.google.com/maps/dir/?api=1&destination=${p.ll.join(',')}" target="_blank" rel="noopener">${t('Cómo llegar')} ↗</a>` : p.q ? `<a class="btn alt" href="${gmaps(p.q + ' Menorca')}" target="_blank" rel="noopener">${t('Buscar en Google Maps')} ↗</a>` : ''}</div></div>`);
   const b = document.getElementById('ideaMapa');
   if (b) b.onclick = () => {
     $('#mClose').click(); A.ir('mapa'); capaIdea.clearLayers().addTo(A.map);
@@ -308,19 +358,24 @@ window.pintarPlanes = async function () {
     <h4 class="plSub">${ICO('trees')} ${t('Excursiones al abrigo del viento')}</h4><div class="list">${abrigo.map(filaMal).join('')}</div>`;
   // Ideas: las que encajan con el tiempo del día primero; las de temporada solo en su temporada
   const mes = new Date(c.fecha + 'T12:00').getMonth() + 1, peso = { siempre: 1, noche: 2, sol: malDia ? 3 : 0 };
-  const ideas = IDEAS.map((p, i) => ({ p, i })).filter(({ p }) => !p.meses || (mes >= p.meses[0] && mes <= p.meses[1])).sort((x, y) => peso[x.p.con] - peso[y.p.con]);
-  const filaIdea = ({ p, i }, n) => `<button class="row plIdea" data-idea="${i}"${n >= 4 ? ' hidden' : ''}><span class="plIco">${ICO(p.ico)}</span><div><b>${esc(tx(p.n))}</b><span>${esc(tx(p.z))} · ${t(CON[p.con])}</span></div></button>`;
-  const bloqueIdeas = `<div class="sec"><h3>${ICO('lightbulb')} ${t('Ideas para Menorca')}</h3></div>
-    <div class="list" id="plIdeas">${ideas.map(filaIdea).join('')}</div>${ideas.length > 4 ? `<button class="btn alt" id="plMasIdeas">${t('Ver más ideas')} (${ideas.length - 4})</button>` : ''}`;
-  box.innerHTML = resumen(c) + mejor + '<div id="plAgenda"></div>' + (malDia ? bloqueMal + todas : todas + bloqueMal) + bloqueIdeas +
+  const ideas = IDEAS.map((p, i) => ({ p, i })).filter(({ p }) => !p.meses || (mes >= p.meses[0] && mes <= p.meses[1]))
+    .filter(({ p }) => filtroIdeas === 'todas' || (filtroIdeas === 'low' ? !!p.precio : p.nivel === filtroIdeas)).sort((x, y) => peso[x.p.con] - peso[y.p.con]);
+  const filaIdea = ({ p, i }, n) => `<button class="row plIdea" data-idea="${i}"${n >= 4 ? ' hidden' : ''}><span class="plIco">${ICO(p.ico)}</span><div><b>${esc(tx(p.n))}</b><span>${esc(tx(p.z))} · ${p.precio ? esc(tx(p.precio)) : t(CON[p.con])}</span></div></button>`;
+  const filtros = ['todas', 'tipico', 'diferente', 'nadie', 'low'].map(k => `<button class="plFiltro${k === filtroIdeas ? ' on' : ''}" data-fi="${k}">${k === 'low' ? ICO('piggy-bank') + ' ' : ''}${t(NIVELES[k])}</button>`).join('');
+  const bloqueIdeas = `<div class="sec" id="plIdeasSec"><h3>${ICO('lightbulb')} ${t('Ideas para Menorca')}</h3></div><div class="plFiltros">${filtros}</div>
+    <div class="list" id="plIdeas">${ideas.map(filaIdea).join('') || `<p class="note">${t('Ninguna idea de este tipo en esta época.')}</p>`}</div>${ideas.length > 4 ? `<button class="btn alt" id="plMasIdeas">${t('Ver más ideas')} (${ideas.length - 4})</button>` : ''}`;
+  box.innerHTML = resumen(c) + mejor + trucos(c) + '<div id="plAgenda"></div>' + '<div id="plGuia"></div>' + (malDia ? bloqueMal + todas : todas + bloqueMal) + bloqueIdeas +
     `<p class="note">${t('Las notas usan la media de viento de 10 a 18 h, las olas máximas de cada costa y la probabilidad de lluvia. Los horarios cambian según la temporada: compruébalos antes de ir.')}</p>`;
   window.pintarAgenda && pintarAgenda();
+  window.pintarGuia && pintarGuia();
 };
 
 $('#plDias').addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (b) { dia = +b.dataset.pd; pintarPlanes(); } });
 document.addEventListener('click', e => {
   const act = e.target.closest('[data-act]'); if (act) { detalle(act.dataset.act); return; }
   const idea = e.target.closest('[data-idea]'); if (idea) { verIdea(IDEAS[+idea.dataset.idea]); return; }
+  const fi = e.target.closest('[data-fi]'); if (fi) { filtroIdeas = fi.dataset.fi; pintarPlanes().then(() => document.getElementById('plIdeasSec')?.scrollIntoView({ block: 'start' })); return; }
+  const tr = e.target.closest('[data-truco-ir]'); if (tr) { A.ir(tr.dataset.trucoIr); return; }
   if (e.target.closest('#plMasIdeas')) { document.querySelectorAll('#plIdeas [hidden]').forEach(x => x.hidden = false); e.target.closest('#plMasIdeas').remove(); return; }
   const z = e.target.closest('.plCosta[data-zona]'); if (z) { $('#mClose').click(); A.elegirZona(z.dataset.zona); return; }
   const d2 = e.target.closest('[data-pd2]'); if (d2) { const id = document.querySelector('.plDet') && detId; dia = +d2.dataset.pd2; pintarPlanes(); if (id) detalle(id); }

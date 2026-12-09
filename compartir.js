@@ -99,24 +99,39 @@ async function compartir(cv, nombre) {
 
 /* --- la ventana --- */
 window.compartirFoto = (p, modo) => {
-  const sol = solDeLaFoto(p, modo), d = { nombre: p.nombre, modo, sol, n: window.notaPrevista(p, sol, modo) };
-  const slug = (p.nombre || 'menorca').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  // El punto se puede cambiar (otro mirador) y el nombre que sale en la foto se puede escribir a mano
+  let d;
+  const calc = pp => { const sol = solDeLaFoto(pp, modo); d = { nombre: pp.nombre, modo, sol, n: window.notaPrevista(pp, sol, modo) }; };
+  calc(p);
+  const slug = () => (d.nombre || 'menorca').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'menorca';
+  const notaHtml = () => `${ICO(modo === 'atardecer' ? 'sunset' : 'sunrise')}<b>${esc(d.nombre)}</b><span>${modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} ${hm(d.sol)} · ${d.n == null ? '–' : d.n + '/100'}</span>`;
+  const iSel = MIRA.findIndex(m => Math.abs(m.lat - p.lat) < 1e-4 && Math.abs(m.lon - p.lon) < 1e-4);
   A.abrirModal(t('Comparte tu foto con la previsión'), `<div class="cfFoto">
     <p>${t('Elige una foto que hayas hecho en este sitio. Le pondremos encima la previsión que dio la app:')}</p>
-    <div class="cfNota" style="background:${d.n == null ? '#5b6f75' : A.colNota(d.n)}">${ICO(modo === 'atardecer' ? 'sunset' : 'sunrise')}<b>${esc(p.nombre)}</b><span>${modo === 'atardecer' ? t('Atardecer') : t('Amanecer')} ${hm(sol)} · ${d.n == null ? '–' : d.n + '/100'}</span></div>
+    <div class="cfNota" id="cfNota" style="background:${d.n == null ? '#5b6f75' : A.colNota(d.n)}">${notaHtml()}</div>
+    <div class="cfEdit">
+      <label>${ICO('map-pin')} ${t('Punto')}<select id="cfSel">${iSel < 0 ? `<option value="-1" selected>${esc(p.nombre)}</option>` : ''}${MIRA.map((m, i) => `<option value="${i}"${i === iSel ? ' selected' : ''}>${esc(m.nombre)}</option>`).join('')}</select></label>
+      <label>${ICO('pencil')} ${t('Nombre en la foto')}<input id="cfNom" maxlength="40" value="${esc(d.nombre)}"></label>
+    </div>
     <label class="btn">${ICO('image-plus')} ${t('Elegir foto')}<input type="file" accept="image/*" hidden id="cfIn"></label>
     <button class="btn alt" id="cfPeg">${ICO('image')} ${t('¿Es un vídeo? Crear pegatina')}</button>
     <small>${t('Al compartir, elige Instagram → Historia y etiqueta a @menorca.live: así puede salir en la Galería. La mención y el hashtag se copian para que los pegues.')}</small>
   </div>`);
+  const pintarNota = () => { const el = document.getElementById('cfNota'); el.style.background = d.n == null ? '#5b6f75' : A.colNota(d.n); el.innerHTML = notaHtml(); };
+  document.getElementById('cfSel').onchange = e => {
+    const i = +e.target.value; calc(i < 0 ? p : MIRA[i]);
+    document.getElementById('cfNom').value = d.nombre; pintarNota();
+  };
+  document.getElementById('cfNom').oninput = e => { d.nombre = e.target.value.trim() || d.nombre; pintarNota(); };
   document.getElementById('cfIn').onchange = async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
     A.toast(t('Preparando tu foto…'));
-    try { await document.fonts.ready; await compartir(await foto(f, d), `menorca-live-${slug}.jpg`); }
+    try { await document.fonts.ready; await compartir(await foto(f, d), `menorca-live-${slug()}.jpg`); }
     catch { A.toast(t('No se ha podido abrir esa foto'), 3000); }
   };
   document.getElementById('cfPeg').onclick = async () => {
     await document.fonts.ready; A.toast(t('Pega esta imagen encima de tu vídeo en Instagram (pegatina de foto).'), 4000);
-    await compartir(await pegatina(d), `menorca-live-${slug}-pegatina.png`);
+    await compartir(await pegatina(d), `menorca-live-${slug()}-pegatina.png`);
   };
 };
 }

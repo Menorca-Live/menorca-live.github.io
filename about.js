@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.9.1', FECHA = '2026-12-09';
+const VERSION = '1.10.0', FECHA = '2026-12-09';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.10.0', f: '2026-12-09', es: ['Guía práctica en Planes: mercadillos por día y temporada, producto local y artesanía, fiestas de los pueblos con consejos para el jaleo, buenas prácticas y teléfonos útiles con botón de llamada.', 'Trucos del día según el tiempo (efecto espejo en las salinas de Fornells, días de temporal, calor, mar en calma…).', 'Ideas por niveles: lo típico, lo diferente y lo que no hace nadie, y planes low cost con precio orientativo.', 'Al compartir tu foto o la pegatina para vídeo, puedes cambiar el punto y el nombre que sale.', 'Buzón de sugerencias y aviso de errores en Acerca de.', 'Aviso de que la previsión y la nota del sol son orientativas.'],
+    en: ['Practical guide in Plans: markets by day and season, local produce and crafts, village festivals with jaleo tips, good practices and useful numbers with a call button.', 'Tips of the day based on the weather (mirror effect at the Fornells salt flats, stormy days, heat, calm sea…).', 'Ideas by level: the classics, something different and off the beaten track, plus low-cost plans with an approximate price.', 'When sharing your photo or the video sticker, you can change the spot and the name shown.', 'Suggestions and bug reports in About.', 'Notice that the forecast and the sun score are a guide only.'] },
   { v: '1.9.1', f: '2026-12-09', es: ['Si una foto no guarda dónde se hizo, escribe el sitio (por ejemplo «Favàritx») y la app la coloca allí. Entiende nombres mal escritos, como «favarich».'],
     en: ['If a photo does not store where it was taken, type the place (for example "Favàritx") and the app puts it there. It understands misspelled names too.'] },
   { v: '1.9.0', f: '2026-12-09', es: ['Añade tus fotos de la galería de golpe: si la foto guarda dónde se hizo (GPS), se coloca sola en su sitio del mapa. Las que no lo traen, las colocas tocando el mapa.', 'Puedes quitar del mapa las fotos que has añadido tú.', 'Mi Menorca en vídeo (en Galería): con tus fotos del mapa crea un vídeo de 15 segundos para historias, con el logo, el mapa con todos los sitios, tus fotos y un collage final. También puedes crear solo el collage en imagen.'],
@@ -64,6 +66,12 @@ const PRIV = {
 };
 const fecha = f => new Date(f + 'T12:00').toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric' });
 
+// Buzón: abre el correo con el asunto y una plantilla. Solo incluye la versión de la app, ningún dato del móvil.
+function correo(tipo) {
+  const asunto = tipo === 'err' ? t('Error en Menorca live') : t('Sugerencia para Menorca live');
+  const cuerpo = tipo === 'err' ? `${t('¿Qué ha pasado?')}\n\n${t('¿En qué pestaña o sitio?')}\n\n(Menorca live ${VERSION})` : `${t('Mi idea:')}\n\n(Menorca live ${VERSION})`;
+  return `mailto:menorcalive@gmail.com?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
+}
 function abrir() {
   const html = `<div class="about">
     <div class="ver"><svg viewBox="0 0 1000 680"><use href="#isla"/></svg><div><b>Menorca live</b>${t('Versión')} ${VERSION} · ${fecha(FECHA)}</div></div>
@@ -75,6 +83,8 @@ function abrir() {
     <p><a href="privacidad.html" target="_blank" rel="noopener">privacidad.html ↗</a></p>
     <h3>${t('Contacto')}</h3>
     <p>Rubén Díaz · <a href="mailto:menorcalive@gmail.com">menorcalive@gmail.com</a><br>Instagram: <a href="https://www.instagram.com/menorca.live/" target="_blank" rel="noopener">@menorca.live</a></p>
+    <div class="plBotones"><a class="btn alt" href="${correo('sug')}">${ICO('mail')} ${t('Enviar una sugerencia')}</a><a class="btn alt" href="${correo('err')}">${ICO('bug')} ${t('Avisar de un error')}</a></div>
+    <div class="plBotones"><button class="btn alt" onclick="window.verTelefonos && verTelefonos()">${ICO('phone')} ${t('Teléfonos útiles')}</button></div>
     ${/Android/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches && !document.referrer.startsWith('android-app://') ? `<p><a class="btn" href="https://github.com/Menorca-Live/menorca-live.github.io/releases/latest/download/menorca-live.apk">${t('Descargar la app para Android')}</a></p>` : ''}
     <p style="opacity:.7;font-size:13px">${t('Los datos del tiempo son previsiones: antes de meterte en el mar o en la montaña, mira los avisos oficiales.')}</p>
   </div>`;

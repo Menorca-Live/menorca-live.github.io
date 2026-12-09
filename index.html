@@ -327,6 +327,23 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 .plLink{display:inline-block;margin:10px 0 0 42px;color:var(--sea);font-weight:700;text-decoration:none;font-size:15px}
 .plSub{margin:12px 0 8px;font-size:15px}
 .plIdea{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}.plIdea[hidden]{display:none}.plIdea div{flex:1;min-width:0}.plIdea b{display:block}.plIdea span:not(.plIco){color:var(--soft);font-size:13.5px}#plMasIdeas{width:100%;margin-top:8px}.plBotones{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.plBotones .btn{margin:0;flex:1}.plMal{text-decoration:none;color:inherit}.plMal .plIco{font-size:24px}.plMal small{color:var(--sea);font-weight:700}
+/* guía práctica, trucos, filtros de ideas y aviso de fiabilidad (1.10) */
+.note.fiab{font-size:12.5px;opacity:.85;border-left:3px solid var(--line);padding-left:10px;margin:10px 0}
+.plTrucos{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.plTruco{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--tq);border-radius:16px;padding:12px 14px}
+.plTruco .plIco{font-size:26px}.plTruco div{flex:1;min-width:0}.plTruco small{color:var(--tq);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:11.5px}.plTruco p{margin:2px 0 4px;font-size:14.5px;line-height:1.4}
+.plTrucoBtn{border:0;background:none;padding:0;color:var(--sea);font:inherit;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer}
+.plFiltros{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.plFiltros::-webkit-scrollbar{display:none}
+.plFiltro{flex:none;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:14px;font-weight:600;border-radius:999px;padding:8px 14px;min-height:40px;display:flex;align-items:center;gap:6px;cursor:pointer}
+.plFiltro.on{background:var(--tq);border-color:var(--tq);color:#06232a}
+.gChips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:6px}
+.gChip{border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-weight:600;font-size:14.5px;border-radius:14px;padding:12px;min-height:52px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer}
+.gChip .ico{font-size:22px;color:var(--tq);flex:none}
+.gMer.hoy{border-color:var(--tq)}.gMer div,.gTel div{flex:1;min-width:0}.gMer b,.gTel b{display:block}.gMer span:not(.plIco),.gTel span:not(.plIco):not(.gLlamar){color:var(--soft);font-size:13.5px}.gMer .plIco,.gTel .plIco{font-size:22px}
+.gTel{text-decoration:none;color:var(--ink)!important}.gTel b{color:var(--tq)}.gLlamar{flex:none;background:var(--tq);color:#06232a!important;font-weight:700;font-size:13.5px;border-radius:999px;padding:7px 12px}
+.plDet ul{padding-left:20px;margin:6px 0 12px}.plDet li{margin:4px 0;line-height:1.4}
+.cfEdit{display:flex;flex-direction:column;gap:8px;text-align:left}.cfEdit label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--soft);font-weight:600}.cfEdit label .ico{display:none}
+.cfEdit select,.cfEdit input{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px}
 /* agenda (agenda.js) */
 .agTira{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px;scrollbar-width:none}.agTira::-webkit-scrollbar{display:none}
 .agDia{flex:none;width:52px;min-height:64px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:6px 0}
@@ -397,6 +414,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
     <div class="days" id="days"></div>
     <div class="sec"><h3 data-t="Dónde verlo">Dónde verlo</h3><small id="spotHint"></small></div>
     <div class="list" id="spots"></div>
+    <p class="note fiab" data-t="Previsión orientativa: el tiempo y la nota del sol salen de modelos meteorológicos. Son probabilidades que pueden cambiar en cualquier momento y no garantizan lo que verás.">Previsión orientativa: el tiempo y la nota del sol salen de modelos meteorológicos. Son probabilidades que pueden cambiar en cualquier momento y no garantizan lo que verás.</p>
     <button class="btn" id="share" data-t="Compartir en Instagram (historia)">Compartir en Instagram (historia)</button>
     <button class="btn alt" id="avisame" data-t="Avisarme de los cielos espectaculares">Avisarme de los cielos espectaculares</button>
     <p class="note" data-t="La nota se calcula con las nubes bajas, medias y altas a la hora del sol en cada mirador: pocas nubes bajas y algo de nube alta suelen dar los cielos más rojos. Es el mismo principio que usa SunsetWx.">La nota se calcula con las nubes bajas, medias y altas a la hora del sol en cada mirador: pocas nubes bajas y algo de nube alta suelen dar los cielos más rojos. Es el mismo principio que usa SunsetWx.</p>
@@ -437,6 +455,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 
   <section class="view" id="v-tiempo">
     <h2 style="font-size:32px" data-t="El tiempo">El tiempo</h2>
+    <p class="note fiab" data-t="Previsión orientativa: el tiempo y la nota del sol salen de modelos meteorológicos. Son probabilidades que pueden cambiar en cualquier momento y no garantizan lo que verás.">Previsión orientativa: el tiempo y la nota del sol salen de modelos meteorológicos. Son probabilidades que pueden cambiar en cualquier momento y no garantizan lo que verás.</p>
     <div class="sec" id="viajeSec"><h3 data-t="Mi viaje a Menorca">Mi viaje a Menorca</h3><small data-t="Hasta 7 días">Hasta 7 días</small></div>
     <div class="form">
       <label><span data-t="Llego el">Llego el</span><input type="date" id="vDesde"></label>
@@ -450,10 +469,6 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
     <a class="medusa" id="medusas" target="_blank" rel="noopener" href="https://jellyfinder.eu/es?zone=menorca">
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20a14 12 0 0 1 28 0z" fill="#e9c8ff"/><path d="M10 20c0 8-3 10-3 14M16 20c0 8 2 10 0 15M24 20c0 8-2 10 0 15M30 20c0 8 3 10 3 14" stroke="#e9c8ff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
       <div><b data-t="¿Hay medusas hoy?">¿Hay medusas hoy?</b><span data-t="Riesgo por playa en Menorca (JellyFinder)">Riesgo por playa en Menorca (JellyFinder)</span></div>
-    </a>
-    <a class="medusa" style="background:linear-gradient(120deg,#0e5a6b,#1aa6b7)" target="_blank" rel="noopener" href="https://medusapp.net/">
-      <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 20a14 12 0 0 1 28 0z" fill="#c8f3ff"/><path d="M10 20c0 8-3 10-3 14M16 20c0 8 2 10 0 15M24 20c0 8-2 10 0 15M30 20c0 8 3 10 3 14" stroke="#c8f3ff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
-      <div><b>MedusApp</b><span data-t="Avistamientos de medusas que envía la gente">Avistamientos de medusas que envía la gente</span></div>
     </a>
     <div class="sec"><h3 data-t="Próximas 48 horas">Próximas 48 horas</h3><small data-t="Temperatura y viento">Temperatura y viento</small></div>
     <div class="fig" id="fig48"><svg id="chart"></svg></div>
@@ -503,6 +518,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 <script src="viaje.js"></script>
 <script src="planes.js"></script>
 <script src="agenda.js"></script>
+<script src="guia.js"></script>
 <script src="about.js"></script>
 <script>
 {
