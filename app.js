@@ -247,20 +247,83 @@ async function guardarFoto(file, lat, lon, titulo) {
   catch { toast(t('No queda espacio en este móvil para más fotos'), 3500); return false; }
 }
 let pendientes = [];
+// Buscar un sitio por su nombre, aunque esté mal escrito: «favarich» encuentra Favàritx
+const plegar = s => ' ' + (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[·'’´`.,()-]/g, ' ')
+  .replace(/tx/g, 'ch').replace(/x/g, 'ch').replace(/v/g, 'b').replace(/ll/g, 'l').replace(/([^c])h/g, '$1').replace(/ny/g, 'n').replace(/\s+/g, ' ') + ' ';
+const VACIAS = / (cala|cales|platja|platges|playa|playas|faro|far|cap|cabo|de|d|del|des|en|es|sa|ses|s|la|el|los|las|l|torre|mirador) /g;
+const nucleo = s => plegar(s).replace(VACIAS, ' ').replace(VACIAS, ' ').trim();
+function lev(a, b) {
+  const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const q = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } }
+  return d[b.length];
+}
+let SITIOS = null;
+function sitios() {
+  if (SITIOS) return SITIOS;
+  const LG = window.LUGARES || {}, todos = [
+    ...MIRA.map(m => [m.nombre, m.lat, m.lon, t('Mirador')]), ...PLAYAS.map(p => [p.nombre, p.lat, p.lon, t('Playa')]),
+    ...(LG.playas || []).map(p => [p.n, p.lat, p.lon, t('Playa')]), ...(LG.faros || []).map(p => [p.n, p.lat, p.lon, t('Faro')]),
+    ...(LG.monumentos || []).map(p => [p.n, p.lat, p.lon, t('Monumento')]), ...(window.PUEBLOS || []).map(p => [p.nombre, p.lat, p.lon, t('Pueblo')]),
+  ], vistos = [];
+  // El mismo sitio sale en varias listas (mirador y faro, playa del mapa y de data.js): se queda el primero
+  return SITIOS = todos.filter(([n, lat, lon]) => { const k = nucleo(n); if (vistos.some(v => v.k === k && Math.abs(v.lat - lat) + Math.abs(v.lon - lon) < .02)) return false; vistos.push({ k, lat, lon }); return true; })
+    .map(([n, lat, lon, tipo]) => ({ n, lat, lon, tipo, pl: plegar(n), nu: nucleo(n) }));
+}
+function buscarSitio(q) {
+  const qp = plegar(q).trim(), qn = nucleo(q) || qp; if (qp.length < 2) return [];
+  return sitios().map(s => {
+    let p = 0;
+    if (s.pl.includes(' ' + qp)) p = 3; else if (s.pl.includes(qp)) p = 2.5;
+    else {
+      const pal = s.nu.split(' ').concat(s.nu), qs = qn.split(' ');
+      p = qs.reduce((a, w) => a + Math.max(...pal.map(x => Math.max(...[x, x.slice(0, Math.max(w.length, 3))].map(c => 1 - lev(w, c) / Math.max(w.length, c.length))))), 0) / qs.length;
+      p = p >= .62 ? p * 2 : 0;
+    }
+    return { ...s, p };
+  }).filter(s => s.p > 0).sort((a, b) => b.p - a.p || a.n.length - b.n.length).filter((s, i, r) => s.p >= r[0].p * .8).slice(0, 6);
+}
+let colocadas = [];
 function siguientePendiente() {
-  modoFoto = pendientes.length > 0;
-  if (modoFoto) toast(`${t('Esta foto no dice dónde se hizo: toca en el mapa el sitio')} (${pendientes[0].titulo})`, 5000);
+  modoFoto = false;
+  if (!pendientes.length) {
+    if (colocadas.length) { map.fitBounds(L.latLngBounds(colocadas).pad(.3), { maxZoom: 14, paddingBottomRight: [0, 150] }); colocadas = []; }
+    return;
+  }
+  const p = pendientes[0], url = URL.createObjectURL(p.file);
+  abrirModal(t('¿Dónde hiciste esta foto?'), `<div class="dondeFoto">
+    <img src="${url}" alt="">
+    <p>${t('Esta foto no guarda la ubicación. Escribe el sitio y elige:')}</p>
+    <input id="dfQ" type="search" autocomplete="off" placeholder="${t('Por ejemplo: Favàritx, Macarella, Ciutadella…')}">
+    <div id="dfRes" class="list"></div>
+    <button class="btn alt" id="dfMapa">${ICO('map-pin')} ${t('Prefiero tocar en el mapa')}</button>
+    <button class="dfSalta" id="dfSalta">${t('Saltar esta foto')}${pendientes.length > 1 ? ` · ${t('quedan')} ${pendientes.length}` : ''}</button>
+  </div>`);
+  const q = $('#dfQ'), res = $('#dfRes');
+  const pintar = () => {
+    const r = buscarSitio(q.value);
+    res.innerHTML = q.value.trim().length < 2 ? '' : r.length ? r.map((s, i) => `<button class="row" data-s="${i}"><span class="dot" style="background:${zonaDe(zonaCercana(s.lat, s.lon)).color}"></span><div><b>${esc(s.n)}</b><span>${esc(s.tipo)}</span></div></button>`).join('') : `<p class="note">${t('No lo encuentro. Prueba con otro nombre o toca en el mapa.')}</p>`;
+    res.querySelectorAll('[data-s]').forEach(b => b.onclick = async () => {
+      const s = r[+b.dataset.s]; pendientes.shift(); URL.revokeObjectURL(url);
+      const titulo = /^\d/.test(p.titulo) || /^(img|dsc|pxl|photo|foto)/i.test(p.titulo) ? s.n : p.titulo;
+      if (await guardarFoto(p.file, s.lat, s.lon, titulo)) { colocadas.push([s.lat, s.lon]); toast(`${t('Foto puesta en')} ${s.n}`); pintarFotos(); if (S.zona) pintarZona(); }
+      siguientePendiente();
+    });
+  };
+  q.oninput = pintar; setTimeout(() => q.focus(), 100);
+  $('#dfMapa').onclick = () => { $('#mClose').click(); modoFoto = true; toast(t('Toca en el mapa el sitio donde hiciste la foto'), 4000); };
+  $('#dfSalta').onclick = () => { pendientes.shift(); URL.revokeObjectURL(url); if (pendientes.length) siguientePendiente(); else { $('#mClose').click(); siguientePendiente(); } };
 }
 document.addEventListener('click', e => { if (e.target.closest('#addFoto')) { $('#fileIn').click(); } });
 map.on('click', async e => {
   if (!modoFoto) { window.planear && planear({ nombre: t('Punto elegido'), lat: e.latlng.lat, lon: e.latlng.lng, mira: 'ambos', nota: 'Punto que has tocado en el mapa' }); return; }
   const p = pendientes.shift();
+  modoFoto = false;
   if (p && await guardarFoto(p.file, e.latlng.lat, e.latlng.lng, p.titulo)) { toast(t('Foto añadida al mapa')); pintarFotos(); if (S.zona) pintarZona(); }
-  setTimeout(siguientePendiente, 1500);
+  if (pendientes.length) setTimeout(siguientePendiente, 1200);
 });
 $('#fileIn').onchange = async () => {
   const files = [...$('#fileIn').files]; $('#fileIn').value = ''; if (!files.length) return;
-  const puestas = []; pendientes = [];
+  const puestas = []; pendientes = []; colocadas = [];
   for (const file of files) {
     let g = {};
     try { g = leerExif(await file.slice(0, 256 * 1024).arrayBuffer()); } catch {}

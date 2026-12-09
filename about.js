@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.9.0', FECHA = '2026-12-09';
+const VERSION = '1.9.1', FECHA = '2026-12-09';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.9.1', f: '2026-12-09', es: ['Si una foto no guarda dónde se hizo, escribe el sitio (por ejemplo «Favàritx») y la app la coloca allí. Entiende nombres mal escritos, como «favarich».'],
+    en: ['If a photo does not store where it was taken, type the place (for example "Favàritx") and the app puts it there. It understands misspelled names too.'] },
   { v: '1.9.0', f: '2026-12-09', es: ['Añade tus fotos de la galería de golpe: si la foto guarda dónde se hizo (GPS), se coloca sola en su sitio del mapa. Las que no lo traen, las colocas tocando el mapa.', 'Puedes quitar del mapa las fotos que has añadido tú.', 'Mi Menorca en vídeo (en Galería): con tus fotos del mapa crea un vídeo de 15 segundos para historias, con el logo, el mapa con todos los sitios, tus fotos y un collage final. También puedes crear solo el collage en imagen.'],
     en: ['Add photos from your gallery in one go: if a photo stores where it was taken (GPS), it goes straight to that spot on the map. For those without it, tap the map to place them.', 'You can remove the photos you added from the map.', 'My Menorca video (in Gallery): turn your map photos into a 15-second story video with the logo, the map with every spot, your photos and a final collage. You can also make just the collage image.'] },
   { v: '1.8.0', f: '2026-12-09', es: ['Comparte tu foto con la previsión: en cada mirador, elige una foto que hayas hecho allí y la app le pone encima la nota que había previsto para ese atardecer o amanecer, con @menorca.live y #menorcalive, lista para tu historia de Instagram.', 'Para los vídeos, la app crea una pegatina con la previsión para pegarla encima en Instagram.'],
