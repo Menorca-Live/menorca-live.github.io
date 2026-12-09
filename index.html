@@ -52,8 +52,17 @@ main{flex:1;position:relative;overflow:hidden}
 .chip i{width:10px;height:10px;border-radius:50%;display:block}
 .chip.on{background:var(--ink);color:var(--bg)}
 .sheet{position:absolute;left:0;right:0;bottom:0;z-index:600;background:var(--bg);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px #0003;max-height:58%;overflow-y:auto;padding:8px 16px 16px;transition:transform .3s}
-.sheet.min{transform:translateY(calc(100% - 118px))}
-.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px;border:0;display:block;padding:0}
+.sheet.min{transform:translateY(calc(100% - 150px))}
+/* Pestaña para abrir/cerrar el panel: asa + "Ver más" con flecha, que se nota que se puede tocar */
+.grab{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;margin:0 0 8px;padding:2px 0 0;border:0;background:none;color:var(--sea)}
+.grab .asa{width:44px;height:5px;border-radius:3px;background:var(--line)}
+.grabTxt{display:inline-flex;align-items:center;gap:6px;background:light-dark(#0e8a9a14,#3fd8cb1f);border:1px solid light-dark(#0e8a9a40,#3fd8cb45);color:light-dark(#0b6f7c,#3fd8cb);border-radius:999px;padding:5px 14px 5px 10px;font-size:13.5px;font-weight:600;line-height:1.2}
+.grabTxt .ico{width:18px;height:18px;transition:transform .3s}
+.grab[aria-expanded=true] .grabTxt .ico{transform:rotate(180deg)}
+.grab:hover .grabTxt{background:light-dark(#0e8a9a24,#3fd8cb30)}
+.grab.nuevo[aria-expanded=false] .grabTxt .ico{animation:subeBaja 1.6s ease-in-out infinite}
+@keyframes subeBaja{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.tip{cursor:pointer}
 .tip{display:flex;gap:12px;align-items:center}
 .tip .arrow{flex:none;width:52px;height:52px;border-radius:50%;background:var(--sea);display:grid;place-items:center}
 .tip h2{font-size:20px}
@@ -68,7 +77,7 @@ main{flex:1;position:relative;overflow:hidden}
 .cam .live{position:absolute;top:7px;left:7px;background:#e23b3b;border-radius:5px;padding:1px 6px;font-size:12px;font-weight:700;pointer-events:none}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cam .src{position:absolute;top:7px;right:7px;background:#0007;border-radius:5px;padding:1px 6px;font-size:11px;pointer-events:none}
-#modal video{width:100%;max-height:80vh;background:#000;border-radius:12px;display:block}
+#modal video{width:100%;max-height:100%;background:#000;border-radius:12px;display:block}
 #modal .credit{color:#fffc;text-align:center;padding:8px 16px calc(14px + env(safe-area-inset-bottom,0px));font-size:14px}
 #modal .credit a{color:#fff}
 .cam .pend{position:absolute;top:7px;left:7px;background:#0006;border-radius:5px;padding:1px 6px;font-size:12px;pointer-events:none}
@@ -116,12 +125,15 @@ nav button.on{color:var(--sea)}
 #modal .bar{display:flex;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;color:#fff;gap:10px}
 #modal .bar b{flex:1;font-size:18px}
 #modal .bar button{background:#fff2;border:0;border-radius:50%;width:44px;height:44px;color:#fff;font-size:22px}
-#modal .body{flex:1;display:grid;place-items:center;padding:10px}
-#modal .body>*{max-width:100%;max-height:100%}
-#modal iframe{width:100%;aspect-ratio:16/9;border:0;max-height:80vh}
+/* La cámara o la foto siempre caben en la pantalla, también en ordenador: el contenido se ajusta al hueco entre la barra y el crédito */
+#modal .body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;overflow:hidden}
+#modal .body>*{max-width:min(100%,1280px);max-height:100%;min-height:0}
+#modal .body>video,#modal .body>img{flex:0 1 auto;object-fit:contain}
+#modal .body>img{width:auto;height:auto}
+#modal iframe{width:min(100%,1280px,calc((100dvh - 150px) * 16 / 9));aspect-ratio:16/9;border:0;flex:none}
 #modal img{border-radius:12px}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:3000;font-size:14px;display:none;max-width:90vw;text-align:center}
-.leaflet-bottomright{bottom:120px}
+.leaflet-bottomright{bottom:150px}
 :root{--tq:#3fd8cb}
 /* plan */
 .plan h2{font-size:26px;margin-top:4px}
@@ -165,7 +177,7 @@ nav button.on{color:var(--sea)}
 .leaflet-popup-content{font:14px Inter,sans-serif;margin:10px 12px}
 .leaflet-popup-content img{width:200px;border-radius:8px;display:block;margin-top:6px}
 @media(min-width:900px){.sheet{left:16px;right:auto;width:420px;bottom:16px;border-radius:20px;max-height:calc(100% - 80px)}.view:not(#v-mapa){padding:24px max(16px,calc(50% - 380px))}}
-@media(prefers-reduced-motion:reduce){.sheet{transition:none}}
+@media(prefers-reduced-motion:reduce){.sheet{transition:none}.grab.nuevo .grabTxt .ico{animation:none!important}}
 /* v3: idiomas, noche, avisos, viaje */
 #lang{font:inherit;font-size:14px;background:#ffffff1f;color:#fff;border:0;border-radius:10px;padding:6px 4px;min-height:36px}
 #lang option{color:#10262d}
@@ -235,7 +247,31 @@ header h1{font-size:clamp(17px,4.9vw,24px);white-space:nowrap;overflow:hidden;mi
 #avisoMapa{display:none;position:relative;border:0;border-radius:50%;color:#10262d;width:40px;height:40px;padding:0;place-items:center;box-shadow:0 2px 8px #0003}#avisoMapa .ico{width:20px;height:20px}#avisoMapa small{position:absolute;top:-4px;right:-4px;background:var(--ink);color:var(--bg);border-radius:999px;font-size:11px;font-weight:800;min-width:18px;height:18px;display:grid;place-items:center}
 #capas{top:58px}
 #leyenda{top:auto;bottom:128px;left:10px;font-size:13px;line-height:1.5}
-.solTag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#ffb547;color:#3a1d00;font-weight:700;font-size:12px;padding:3px 8px;border-radius:999px;box-shadow:0 2px 6px #0004}
+.solTag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#ffb547;color:#3a1d00;font-weight:700;font-size:12px;padding:3px 8px;display:flex;align-items:center;gap:4px;border-radius:999px;box-shadow:0 2px 6px #0004}
+.solTag .ico{width:14px;height:14px}
+.solTag.amanecer{background:#f5b81f}.solTag.atardecer{background:#ff6f4a;color:#fff}.solTag.flojo{opacity:.85;font-size:11px}
+/* brújula del sol (planificador y fichas del mapa) */
+.solCard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:12px}
+.solCab{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.solCuerpo{display:flex;gap:12px;align-items:center}
+.brujula{flex:none;width:112px;height:112px;overflow:visible}
+.brujula .bF{fill:light-dark(#eef4f5,#0b1a20);stroke:var(--line);stroke-width:1.5}
+.brujula .bM{stroke:var(--soft);stroke-width:1.5;opacity:.6}
+.brujula .bC{fill:var(--ink)}
+.brujula text{font:700 11px Inter,sans-serif;fill:var(--soft);text-anchor:middle}
+.brujula text.bN{fill:#d0533f}
+.solOps{flex:1;display:grid;gap:6px}
+.solOp{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:1.5px solid var(--line);border-radius:12px;padding:6px 8px;color:inherit;font-size:12.5px;line-height:1.2}
+.solOp i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff}
+.solOp i .ico{width:16px;height:16px}
+.solOp span{flex:1;color:var(--soft)}.solOp b{display:block;font:800 18px/1.1 Syne,Inter,sans-serif;color:var(--ink)}
+.solOp em{font-style:normal;font-weight:800;font-size:15px;text-align:right}.solOp em small{display:block;font-weight:500;font-size:11px;color:var(--soft)}
+.solOp.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c) inset;background:color-mix(in srgb,var(--c) 10%,transparent)}
+.ficha .solCard{margin-top:6px;padding:8px;background:#f6f9fa;border-color:#e1e9eb;color:#10262d;--soft:#5b6f75;--ink:#10262d;--line:#e1e9eb}
+.ficha .solCuerpo{gap:8px}.ficha .brujula{width:88px;height:88px}.ficha .brujula .bF{fill:#fff}
+.ficha .solOp{padding:5px 6px;gap:6px;font-size:11.5px}.ficha .solOp b{font-size:16px}.ficha .solOp i{width:24px;height:24px}
+.ficha .solCab{font-size:10.5px;margin-bottom:4px}
+.ficha .otraVez{font-size:12px;color:#5b6f75;text-align:center;margin-top:2px}
 .desde{display:flex;flex-wrap:wrap;gap:8px}
 .desde button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;min-height:42px}
 .desde button.on{background:var(--deep);color:#fff;border-color:var(--deep)}
@@ -336,7 +372,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
     <div class="chips" id="chips"></div>
     <div id="banners"><button id="alerta"></button><button id="avisoMapa"></button></div>
     <div class="sheet min" id="sheet">
-      <button class="grab" id="grab" aria-label="Abrir panel"></button>
+      <button class="grab nuevo" id="grab" aria-expanded="false"><i class="asa"></i><span class="grabTxt"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg><b></b></span></button>
       <div class="tip" id="tip"><div class="arrow"></div><div><h2 data-t="Mirando el viento…">Mirando el viento…</h2><p data-t="Calculando dónde ir hoy">Calculando dónde ir hoy</p></div></div>
       <button class="zBtn" id="irViaje" data-t="¿Vienes unos días? Planifica tu viaje">¿Vienes unos días? Planifica tu viaje</button>
       <div id="zonaInfo"></div>

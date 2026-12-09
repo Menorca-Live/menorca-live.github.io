@@ -17,6 +17,27 @@ const distKm = (a, b) => { const x = (b.lon - a.lon) * Math.cos((a.lat + b.lat) 
 const andar = m => m < 40 ? 0 : Math.max(1, Math.round(m * 1.3 / 75));
 const puntoCard = r => A.CARD[Math.round(r / 45) % 8];
 
+/* --- brújula del sol: por dónde sale y por dónde se pone desde un punto --- */
+const COL = { amanecer: '#f5b81f', atardecer: '#ff6f4a' };
+const ICOM = m => m === 'amanecer' ? 'sunrise' : 'sunset';
+function brujula(p, activo) {
+  const am = evento(p, 'amanecer'), at = evento(p, 'atardecer');
+  const pt = (g, r) => [(60 + r * Math.sin(g * Math.PI / 180)).toFixed(1), (60 - r * Math.cos(g * Math.PI / 180)).toFixed(1)];
+  const [x1, y1] = pt(am.rumbo, 28), [x2, y2] = pt(at.rumbo, 28), largo = (at.rumbo - am.rumbo + 360) % 360 > 180 ? 1 : 0;
+  // Arco punteado: el camino del sol durante el día, del amanecer al atardecer pasando por el sur
+  const arco = `<path d="M${x1} ${y1}A28 28 0 ${largo} 1 ${x2} ${y2}" fill="none" stroke="${COL.amanecer}" stroke-width="2" stroke-dasharray="1 4" stroke-linecap="round"/>`;
+  const marcas = Array.from({ length: 8 }, (_, i) => { const [a, b] = pt(i * 45, 46), [c, d] = pt(i * 45, i % 2 ? 42 : 40); return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="bM"/>`; }).join('');
+  const letras = [0, 90, 180, 270].map((g, i) => { const [x, y] = pt(g, 54); return `<text x="${x}" y="${y}" dy=".36em"${i ? '' : ' class="bN"'}>${A.CARD[i * 2]}</text>`; }).join('');
+  const rayo = (ev, m) => { const [x, y] = pt(ev.rumbo, 40); return `<g opacity="${!activo || activo === m ? 1 : .5}"><line x1="60" y1="60" x2="${x}" y2="${y}" stroke="${COL[m]}" stroke-width="3.5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="9" fill="${COL[m]}" stroke="#fff" stroke-width="2.5"/></g>`; };
+  return `<svg class="brujula" viewBox="0 0 120 120" role="img" aria-label="${t('Dónde sale y se pone el sol')}"><circle cx="60" cy="60" r="46" class="bF"/>${marcas}${letras}${arco}${rayo(am, 'amanecer')}${rayo(at, 'atardecer')}<circle cx="60" cy="60" r="4.5" class="bC"/></svg>`;
+}
+const opSol = (p, m, on) => {
+  const ev = evento(p, m);
+  return `<button class="solOp ${m}${on ? ' on' : ''}" data-pm="${m}" style="--c:${COL[m]}"><i>${ICO(ICOM(m))}</i><span>${m === 'amanecer' ? t('Amanecer') : t('Atardecer')} ${ev.dia ? t('mañana') : t('hoy')}<b>${hm(ev.sol)}</b></span><em>${puntoCard(ev.rumbo)}<small>${Math.round(ev.rumbo)}°</small></em></button>`;
+};
+// Tarjeta con la brújula y los dos botones (amanecer / atardecer). La usan el planificador y las fichas del mapa.
+window.solDesde = (p, modo) => `<div class="solCard"><div class="solCab">${t('Dónde sale y se pone el sol')}</div><div class="solCuerpo">${brujula(p, modo)}<div class="solOps">${opSol(p, 'amanecer', modo === 'amanecer')}${opSol(p, 'atardecer', modo === 'atardecer')}</div></div></div>`;
+
 /* --- desde dónde salgo --- */
 let origen = null;
 try { origen = JSON.parse(localStorage.getItem('origen') || 'null'); } catch {}
@@ -64,16 +85,33 @@ async function tabla(o, destinos) {
 const capa = L.layerGroup().addTo(map);
 const icoO = L.divIcon({ className: '', iconSize: [18, 18], html: '<div style="width:18px;height:18px;border-radius:50%;background:#2f7dd1;border:3px solid #fff;box-shadow:0 0 0 6px #2f7dd155"></div>' });
 const icoD = L.divIcon({ className: '', iconSize: [22, 22], html: '<div style="width:22px;height:22px;border-radius:50%;background:#ff7a59;border:4px solid #fff;box-shadow:0 2px 8px #0006"></div>' });
-const icoSol = txt => L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="solTag"><i></i>${txt}</div>` });
-function dibujarSol(p, ev, modo) {
-  // Línea desde el mirador hacia donde sale/se pone el sol, y abanico de la golden hour
-  const fin = AS.destino(p.lat, p.lon, ev.rumbo, 9);
+const icoSol = (txt, m, flojo) => L.divIcon({ className: '', iconSize: [0, 0], html: `<div class="solTag ${m}${flojo ? ' flojo' : ''}">${ICO(ICOM(m))}${txt}</div>` });
+function dibujarSol(p, ev, modo, dest = capa) {
+  // Línea desde el punto hacia donde sale/se pone el sol, y abanico de la golden hour
+  const fin = AS.destino(p.lat, p.lon, ev.rumbo, 9), col = COL[modo];
   const rG = AS.solPos(modo === 'atardecer' ? ev.gIni : ev.gFin, p.lat, p.lon).rumbo;
-  L.polygon([[p.lat, p.lon], AS.destino(p.lat, p.lon, Math.min(ev.rumbo, rG), 9), AS.destino(p.lat, p.lon, (ev.rumbo + rG) / 2, 9.4), AS.destino(p.lat, p.lon, Math.max(ev.rumbo, rG), 9)], { color: '#ffb547', weight: 0, fillOpacity: .22, interactive: false }).addTo(capa);
-  L.polyline([[p.lat, p.lon], fin], { color: '#ffb547', weight: 3, dashArray: '8 7', interactive: false }).addTo(capa);
-  L.marker(fin, { icon: icoSol(`${hm(ev.sol)} · ${Math.round(ev.rumbo)}° ${puntoCard(ev.rumbo)}`), interactive: false }).addTo(capa);
+  L.polygon([[p.lat, p.lon], AS.destino(p.lat, p.lon, Math.min(ev.rumbo, rG), 9), AS.destino(p.lat, p.lon, (ev.rumbo + rG) / 2, 9.4), AS.destino(p.lat, p.lon, Math.max(ev.rumbo, rG), 9)], { color: col, weight: 0, fillOpacity: .22, interactive: false }).addTo(dest);
+  L.polyline([[p.lat, p.lon], fin], { color: col, weight: 3, dashArray: '8 7', interactive: false }).addTo(dest);
+  L.marker(fin, { icon: icoSol(`${hm(ev.sol)} · ${puntoCard(ev.rumbo)}`, modo), interactive: false }).addTo(dest);
+  // La otra dirección (amanecer si miras el atardecer y al revés), más discreta
+  const otro = modo === 'atardecer' ? 'amanecer' : 'atardecer', e2 = evento(p, otro), fin2 = AS.destino(p.lat, p.lon, e2.rumbo, 6);
+  L.polyline([[p.lat, p.lon], fin2], { color: COL[otro], weight: 2, opacity: .75, dashArray: '3 7', interactive: false }).addTo(dest);
+  L.marker(fin2, { icon: icoSol(`${hm(e2.sol)} · ${puntoCard(e2.rumbo)}`, otro, true), interactive: false }).addTo(dest);
+  return e2;
 }
 window.limpiarPlan = () => capa.clearLayers();
+// Fichas del mapa: al tocar un punto se dibuja por dónde va el sol, sin tocar la ruta del planificador
+const capaFicha = L.layerGroup().addTo(map);
+window.solEnMapa = (p, modo) => { capaFicha.clearLayers(); dibujarSol(p, evento(p, modo), modo, capaFicha); };
+window.quitarSolMapa = () => capaFicha.clearLayers();
+// Un toque en un punto: atardecer. Otro toque en el mismo punto: amanecer. Y así alternando.
+const claveP = p => `${(+p.lat).toFixed(5)},${(+p.lon).toFixed(5)}`;
+let ultimo = null, modoUlt = null;
+window.alternarSol = (p, primero = 'atardecer') => {
+  modoUlt = claveP(p) === ultimo ? (modoUlt === 'atardecer' ? 'amanecer' : 'atardecer') : primero;
+  ultimo = claveP(p); return modoUlt;
+};
+window.fijarSol = (p, modo) => { ultimo = claveP(p); modoUlt = modo; };
 
 /* --- el panel --- */
 let modoPlan = null, token = 0;
@@ -81,23 +119,24 @@ const slug = s => s.toLowerCase().normalize('NFD').replace(/^(playa|platja|faro|
 const tagsDe = p => p.tags || [...new Set([slug(p.nombre), slug(PUEBLOS.slice().sort((a, b) => distKm(p, a) - distKm(p, b))[0].nombre), 'menorca'])];
 
 window.planear = async function (p) {
-  modoPlan = p.mira === 'ambos' ? (modoPlan || A.S.modo) : p.mira;
+  modoPlan = p.modo || (p.mira === 'ambos' ? (modoPlan || A.S.modo) : p.mira);
   const yo = ++token, box = $('#zonaInfo');
   A.pararVideos(box);
   $('#sheet').classList.remove('min');
+  fijarSol(p, modoPlan); capaFicha.clearLayers();
   const ev = evento(p, modoPlan), dia = ev.dia ? t('mañana') : t('hoy'), n = A.wx ? A.notaEn(A.wx.hourly, ev.sol) : null;
   const rapidos = RAPIDOS.map(nm => PUEBLOS.find(x => x.nombre === nm));
   box.innerHTML = `<div class="plan">
     <button class="back" id="pBack">← ${t('Volver')}</button>
     <h2>${esc(p.nombre)}</h2><p class="note" style="margin:4px 0 0">${esc(t(p.nota || ''))}</p>
-    ${p.mira === 'ambos' ? `<div class="seg" style="margin:12px 0 0"><button data-pm="atardecer" class="${modoPlan === 'atardecer' ? 'on' : ''}">${t('Atardecer')}</button><button data-pm="amanecer" class="${modoPlan === 'amanecer' ? 'on' : ''}">${t('Amanecer')}</button></div>` : ''}
+    ${solDesde(p, modoPlan)}
     <div class="when">
       <div><span>${modoPlan === 'atardecer' ? t('Puesta de sol') : t('Salida del sol')} ${dia}</span><b>${hm(ev.sol)}</b></div>
       <div><span>Golden hour</span><b>${hm(ev.gIni)}–${hm(ev.gFin)}</b></div>
       <div><span>${t('Dirección del sol')}</span><b>${Math.round(ev.rumbo)}° ${puntoCard(ev.rumbo)}</b></div>
       <div><span>${t('Previsión del cielo')}</span><b style="color:${n == null ? 'inherit' : A.colNota(n)}">${n == null ? '–' : n + '/100'}</b></div>
     </div>
-    <p class="note">${ev.extra[0]}: ${hm(ev.extra[1])}. ${modoPlan === 'atardecer' ? t('La línea naranja del mapa marca por dónde se pone el sol.') : t('La línea naranja del mapa marca por dónde sale el sol.')}</p>
+    <p class="note">${ev.extra[0]}: ${hm(ev.extra[1])}. ${t('En el mapa, la línea amarilla marca por dónde sale el sol y la naranja por dónde se pone.')}</p>
     <div class="sec"><h3>${t('Salgo desde')}</h3></div>
     <div class="desde">${rapidos.map(x => `<button data-o="${PUEBLOS.indexOf(x)}" class="${!origen.gps && origen.nombre === x.nombre ? 'on' : ''}">${esc(x.nombre)}</button>`).join('')}<button data-o="gps" class="${origen.gps ? 'on' : ''}">${ICO('navigation')} ${t('Aquí')}</button>
       <select id="pFrom" aria-label="${t('Otro pueblo')}"><option value="">${t('Otro pueblo')}…</option>${PUEBLOS.map((x, i) => RAPIDOS.includes(x.nombre) ? '' : `<option value="${i}" ${!origen.gps && origen.nombre === x.nombre ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></div>
@@ -109,7 +148,7 @@ window.planear = async function (p) {
     <div class="list" id="pAlt"><p class="note">${t('Buscando alternativas…')}</p></div>
   </div>`;
   $('#pBack').onclick = () => { capa.clearLayers(); A.pintarZona(); };
-  box.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { modoPlan = b.dataset.pm; planear(p); });
+  box.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { modoPlan = b.dataset.pm; planear({ ...p, modo: b.dataset.pm }); });
   box.querySelectorAll('[data-o]').forEach(b => b.onclick = async () => {
     if (b.dataset.o === 'gps') { if (!(await usarGPS())) return; } else { origen = { ...PUEBLOS[+b.dataset.o] }; guardarOrigen(); }
     planear(p);
@@ -117,7 +156,7 @@ window.planear = async function (p) {
   $('#pFrom').onchange = e => { if (e.target.value === '') return; origen = { ...PUEBLOS[+e.target.value] }; guardarOrigen(); planear(p); };
 
   capa.clearLayers();
-  dibujarSol(p, ev, modoPlan);
+  const ev2 = dibujarSol(p, ev, modoPlan);
   L.marker([p.lat, p.lon], { icon: icoD }).addTo(capa);
 
   const r = await rutaA(origen, p); if (yo !== token) return;
@@ -127,7 +166,7 @@ window.planear = async function (p) {
   L.marker([origen.lat, origen.lon], { icon: icoO }).addTo(capa);
   if (r.linea) L.polyline(r.linea, { color: '#2f9bd1', weight: 5, opacity: .9 }).addTo(capa);
   if (r.park) L.polyline([[r.park.lat, r.park.lon], [p.lat, p.lon]], { color: '#fff', weight: 3, dashArray: '2 7', interactive: false }).addTo(capa);
-  map.fitBounds(L.latLngBounds([[origen.lat, origen.lon], [p.lat, p.lon], AS.destino(p.lat, p.lon, ev.rumbo, 4)]), { paddingTopLeft: [30, 70], paddingBottomRight: [30, Math.round(innerHeight * .55)], maxZoom: 14 });
+  map.fitBounds(L.latLngBounds([[origen.lat, origen.lon], [p.lat, p.lon], AS.destino(p.lat, p.lon, ev.rumbo, 4), AS.destino(p.lat, p.lon, ev2.rumbo, 3)]), { paddingTopLeft: [30, 70], paddingBottomRight: [30, Math.round(innerHeight * .55)], maxZoom: 14 });
   $('#pRuta').innerHTML = `
     <div class="big ${tarde ? 'late' : ''}">${tarde
       ? (llegaSol ? `<span>${t('Para la golden hour ya no llegas')}</span><b>${t('Si sales ya, llegas a las')} ${hm(llegada)}</b><span>${modoPlan === 'atardecer' ? t('El sol se pone a las') : t('El sol sale a las')} ${hm(ev.sol)}: ${t('lo verás por los pelos.')}</span>`

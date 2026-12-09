@@ -54,16 +54,15 @@ window.WEBCAMS = [
 // ------------------------------------------------------------
 //  tags: hashtags de Instagram para ver las últimas fotos del sitio
 window.MIRADORES = [
-  { nombre: "Pont d'en Gil",     zona: 'oeste',  lat: 40.001, lon: 3.794, mira: 'atardecer', nota: 'Arco natural sobre el mar', tags: ['pontdengil', 'ciutadella'] },
-  { nombre: 'Punta Nati',        zona: 'oeste',  lat: 40.051, lon: 3.824, mira: 'atardecer', nota: 'Acantilados y faro, sol sobre el mar', tags: ['puntanati', 'farodepuntanati'] },
-  { nombre: "Cap d'Artrutx",     zona: 'oeste',  lat: 39.922, lon: 3.823, mira: 'atardecer', nota: 'Faro con Mallorca al fondo', tags: ['artrutx', 'capdartrutx'] },
-  { nombre: 'Cala en Blanes',    zona: 'oeste',  lat: 40.007, lon: 3.817, mira: 'atardecer', nota: 'Fácil, con bares cerca', tags: ['calaenblanes', 'ciutadella'] },
-  { nombre: "Cova d'en Xoroi",   zona: 'sur',    lat: 39.868, lon: 4.129, mira: 'atardecer', nota: 'Cueva en el acantilado (entrada de pago)', tags: ['covadenxoroi', 'calaenporter'] },
-  { nombre: 'Monte Toro',        zona: 'centro', lat: 39.983, lon: 4.113, mira: 'ambos',     nota: 'El punto más alto: toda la isla a la vista', tags: ['montetoro', 'eltoromenorca'] },
-  { nombre: 'Cap de Cavalleria', zona: 'norte',  lat: 40.088, lon: 4.090, mira: 'ambos',     nota: 'Faro en el extremo norte', tags: ['capdecavalleria', 'cavalleria'] },
-  { nombre: 'Far de Favàritx',   zona: 'este',   lat: 39.998, lon: 4.267, mira: 'amanecer',  nota: 'Paisaje lunar de pizarra', tags: ['favaritx', 'fardefavaritx'] },
-  { nombre: 'Es Castell',        zona: 'este',   lat: 39.877, lon: 4.290, mira: 'amanecer',  nota: 'El primer sol de España', tags: ['escastell', 'calesfonts'] },
-  { nombre: 'Binibeca Vell',     zona: 'este',   lat: 39.823, lon: 4.229, mira: 'amanecer',  nota: 'Casitas blancas junto al mar', tags: ['binibeca', 'binibecavell'] },
+  { nombre: "Pont d'en Gil",     zona: 'oeste',  lat: 40.01104, lon: 3.79538, mira: 'atardecer', nota: 'Arco natural sobre el mar', tags: ['pontdengil', 'ciutadella'] },
+  { nombre: 'Punta Nati',        zona: 'oeste',  lat: 40.05007, lon: 3.82385, mira: 'atardecer', nota: 'Acantilados y faro, sol sobre el mar', tags: ['puntanati', 'farodepuntanati'] },
+  { nombre: "Cap d'Artrutx",     zona: 'oeste',  lat: 39.92278, lon: 3.82417, mira: 'atardecer', nota: 'Faro con Mallorca al fondo', tags: ['artrutx', 'capdartrutx'] },
+  { nombre: 'Cala en Blanes',    zona: 'oeste',  lat: 40.00061, lon: 3.8133, mira: 'atardecer', nota: 'Fácil, con bares cerca', tags: ['calaenblanes', 'ciutadella'] },
+  { nombre: "Cova d'en Xoroi",   zona: 'sur',    lat: 39.86566, lon: 4.13283, mira: 'atardecer', nota: 'Cueva en el acantilado (entrada de pago)', tags: ['covadenxoroi', 'calaenporter'] },
+  { nombre: 'Monte Toro',        zona: 'centro', lat: 39.98509, lon: 4.11289, mira: 'ambos',     nota: 'El punto más alto: toda la isla a la vista', tags: ['montetoro', 'eltoromenorca'] },
+  { nombre: 'Cap de Cavalleria', zona: 'norte',  lat: 40.08879, lon: 4.09229, mira: 'ambos',     nota: 'Faro en el extremo norte', tags: ['capdecavalleria', 'cavalleria'] },
+  { nombre: 'Far de Favàritx',   zona: 'este',   lat: 39.99739, lon: 4.26634, mira: 'amanecer',  nota: 'Paisaje lunar de pizarra', tags: ['favaritx', 'fardefavaritx'] },
+  { nombre: 'Binibeca Vell',     zona: 'este',   lat: 39.82328, lon: 4.22963, mira: 'amanecer',  nota: 'Casitas blancas junto al mar', tags: ['binibeca', 'binibecavell'] },
 ];
 
 // Pueblos desde donde salir (si el móvil no da la ubicación o estás fuera de la isla)
@@ -84,15 +83,15 @@ window.PUEBLOS = [
 //  (la tramontana del norte manda a las playas del sur y al revés)
 // ------------------------------------------------------------
 window.PLAYAS = [
-  { nombre: 'Cala Macarella',  zona: 'sur',   lat: 39.937, lon: 3.937, abierta: 'S' },
+  { nombre: 'Cala Macarella',  zona: 'sur',   lat: 39.93873, lon: 3.93715, abierta: 'S' },
   { nombre: 'Cala Turqueta',   zona: 'sur',   lat: 39.933, lon: 3.915, abierta: 'S' },
-  { nombre: 'Son Bou',         zona: 'sur',   lat: 39.898, lon: 4.073, abierta: 'S' },
+  { nombre: 'Son Bou',         zona: 'sur',   lat: 39.90113, lon: 4.06889, abierta: 'S' },
   { nombre: 'Binibeca',        zona: 'sur',   lat: 39.823, lon: 4.229, abierta: 'S' },
-  { nombre: 'Cala Pregonda',   zona: 'norte', lat: 40.055, lon: 4.045, abierta: 'N' },
-  { nombre: 'Cala Tortuga',    zona: 'norte', lat: 40.021, lon: 4.208, abierta: 'N' },
+  { nombre: 'Cala Pregonda',   zona: 'norte', lat: 40.05751, lon: 4.04048, abierta: 'N' },
+  { nombre: 'Cala Tortuga',    zona: 'norte', lat: 39.98884, lon: 4.25493, abierta: 'N' },
   { nombre: 'Binimel·là',      zona: 'norte', lat: 40.052, lon: 4.053, abierta: 'N' },
-  { nombre: 'Cala Mesquida',   zona: 'este',  lat: 39.917, lon: 4.290, abierta: 'E' },
-  { nombre: 'Cala en Forcat',  zona: 'oeste', lat: 39.997, lon: 3.808, abierta: 'W' },
+  { nombre: 'Cala Mesquida',   zona: 'este',  lat: 39.9158, lon: 4.28627, abierta: 'E' },
+  { nombre: 'Cala en Forcat',  zona: 'oeste', lat: 39.99944, lon: 3.79972, abierta: 'W' },
 ];
 
 // ------------------------------------------------------------

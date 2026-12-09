@@ -6,17 +6,31 @@ const punto = (col, r) => ({ radius: r, color: '#fff', weight: 2, fillColor: col
 const icoFaro = L.divIcon({ className: '', iconSize: [26, 26], iconAnchor: [13, 13], html: '<div class="faro"><svg viewBox="0 0 24 24" fill="#fff"><path d="M10 3h4l1 4h-6zM9 8h6l1.5 13h-9z"/></svg></div>' });
 const TALAYOT = /talai|naveta|necr[oó]p|hipog|taula|megal|sepulcr|poblad|santuari|asentamiento|hip[oó]stila|castell[àa]s|comerma|calescoves|treb[aà]l[uú]ger/i;
 
-function ficha(p, tipo) {
+// Ficha de un punto con la brújula del sol. "modo" es el momento que se ve en el mapa (atardecer o amanecer).
+function ficha(p, tipo, modo) {
   const d = document.createElement('div'); d.className = 'ficha';
   d.innerHTML = `${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
     <small>${esc(t(tipo))}</small><b>${esc(p.n)}</b>
     ${p.park ? `<span>${ICO('circle-parking')} ${t('Aparcamiento cerca')}</span>` : ''}
+    ${window.solDesde ? solDesde({ lat: p.lat, lon: p.lon }, modo) : ''}
+    <span class="otraVez">${modo === 'atardecer' ? t('Vuelve a tocar el punto para ver el amanecer') : t('Vuelve a tocar el punto para ver el atardecer')}</span>
     <button class="btn" data-ir>${t('Cómo llegar y ver el sol')}</button>
     ${p.web ? `<a href="${esc(p.web)}" target="_blank" rel="noopener">${t('Más información')} ↗</a>` : ''}`;
-  d.querySelector('[data-ir]').onclick = () => { map.closePopup(); window.planear && planear({ nombre: p.n, lat: p.lat, lon: p.lon, mira: 'ambos', park: p.park }); };
+  d.querySelector('[data-ir]').onclick = () => { map.closePopup(); window.planear && planear({ nombre: p.n, lat: p.lat, lon: p.lon, mira: 'ambos', park: p.park, modo }); };
+  // Los botones de amanecer/atardecer de la ficha cambian lo que se ve sin cerrarla
+  d.querySelectorAll('[data-pm]').forEach(b => b.onclick = e => { L.DomEvent.stop(e); verFicha(p, tipo, b.dataset.pm); });
   return d;
 }
-const capa = (lista, tipo, mk) => { const g = L.layerGroup(); lista.forEach(p => mk(p).bindPopup(() => ficha(p, tipo), { maxWidth: 240, minWidth: 200 }).addTo(g)); return g; };
+let pop = null;
+function verFicha(p, tipo, modo) {
+  window.fijarSol && fijarSol(p, modo);
+  if (pop && pop.isOpen() && pop._fichaDe === p) pop.setContent(ficha(p, tipo, modo));
+  else { pop = L.popup({ maxWidth: 280, minWidth: 262, autoPanPaddingBottomRight: [20, 170] }).setLatLng([p.lat, p.lon]).setContent(ficha(p, tipo, modo)); pop._fichaDe = p; pop.openOn(map); }
+  window.solEnMapa && solEnMapa(p, modo);
+}
+map.on('popupclose', e => { if (e.popup === pop && window.quitarSolMapa) quitarSolMapa(); });
+// Un toque: atardecer. Otro toque en el mismo punto: amanecer.
+const capa = (lista, tipo, mk) => { const g = L.layerGroup(); lista.forEach(p => mk(p).on('click', e => { L.DomEvent.stop(e); verFicha(p, tipo, window.alternarSol ? alternarSol(p) : 'atardecer'); }).addTo(g)); return g; };
 
 /* ---------- registro de capas y panel ---------- */
 const REG = [];

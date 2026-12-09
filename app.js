@@ -95,7 +95,7 @@ const icoCam = col => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor:
 const icoSol = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="pin" style="background:#ff7a59"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="14" r="5"/><path d="M2 20h20v2H2z"/></svg></div>' });
 const capaCams = L.layerGroup().addTo(map), capaSol = L.layerGroup().addTo(map), capaFotos = L.layerGroup().addTo(map);
 CAMS.forEach(c => L.marker([c.lat, c.lon], { icon: icoCam(zonaDe(c.zona).color), title: c.nombre }).on('click', () => abrirCam(c)).addTo(capaCams));
-MIRA.forEach(m => L.marker([m.lat, m.lon], { icon: icoSol, title: m.nombre }).on('click', () => window.planear && planear(m)).addTo(capaSol));
+MIRA.forEach(m => L.marker([m.lat, m.lon], { icon: icoSol, title: m.nombre }).on('click', () => window.planear && planear({ ...m, modo: alternarSol(m, m.mira === 'amanecer' ? 'amanecer' : 'atardecer') })).addTo(capaSol));
 
 // Zonas: un solo botón («Toda la isla ▾») que abre la lista
 $('#chips').innerHTML = `<button id="zonaBtn" aria-haspopup="true">${ICO('map-pin')}<span></span>${ICO('chevron-down', 'chev')}</button><div id="zonaMenu">`
@@ -112,7 +112,26 @@ $('#chips').addEventListener('click', e => {
   marcarZona(b.dataset.z); elegirZona(b.dataset.z || null);
 });
 map.on('click', () => $('#chips').classList.remove('abierto'));
-$('#grab').onclick = () => $('#sheet').classList.toggle('min');
+// Panel de abajo: la pestaña dice "Ver más" / "Ocultar" y la flecha bota hasta que la persona lo abre una vez
+const sheet = $('#sheet'), grab = $('#grab');
+let visto = false; try { visto = !!localStorage.getItem('panel-visto'); } catch {}
+if (visto) grab.classList.remove('nuevo');
+function marcarGrab() {
+  const min = sheet.classList.contains('min');
+  grab.setAttribute('aria-expanded', String(!min));
+  grab.querySelector('b').textContent = min ? t('Ver más: zonas, playas y planes') : t('Ocultar');
+  if (!min && !visto) { visto = true; grab.classList.remove('nuevo'); try { localStorage.setItem('panel-visto', '1'); } catch {} }
+}
+new MutationObserver(marcarGrab).observe(sheet, { attributes: true, attributeFilter: ['class'] });
+marcarGrab();
+grab.onclick = () => sheet.classList.toggle('min');
+// En el móvil también se abre deslizando hacia arriba desde la parte visible del panel
+let y0 = null;
+sheet.addEventListener('touchstart', e => { y0 = sheet.classList.contains('min') || sheet.scrollTop === 0 ? e.touches[0].clientY : null; }, { passive: true });
+sheet.addEventListener('touchend', e => {
+  if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null;
+  if (dy < -40) sheet.classList.remove('min'); else if (dy > 60 && sheet.scrollTop === 0) sheet.classList.add('min');
+}, { passive: true });
 
 function elegirZona(id) {
   S.zona = id;
@@ -159,7 +178,7 @@ function pintarConsejo() {
   const m = marAhora(), calma = w.v < 12;
   $('#tip').innerHTML = `<div class="arrow">${flecha(w.d, '#fff')}</div>
     <div><h2>${calma ? t('Día tranquilo: toda la isla vale') : t('Hoy, mejor en el ' + zm)}</h2><p>${viento(w.d, w.v)}, ${t('rachas')} ${Math.round(w.r)}${m.ola != null ? ` · ${t('olas')} ${m.ola.toFixed(1)} m` : ''}${m.agua != null ? ` · ${t('agua')} ${Math.round(m.agua)}°` : ''}</p></div>`;
-  $('#tip').onclick = () => { if (!calma) { marcarZona(zm); elegirZona(zm); } };
+  $('#tip').onclick = () => { if (!calma) { marcarZona(zm); elegirZona(zm); } else $('#sheet').classList.toggle('min'); };
   $('#now').innerHTML = `<b>${Math.round(w.t)}°</b>${m.agua != null ? ` <span class="agua">${t('agua')} ${Math.round(m.agua)}°</span>` : ''}<br>${flecha(w.d)} ${CARD[sector(w.d)]} ${Math.round(w.v)} km/h`;
 }
 

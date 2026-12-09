@@ -2,6 +2,12 @@
 {
 const IDIOMAS = ['es', 'en', 'ca', 'de', 'it', 'fr'];
 const R = [
+["Vuelve a tocar el punto para ver el amanecer","Tap the spot again to see the sunrise","Torna a tocar el punt per veure la sortida del sol","Tippe erneut auf den Punkt für den Sonnenaufgang","Tocca di nuovo il punto per vedere l'alba","Touchez à nouveau le point pour voir le lever du soleil"],
+["Vuelve a tocar el punto para ver el atardecer","Tap the spot again to see the sunset","Torna a tocar el punt per veure la posta de sol","Tippe erneut auf den Punkt für den Sonnenuntergang","Tocca di nuovo il punto per vedere il tramonto","Touchez à nouveau le point pour voir le coucher du soleil"],
+["Dónde sale y se pone el sol","Where the sun rises and sets","On surt i es pon el sol","Wo die Sonne auf- und untergeht","Dove sorge e tramonta il sole","Où le soleil se lève et se couche"],
+["En el mapa, la línea amarilla marca por dónde sale el sol y la naranja por dónde se pone.","On the map, the yellow line shows where the sun rises and the orange one where it sets.","Al mapa, la línia groga marca per on surt el sol i la taronja per on es pon.","Auf der Karte zeigt die gelbe Linie, wo die Sonne aufgeht, und die orange, wo sie untergeht.","Sulla mappa, la linea gialla indica dove sorge il sole e quella arancione dove tramonta.","Sur la carte, la ligne jaune indique où le soleil se lève et l'orange où il se couche."],
+["Ver más: zonas, playas y planes","More: areas, beaches and plans","Més: zones, platges i plans","Mehr: Gebiete, Strände und Pläne","Altro: zone, spiagge e piani","Plus : zones, plages et idées"],
+["Ocultar","Hide","Amaga","Ausblenden","Nascondi","Masquer"],
 ["EN DIRECTO","LIVE","EN DIRECTE","LIVE","IN DIRETTA","EN DIRECT"],
 ["TOCA PARA VER","TAP TO WATCH","TOCA PER VEURE","TIPPEN ZUM ANSEHEN","TOCCA PER VEDERE","TOUCHER POUR VOIR"],
 ["El directo no se puede cargar aquí.","The live stream can't load here.","El directe no es pot carregar aquí.","Der Livestream lädt hier nicht.","La diretta non si carica qui.","Le direct ne peut pas se charger ici."],
