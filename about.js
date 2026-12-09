@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.8.0', FECHA = '2026-12-09';
+const VERSION = '1.9.0', FECHA = '2026-12-09';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.9.0', f: '2026-12-09', es: ['Añade tus fotos de la galería de golpe: si la foto guarda dónde se hizo (GPS), se coloca sola en su sitio del mapa. Las que no lo traen, las colocas tocando el mapa.', 'Puedes quitar del mapa las fotos que has añadido tú.', 'Mi Menorca en vídeo (en Galería): con tus fotos del mapa crea un vídeo de 15 segundos para historias, con el logo, el mapa con todos los sitios, tus fotos y un collage final. También puedes crear solo el collage en imagen.'],
+    en: ['Add photos from your gallery in one go: if a photo stores where it was taken (GPS), it goes straight to that spot on the map. For those without it, tap the map to place them.', 'You can remove the photos you added from the map.', 'My Menorca video (in Gallery): turn your map photos into a 15-second story video with the logo, the map with every spot, your photos and a final collage. You can also make just the collage image.'] },
   { v: '1.8.0', f: '2026-12-09', es: ['Comparte tu foto con la previsión: en cada mirador, elige una foto que hayas hecho allí y la app le pone encima la nota que había previsto para ese atardecer o amanecer, con @menorca.live y #menorcalive, lista para tu historia de Instagram.', 'Para los vídeos, la app crea una pegatina con la previsión para pegarla encima en Instagram.'],
     en: ['Share your photo with the forecast: at each viewpoint, pick a photo you took there and the app adds the score it had forecast for that sunset or sunrise, with @menorca.live and #menorcalive, ready for your Instagram story.', 'For videos, the app makes a forecast sticker to paste on top in Instagram.'] },
   { v: '1.7.0', f: '2026-12-09', es: ['Nota del atardecer y del amanecer más precisa: ahora también tiene en cuenta la visibilidad, la humedad y la media de las horas alrededor del sol, no solo las nubes.', 'Capa nueva en el mapa, «Previsión del sol»: cada mirador muestra la nota de su próximo amanecer y atardecer con su color.'],

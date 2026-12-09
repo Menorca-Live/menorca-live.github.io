@@ -192,7 +192,8 @@ const HASHTAG = 'menorcalive', IG = 'https://www.instagram.com/';
 const autorDe = f => (f.autor || '').replace(/^@/, '');
 function verFoto(f) {
   const a = autorDe(f);
-  abrirModal(f.titulo, `<img src="${esc(f.src)}" alt="${esc(f.titulo)}">${a ? `<p class="credito">${ICO('camera')} <a href="${IG}${encodeURIComponent(a)}/" target="_blank" rel="noopener">@${esc(a)}</a>${f.post ? ` · <a href="${esc(f.post)}" target="_blank" rel="noopener">${t('Ver en Instagram')} ↗</a>` : ''}</p>` : ''}`);
+  abrirModal(f.titulo, `<img src="${esc(f.src)}" alt="${esc(f.titulo)}">${a ? `<p class="credito">${ICO('camera')} <a href="${IG}${encodeURIComponent(a)}/" target="_blank" rel="noopener">@${esc(a)}</a>${f.post ? ` · <a href="${esc(f.post)}" target="_blank" rel="noopener">${t('Ver en Instagram')} ↗</a>` : ''}</p>` : ''}${/^u/.test(f.id || '') ? `<button class="btn alt" data-quitar="${esc(f.id)}" style="max-width:420px">${ICO('trash-2')} ${t('Quitar del mapa')}</button><small class="credito">${t('Esta foto solo se ve en tu móvil.')}</small>` : ''}`);
+  const q = document.querySelector('[data-quitar]'); if (q) q.onclick = () => quitarFoto(q.dataset.quitar);
 }
 const invitaFotos = () => `<div class="invita"><b>${t('¿Tienes una foto bonita de Menorca?')}</b>
   <span>${t('Súbela a Instagram con #menorcalive. Las mejores salen en el mapa, con tu nombre.')}</span>
@@ -203,21 +204,82 @@ function pintarFotos() {
     .on('click', () => verFoto(f)).addTo(capaFotos));
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-foto]'); if (b) { const f = todasFotos().find(x => x.id === b.dataset.foto); f && verFoto(f); } });
-document.addEventListener('click', e => { if (e.target.closest('#addFoto')) { modoFoto = true; toast(t('Toca en el mapa el sitio donde hiciste la foto'), 4000); } });
-map.on('click', e => {
+// Añadir fotos: se pueden elegir varias. Si la foto guarda dónde se hizo (GPS en los datos EXIF) y es en Menorca,
+// se coloca sola. Las que no lo traen se colocan tocando el mapa, una a una.
+// Las fotos se quedan en este móvil (no se suben a ningún sitio).
+function leerExif(buf) {
+  const v = new DataView(buf); if (v.getUint16(0) !== 0xFFD8) return {};
+  let o = 2;
+  while (o + 4 < v.byteLength) {
+    const m = v.getUint16(o), len = v.getUint16(o + 2);
+    if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) { // "Exif"
+      const T = o + 10, le = v.getUint16(T) === 0x4949, u16 = p => v.getUint16(T + p, le), u32 = p => v.getUint32(T + p, le);
+      const ifd = p => { const r = {}; if (T + p + 2 > v.byteLength) return r; const n = u16(p); for (let i = 0; i < n; i++) { const e = p + 2 + i * 12; if (T + e + 12 > v.byteLength) break; r[u16(e)] = { tipo: u16(e + 2), n: u32(e + 4), off: e + 8 }; } return r; };
+      const valor = x => x.tipo === 2 || x.tipo === 1 ? u32(x.off) : x.tipo === 3 ? u16(x.off) : u32(x.off);
+      const racs = x => { const p = u32(x.off), r = []; for (let i = 0; i < x.n; i++) r.push(u32(p + i * 8) / (u32(p + i * 8 + 4) || 1)); return r; };
+      const texto = x => { const p = x.n > 4 ? u32(x.off) : x.off; let s = ''; for (let i = 0; i < x.n - 1; i++) s += String.fromCharCode(v.getUint8(T + p + i)); return s; };
+      const r = {}, i0 = ifd(u32(4));
+      try {
+        if (i0[0x8769]) { const ex = ifd(valor(i0[0x8769])); if (ex[0x9003]) r.fecha = texto(ex[0x9003]); }
+        if (i0[0x8825]) {
+          const g = ifd(valor(i0[0x8825]));
+          if (g[2] && g[4]) {
+            const gr = a => a[0] + a[1] / 60 + a[2] / 3600, ref = x => x ? String.fromCharCode(v.getUint8(T + x.off)) : '';
+            r.lat = gr(racs(g[2])) * (ref(g[1]) === 'S' ? -1 : 1); r.lon = gr(racs(g[4])) * (ref(g[3]) === 'W' ? -1 : 1);
+          }
+        }
+      } catch {}
+      return r;
+    }
+    if (m === 0xFFDA || (m & 0xFF00) !== 0xFF00) break;
+    o += 2 + len;
+  }
+  return {};
+}
+const enMenorca = g => g.lat > 39.75 && g.lat < 40.15 && g.lon > 3.75 && g.lon < 4.4;
+const fechaExif = s => { const m = /^(\d{4}):(\d\d):(\d\d)/.exec(s || ''); return m ? new Date(+m[1], m[2] - 1, +m[3]).toLocaleDateString(LANG, { day: 'numeric', month: 'short', year: 'numeric' }) : ''; };
+async function guardarFoto(file, lat, lon, titulo) {
+  const img = await createImageBitmap(file);
+  const k = Math.min(1, 900 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
+  cv.width = img.width * k; cv.height = img.height * k; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+  const f = { id: 'u' + Date.now() + Math.random().toString(36).slice(2, 6), titulo, src: cv.toDataURL('image/jpeg', .75), lat, lon, zona: zonaCercana(lat, lon) };
+  try { localStorage.setItem('mis-fotos', JSON.stringify([...misFotos(), f])); return true; }
+  catch { toast(t('No queda espacio en este móvil para más fotos'), 3500); return false; }
+}
+let pendientes = [];
+function siguientePendiente() {
+  modoFoto = pendientes.length > 0;
+  if (modoFoto) toast(`${t('Esta foto no dice dónde se hizo: toca en el mapa el sitio')} (${pendientes[0].titulo})`, 5000);
+}
+document.addEventListener('click', e => { if (e.target.closest('#addFoto')) { $('#fileIn').click(); } });
+map.on('click', async e => {
   if (!modoFoto) { window.planear && planear({ nombre: t('Punto elegido'), lat: e.latlng.lat, lon: e.latlng.lng, mira: 'ambos', nota: 'Punto que has tocado en el mapa' }); return; }
-  modoFoto = false; posFoto = e.latlng; $('#fileIn').click();
+  const p = pendientes.shift();
+  if (p && await guardarFoto(p.file, e.latlng.lat, e.latlng.lng, p.titulo)) { toast(t('Foto añadida al mapa')); pintarFotos(); if (S.zona) pintarZona(); }
+  setTimeout(siguientePendiente, 1500);
 });
 $('#fileIn').onchange = async () => {
-  const file = $('#fileIn').files[0]; $('#fileIn').value = ''; if (!file || !posFoto) return;
-  const img = await createImageBitmap(file);
-  const k = Math.min(1, 1000 / Math.max(img.width, img.height)), cv = document.createElement('canvas');
-  cv.width = img.width * k; cv.height = img.height * k; cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-  const f = { id: 'u' + Date.now(), titulo: file.name.replace(/\.[^.]+$/, ''), src: cv.toDataURL('image/jpeg', .8), lat: posFoto.lat, lon: posFoto.lng, zona: zonaCercana(posFoto.lat, posFoto.lng) };
-  try { localStorage.setItem('mis-fotos', JSON.stringify([...misFotos(), f])); toast(t('Foto añadida al mapa')); }
-  catch { toast(t('No queda espacio en este móvil para más fotos')); return; }
+  const files = [...$('#fileIn').files]; $('#fileIn').value = ''; if (!files.length) return;
+  const puestas = []; pendientes = [];
+  for (const file of files) {
+    let g = {};
+    try { g = leerExif(await file.slice(0, 256 * 1024).arrayBuffer()); } catch {}
+    const titulo = fechaExif(g.fecha) || file.name.replace(/\.[^.]+$/, '');
+    if (g.lat != null && enMenorca(g)) { if (await guardarFoto(file, g.lat, g.lon, titulo)) puestas.push([g.lat, g.lon]); else break; }
+    else pendientes.push({ file, titulo });
+  }
   pintarFotos(); if (S.zona) pintarZona();
+  if (puestas.length) {
+    map.fitBounds(L.latLngBounds(puestas).pad(.3), { maxZoom: 14, paddingBottomRight: [0, 150] });
+    toast(puestas.length === 1 ? t('Foto colocada en el sitio donde la hiciste') : `${puestas.length} ${t('fotos colocadas en el sitio donde las hiciste')}`, 3000);
+    if (pendientes.length) setTimeout(siguientePendiente, 3200);
+  } else siguientePendiente();
 };
+// Quitar una foto tuya del mapa
+function quitarFoto(id) {
+  try { localStorage.setItem('mis-fotos', JSON.stringify(misFotos().filter(f => f.id !== id))); } catch {}
+  $('#mClose').click(); pintarFotos(); if (S.zona) pintarZona(); toast(t('Foto quitada del mapa'));
+}
 
 /* ---------- cámaras (pestaña) ---------- */
 let camZona = 'todas';

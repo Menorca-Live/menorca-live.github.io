@@ -273,6 +273,7 @@ header h1{font-size:clamp(17px,4.9vw,24px);white-space:nowrap;overflow:hidden;mi
 .ficha .solCab{font-size:10.5px;margin-bottom:4px}
 .prevSol{position:absolute;left:0;top:3px;transform:translateX(-50%);display:flex;gap:3px;white-space:nowrap;cursor:pointer}.prevSol span{display:flex;align-items:center;gap:2px;font:700 12px/1 Inter,sans-serif;color:#fff;padding:3px 6px 3px 4px;border-radius:10px;border:1.5px solid #fff;box-shadow:0 1px 4px #0006;text-shadow:0 1px 1px #0004}.prevSol svg{width:13px;height:13px}
 #pFoto{margin:12px 0 4px}.cfFoto{display:flex;flex-direction:column;gap:12px;max-width:420px;width:100%;text-align:center}.cfFoto p{margin:0}.cfFoto small{color:var(--soft);font-size:12.5px}.cfFoto label.btn{cursor:pointer}.cfNota{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;text-align:left;color:#fff;border-radius:16px;padding:12px 14px}.cfNota .ico{grid-row:span 2;width:28px;height:28px}.cfNota span{font-size:14px;opacity:.95}#modal .body img.cfRes{max-height:min(62vh,100%);width:auto;border-radius:12px}#modal .body img.cfRes.peg{background:repeating-conic-gradient(#8a9aa3 0 25%,#6d7d85 0 50%) 0 0/24px 24px;padding:10px}#modal .body .btn{max-width:420px}
+.clBtn{display:grid!important;grid-template-columns:auto 1fr;justify-items:start;text-align:left;column-gap:12px;margin:12px 0!important;padding:12px 16px!important}.clBtn .clIco{grid-row:span 2;display:grid;place-items:center}.clBtn .clIco svg{width:28px;height:28px}.clBtn span{font-weight:700}.clBtn small{opacity:.9;font-weight:500}.clProg{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:320px}.clProg canvas{width:min(270px,60vw);height:auto;aspect-ratio:9/16;border-radius:14px;box-shadow:0 6px 20px #0008}.clProg .meter{width:100%;height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.clProg .meter i{display:block;height:100%;width:0;background:#3fd8cb}.clProg small{color:var(--soft);text-align:center}#modal .body video.cfRes{max-height:min(62vh,100%);width:auto;border-radius:12px}
 .ficha .otraVez{font-size:12px;color:#5b6f75;text-align:center;margin-top:2px}
 .desde{display:flex;flex-wrap:wrap;gap:8px}
 .desde button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;min-height:42px}
@@ -428,6 +429,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
       <a class="btn igBtn" href="https://www.instagram.com/menorca.live/" target="_blank" rel="noopener">@menorca.live ↗</a>
     </div>
     <p class="note" data-t="Etiqueta a @menorca.live en tu foto de Menorca: si la aceptamos, sale aquí con tu nombre.">Etiqueta a @menorca.live en tu foto de Menorca: si la aceptamos, sale aquí con tu nombre.</p>
+    <button class="btn clBtn" onclick="window.crearRecuerdo && crearRecuerdo()"><span class="clIco"></span><span data-t="Mi Menorca en vídeo">Mi Menorca en vídeo</span><small data-t="Tus fotos del mapa en un vídeo de 15 s y un collage">Tus fotos del mapa en un vídeo de 15 s y un collage</small></button>
     <div class="seg" id="galSeg"><button class="on" data-g="sel" data-t="Seleccionadas">Seleccionadas</button><button data-g="com" data-t="De la comunidad">De la comunidad</button></div>
     <div id="galeria"></div>
   </section>
@@ -480,7 +482,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 
 <div id="modal"><div class="bar"><b id="mTitle"></b><button id="mClose" aria-label="×">×</button></div><div class="body" id="mBody"></div></div>
 <div class="toast" id="toast"></div>
-<input type="file" id="fileIn" accept="image/*" hidden>
+<input type="file" id="fileIn" accept="image/*" multiple hidden>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="data.js"></script>
@@ -493,6 +495,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 <script src="compartir.js"></script>
 <script src="lugares.js"></script>
 <script src="capas.js"></script>
+<script src="collage.js"></script>
 <script src="flujo.js"></script>
 <script src="noche.js"></script>
 <script src="galeria.js"></script>
