@@ -61,13 +61,13 @@ window.ACTIVIDADES = [
 ];
 
 window.MAL_TIEMPO = [
-  { tipo: 'techo', n: 'Museu de Menorca', z: 'Maó', ll: [39.8886, 4.2627], d: { es: 'Prehistoria, romanos e historia de la isla en un antiguo convento.', en: 'Prehistory, Romans and island history in an old convent.' } },
-  { tipo: 'techo', n: 'Museu Municipal de Ciutadella', z: 'Ciutadella', ll: [40.0003, 3.8426], d: { es: 'En el Bastió de sa Font, un baluarte de la muralla sobre el puerto.', en: 'In the Bastió de sa Font, a bastion of the old walls above the port.' } },
-  { tipo: 'techo', n: 'Destilería Xoriguer', z: 'Maó', ll: [39.8925, 4.2585], d: { es: 'El gin de Menorca: alambiques y cata en el puerto.', en: 'Menorcan gin: stills and tasting on the harbour.' } },
+  { tipo: 'techo', n: 'Museu de Menorca', z: 'Maó', ll: [39.8911361, 4.2610233], d: { es: 'Prehistoria, romanos e historia de la isla en un antiguo convento.', en: 'Prehistory, Romans and island history in an old convent.' } },
+  { tipo: 'techo', n: 'Museu Municipal de Ciutadella', z: 'Ciutadella', ll: [40.0048003, 3.8375358], d: { es: 'En el Bastió de sa Font, un baluarte de la muralla sobre el puerto.', en: 'In the Bastió de sa Font, a bastion of the old walls above the port.' } },
+  { tipo: 'techo', n: 'Destilería Xoriguer', z: 'Maó', ll: [39.8914187, 4.2618891], d: { es: 'El gin de Menorca: alambiques y cata en el puerto.', en: 'Menorcan gin: stills and tasting on the harbour.' } },
   { tipo: 'techo', n: 'Quesería DO Mahón-Menorca', z: { es: 'Varias', en: 'Several' }, q: 'quesería visitas Menorca', d: { es: 'Visita a una granja y cata de queso de Mahón.', en: 'Farm visit and Mahón cheese tasting.' } },
   { tipo: 'techo', n: { es: 'Bodega de vino de Menorca', en: 'Menorcan winery' }, z: { es: 'Varias', en: 'Several' }, q: 'bodega visitas Menorca', d: { es: 'Visita y cata de vinos de la isla.', en: 'Tour and tasting of island wines.' } },
-  { tipo: 'techo', n: 'Mercat des Claustre', z: 'Maó', ll: [39.8882, 4.2652], q: 'Claustre del Carme Maó', d: { es: 'Mercado en el claustro del Carmen, con vistas al puerto.', en: 'Market in the Carmen cloister, overlooking the port.' } },
-  { tipo: 'techo', n: 'Fort Marlborough', z: 'Es Castell', ll: [39.8627, 4.3019], d: { es: 'Fuerte excavado en la roca, con galerías. En invierno abre menos días.', en: 'Fort carved into the rock, with tunnels. Fewer opening days in winter.' } },
+  { tipo: 'techo', n: 'Mercat des Claustre', z: 'Maó', ll: [39.8888488, 4.2665111], q: 'Claustre del Carme Maó', d: { es: 'Mercado en el claustro del Carmen, con vistas al puerto.', en: 'Market in the Carmen cloister, overlooking the port.' } },
+  { tipo: 'techo', n: 'Fort Marlborough', z: 'Es Castell', ll: [39.8630335, 4.3014479], d: { es: 'Fuerte excavado en la roca, con galerías. En invierno abre menos días.', en: 'Fort carved into the rock, with tunnels. Fewer opening days in winter.' } },
   { tipo: 'abrigo', n: { es: 'Casco antiguo de Ciutadella', en: 'Ciutadella old town' }, z: 'Ciutadella', ll: [40.0017, 3.8389], q: 'Catedral de Ciutadella', d: { es: 'Catedral, palacios y los porches de Ses Voltes para resguardarte.', en: 'Cathedral, palaces and the Ses Voltes arcades for shelter.' } },
   { tipo: 'abrigo', n: 'Fortalesa de La Mola', z: 'Maó', ll: [39.8763, 4.3111], d: { es: 'Fortaleza del s. XIX con túneles, en la boca del puerto.', en: '19th-century fortress with tunnels at the harbour mouth.' } },
   { tipo: 'abrigo', n: "Barranc d'Algendar", z: 'Ferreries', ll: [39.9500, 3.9590], d: { es: 'Barranco verde y profundo, resguardado del viento.', en: 'Deep green gorge, sheltered from the wind.' } },
@@ -347,7 +347,7 @@ async function pintarReco() {
     const sol = A.ranking && A.ranking('atardecer', 0)[0];
     if (sol && sol.n >= 50 && sol.ev > new Date()) L.marker([sol.m.lat, sol.m.lon], { icon: icoReco('sunset'), title: sol.m.nombre, zIndexOffset: 500 }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')}</small><b>${esc(sol.m.nombre)}</b><span>${t('Atardecer')} ${A.hm(sol.ev)} · ${sol.n}/100</span></div>`, { maxWidth: 240 }).addTo(capaReco);
     const ws = ACTIVIDADES.find(a => a.id === 'vela');
-    if (ws && valora(ws, c).v[0] === 2) L.marker([40.035, 4.128], { icon: icoReco('wind'), title: 'Fornells' }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')}</small><b>${esc(tx(ws.n))}</b><span>${esc(tx(ws.donde))} · ${c.viento} km/h</span></div>`, { maxWidth: 240 }).addTo(capaReco);
+    if (ws && valora(ws, c).v[0] === 2) L.marker([40.0497535, 4.1280405], { icon: icoReco('wind'), title: 'Fornells' }).bindPopup(`<div class="ficha"><small>${t('Recomendado ahora')}</small><b>${esc(tx(ws.n))}</b><span>${esc(tx(ws.donde))} · ${c.viento} km/h</span></div>`, { maxWidth: 240 }).addTo(capaReco);
     nota = c.calma ? t('Día tranquilo: toda la isla vale') : t('Playas resguardadas del') + ' ' + A.VIENTOS[A.sector(c.dir)];
   }
   if (!pintarReco.hecho) { pintarReco.hecho = true; CAPAS.add({ id: 'reco', nombre: t('Recomendado ahora'), ico: 'star', col: '#ffc93c', capa: capaReco, arriba: true, nota }); }
