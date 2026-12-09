@@ -18,17 +18,44 @@
   "maskableIconUrl": "https://menorca-live.github.io/media/icon-mask-512.png",
   "webManifestUrl": "https://menorca-live.github.io/manifest.json",
   "splashScreenFadeOutDuration": 300,
-  "signingKey": { "path": "./android.keystore", "alias": "android" },
+  "signingKey": {
+    "path": "./android.keystore",
+    "alias": "android"
+  },
   "appVersionName": "1.0.0",
   "appVersionCode": 1,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
   "fallbackType": "customtabs",
-  "features": { "locationDelegation": { "enabled": true } },
+  "features": {
+    "locationDelegation": {
+      "enabled": true
+    }
+  },
   "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://menorca-live.github.io/",
   "minSdkVersion": 21,
-  "fingerprints": [{ "name": "android", "value": "3A:0C:C9:9D:1F:5A:DE:18:6C:2F:E4:98:A0:F5:7C:64:E2:BE:F1:80:EB:21:06:7F:92:9E:97:F4:15:5A:C0:6E" }]
+  "fingerprints": [
+    {
+      "name": "android",
+      "value": "3A:0C:C9:9D:1F:5A:DE:18:6C:2F:E4:98:A0:F5:7C:64:E2:BE:F1:80:EB:21:06:7F:92:9E:97:F4:15:5A:C0:6E"
+    }
+  ],
+  "shareTarget": {
+    "action": "https://menorca-live.github.io/compartir-foto",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": {
+      "files": [
+        {
+          "name": "fotos",
+          "accept": [
+            "image/*"
+          ]
+        }
+      ]
+    }
+  }
 }

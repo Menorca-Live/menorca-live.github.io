@@ -321,8 +321,25 @@ map.on('click', async e => {
   if (p && await guardarFoto(p.file, e.latlng.lat, e.latlng.lng, p.titulo)) { toast(t('Foto añadida al mapa')); pintarFotos(); if (S.zona) pintarZona(); }
   if (pendientes.length) setTimeout(siguientePendiente, 1200);
 });
-$('#fileIn').onchange = async () => {
-  const files = [...$('#fileIn').files]; $('#fileIn').value = ''; if (!files.length) return;
+$('#fileIn').onchange = () => { const files = [...$('#fileIn').files]; $('#fileIn').value = ''; ponerFotos(files); };
+// Fotos compartidas desde la galería del móvil (Compartir → Menorca live): las deja sw.js en una caché
+(async () => {
+  const q = new URLSearchParams(location.search); if (!q.has('compartido')) return;
+  history.replaceState(null, '', location.pathname);
+  const files = [];
+  try {
+    const c = await caches.open('menorca-compartidas');
+    for (const k of await c.keys()) {
+      const r = await c.match(k); if (!r) continue;
+      const b = await r.blob(); files.push(new File([b], decodeURIComponent(r.headers.get('X-Nombre') || 'foto.jpg'), { type: b.type || 'image/jpeg' }));
+      await c.delete(k);
+    }
+  } catch {}
+  ir('mapa');
+  if (files.length) setTimeout(() => ponerFotos(files), 600); else toast(t('No ha llegado ninguna foto. Prueba con el botón de la foto del mapa.'), 4000);
+})();
+async function ponerFotos(files) {
+  if (!files.length) return;
   const puestas = []; pendientes = []; colocadas = [];
   for (const file of files) {
     let g = {};

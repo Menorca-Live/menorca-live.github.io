@@ -48,6 +48,7 @@ const R = [
 ["Punto elegido","Chosen spot","Punt triat","Gewählter Punkt","Punto scelto","Point choisi"],
 ["Punto que has tocado en el mapa","The spot you tapped on the map","El punt que has tocat al mapa","Der Punkt, den du angetippt hast","Il punto che hai toccato sulla mappa","Le point touché sur la carte"],
 ["Foto añadida al mapa","Photo added to the map","Foto afegida al mapa","Foto zur Karte hinzugefügt","Foto aggiunta alla mappa","Photo ajoutée à la carte"],
+["No ha llegado ninguna foto. Prueba con el botón de la foto del mapa.","No photo arrived. Try the photo button on the map.","No ha arribat cap foto. Prova amb el botó de la foto del mapa.","Es ist kein Foto angekommen. Versuche es mit dem Foto-Button auf der Karte.","Non è arrivata nessuna foto. Prova con il pulsante della foto sulla mappa.","Aucune photo n’est arrivée. Essaie avec le bouton photo de la carte."],
 ["No queda espacio en este móvil para más fotos","No space left on this phone for more photos","No queda espai en aquest mòbil per a més fotos","Kein Platz mehr für weitere Fotos","Spazio esaurito per altre foto","Plus de place pour d'autres photos"],
 ["Todas","All","Totes","Alle","Tutte","Toutes"],
 ["Norte","North","Nord","Norden","Nord","Nord"],

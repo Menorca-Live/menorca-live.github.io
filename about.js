@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.10.1', FECHA = '2026-12-09';
+const VERSION = '1.11.0', FECHA = '2026-12-09';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.11.0', f: '2026-12-09', es: ['En Android, comparte fotos desde la galería del móvil con Menorca live (Compartir → Menorca live) y se colocan en el mapa: solas si guardan la ubicación, o eligiendo el sitio.'],
+    en: ['On Android, share photos from your phone gallery with Menorca live (Share → Menorca live) and they go on the map: automatically if they store the location, or by choosing the place.'] },
   { v: '1.10.1', f: '2026-12-09', es: ['Mi Menorca en vídeo: las fotos salen enteras, sin recortar, con marco blanco tipo Polaroid y el nombre del sitio en el margen de abajo.'],
     en: ['My Menorca video: photos are shown whole, uncropped, in a white Polaroid-style frame with the place name on the bottom margin.'] },
   { v: '1.10.0', f: '2026-12-09', es: ['Guía práctica en Planes: mercadillos por día y temporada, producto local y artesanía, fiestas de los pueblos con consejos para el jaleo, buenas prácticas y teléfonos útiles con botón de llamada.', 'Trucos del día según el tiempo (efecto espejo en las salinas de Fornells, días de temporal, calor, mar en calma…).', 'Ideas por niveles: lo típico, lo diferente y lo que no hace nadie, y planes low cost con precio orientativo.', 'Al compartir tu foto o la pegatina para vídeo, puedes cambiar el punto y el nombre que sale.', 'Buzón de sugerencias y aviso de errores en Acerca de.', 'Aviso de que la previsión y la nota del sol son orientativas.'],
