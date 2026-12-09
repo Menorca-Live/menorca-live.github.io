@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.10.0', FECHA = '2026-12-09';
+const VERSION = '1.10.1', FECHA = '2026-12-09';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.10.1', f: '2026-12-09', es: ['Mi Menorca en vídeo: las fotos salen enteras, sin recortar, con marco blanco tipo Polaroid y el nombre del sitio en el margen de abajo.'],
+    en: ['My Menorca video: photos are shown whole, uncropped, in a white Polaroid-style frame with the place name on the bottom margin.'] },
   { v: '1.10.0', f: '2026-12-09', es: ['Guía práctica en Planes: mercadillos por día y temporada, producto local y artesanía, fiestas de los pueblos con consejos para el jaleo, buenas prácticas y teléfonos útiles con botón de llamada.', 'Trucos del día según el tiempo (efecto espejo en las salinas de Fornells, días de temporal, calor, mar en calma…).', 'Ideas por niveles: lo típico, lo diferente y lo que no hace nadie, y planes low cost con precio orientativo.', 'Al compartir tu foto o la pegatina para vídeo, puedes cambiar el punto y el nombre que sale.', 'Buzón de sugerencias y aviso de errores en Acerca de.', 'Aviso de que la previsión y la nota del sol son orientativas.'],
     en: ['Practical guide in Plans: markets by day and season, local produce and crafts, village festivals with jaleo tips, good practices and useful numbers with a call button.', 'Tips of the day based on the weather (mirror effect at the Fornells salt flats, stormy days, heat, calm sea…).', 'Ideas by level: the classics, something different and off the beaten track, plus low-cost plans with an approximate price.', 'When sharing your photo or the video sticker, you can change the spot and the name shown.', 'Suggestions and bug reports in About.', 'Notice that the forecast and the sun score are a guide only.'] },
   { v: '1.9.1', f: '2026-12-09', es: ['Si una foto no guarda dónde se hizo, escribe el sitio (por ejemplo «Favàritx») y la app la coloca allí. Entiende nombres mal escritos, como «favarich».'],

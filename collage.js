@@ -42,16 +42,47 @@ function marca(g, x, y, px, centro) {
   g.fillStyle = '#fff'; g.fillText('Menorca', x0, y); g.fillStyle = TQ; g.fillText('live', x0 + a, y); g.restore();
 }
 function fondo(g) { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#062a36'); gr.addColorStop(1, '#03141b'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
-function cubrir(g, img, x, y, w, h, zoom = 1) {
-  const e = Math.max(w / img.width, h / img.height) * zoom, iw = img.width * e, ih = img.height * e;
-  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); g.restore();
-}
 function texto(g, s, x, y, px, peso = 700, col = '#fff', max = W - 80) {
   g.save(); g.textBaseline = 'top'; let p = px; do { g.font = `${peso} ${p}px Inter, sans-serif`; p -= 2; } while (g.measureText(s).width > max && p > 14);
   if (x === 'c') x = (W - g.measureText(s).width) / 2;
   g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 8; g.fillStyle = col; g.fillText(s, x, y); g.restore();
 }
 const rMapa = (cx, y, w) => ({ x: cx - w / 2, y, w, h: w / ASP });
+
+/* --- ubicación de cada foto: el sitio conocido más cercano (mirador, playa, faro, monumento) o el pueblo --- */
+const km = (a, b) => Math.hypot((a.lat - b.lat) * 111, (a.lon - b.lon) * 111 * Math.cos(a.lat * Math.PI / 180));
+let SITIOS;
+function sitios() {
+  if (SITIOS) return SITIOS;
+  const l = [], add = (arr, k) => (arr || []).forEach(p => p && p.lat != null && (p[k] || p.nombre) && l.push({ n: p[k] || p.nombre, lat: +p.lat, lon: +p.lon }));
+  add(window.MIRADORES, 'nombre'); add(window.PLAYAS, 'nombre');
+  if (LG) { add(LG.playas, 'n'); add(LG.faros, 'n'); add(LG.monumentos, 'n'); }
+  return SITIOS = l;
+}
+function ubicacion(f) {
+  if (f.lat == null) return 'Menorca';
+  const cerca = (l, max) => { let m = null, d = max; l.forEach(p => { const x = km(f, p); if (x < d) { d = x; m = p; } }); return m; };
+  const s = cerca(sitios(), 1.2); if (s) return s.n;
+  const p = cerca(window.PUEBLOS || [], 6); return p ? p.nombre : 'Menorca';
+}
+// Foto tipo Polaroid: marco blanco, la foto entera (sin recortar) y la ubicación en el margen de abajo.
+// cx, cy: centro; maxW, maxH: tamaño máximo de la FOTO; devuelve el tamaño del marco.
+function polaroid(g, img, cx, cy, maxW, maxH, lugar, o = {}) {
+  const e = Math.min(maxW / img.width, maxH / img.height), w = img.width * e, h = img.height * e;
+  const b = Math.max(6, Math.max(w, h) * .032), pie = Math.max(b * 3.4, 26), FW = w + b * 2, FH = h + b + pie;
+  g.save(); g.translate(cx, cy); g.rotate(o.giro || 0); if (o.escala) g.scale(o.escala, o.escala);
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 24; g.shadowOffsetY = 8;
+  g.fillStyle = '#fbfaf6'; g.fillRect(-FW / 2, -FH / 2, FW, FH);
+  g.shadowColor = 'transparent';
+  g.drawImage(img, -FW / 2 + b, -FH / 2 + b, w, h);
+  // Ubicación en el margen blanco de abajo
+  g.fillStyle = '#26343a'; g.textBaseline = 'middle'; g.textAlign = 'center';
+  let px = Math.min(pie * .42, 40); do { g.font = `700 ${px}px Inter, sans-serif`; px -= 1; } while (g.measureText(lugar).width > FW - b * 2 && px > 9);
+  g.fillText(lugar, 0, FH / 2 - pie / 2);
+  if (o.tapa) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(-FW / 2 + b, -FH / 2 + b, w, h); g.fillStyle = '#fff'; g.font = '800 44px Syne, sans-serif'; g.fillText(o.tapa, 0, -FH / 2 + b + h / 2); }
+  g.restore();
+  return [FW, FH];
+}
 
 /* --- escenas --- */
 // Collage final: logo, mapa con todas las ubicaciones y las fotos en cuadrícula
@@ -67,10 +98,9 @@ function collage(g, fotos, imgs, p = 1, tt = 0) {
     const s = tramo(p * (n + 2) - i, 0, 1.2); if (s <= 0) continue;
     const fila = Math.floor(i / cols), enFila = Math.min(cols, n - fila * cols); // la última fila, centrada
     const x = x0 + (cols - enFila) * (lado + gap) / 2 + (i % cols) * (lado + gap), y = y0 + fila * (lado + gap);
-    g.save(); g.globalAlpha = Math.min(1, s * 1.5); g.translate(x + lado / 2, y + lado / 2); g.scale(.7 + .3 * s, .7 + .3 * s); g.rotate((i % 2 ? 1 : -1) * .025);
-    g.fillStyle = '#fff'; g.fillRect(-lado / 2 - 5, -lado / 2 - 5, lado + 10, lado + 10);
-    cubrir(g, imgs[i], -lado / 2, -lado / 2, lado, lado);
-    if (i === n - 1 && imgs.length > n) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(-lado / 2, -lado / 2, lado, lado); g.fillStyle = '#fff'; g.font = '800 44px Syne, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`+${imgs.length - n}`, 0, 0); }
+    g.save(); g.globalAlpha = Math.min(1, s * 1.5);
+    polaroid(g, imgs[i], x + lado / 2, y + lado / 2, lado * .86, lado * .72, ubicacion(fotos[i]),
+      { giro: (i % 2 ? 1 : -1) * .035, escala: .7 + .3 * s, tapa: i === n - 1 && imgs.length > n ? `+${imgs.length - n}` : '' });
     g.restore();
   }
   g.save(); g.globalAlpha = tramo(p, .5, 1); g.textBaseline = 'top'; g.font = '700 30px Inter, sans-serif';
@@ -88,22 +118,23 @@ function fotograma(g, s, fotos, imgs) {
   }
   if (s < T2) {
     const i = Math.min(n - 1, Math.floor((s - T1) / dur)), loc = (s - T1 - i * dur) / dur;
-    const dibuja = (k, alfa) => {
-      if (k < 0) return; g.globalAlpha = alfa;
-      cubrir(g, imgs[k], 0, 0, W, H, 1.02 + .08 * ((s - T1 - k * dur) / dur));
-      g.globalAlpha = 1;
-    };
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    dibuja(i - 1, 1); dibuja(i, i === 0 ? tramo(s, T1, T1 + .3) : tramo(loc, 0, Math.min(.35, .3 / dur)));
-    // Degradados arriba y abajo, logo, título y mini mapa con el sitio
-    let gr = g.createLinearGradient(0, 0, 0, 200); gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, 200);
-    gr = g.createLinearGradient(0, H - 420, 0, H); gr.addColorStop(0, 'rgba(3,20,27,0)'); gr.addColorStop(1, 'rgba(3,20,27,.9)'); g.fillStyle = gr; g.fillRect(0, H - 420, W, 420);
+    // Cada foto entra como una Polaroid que cae sobre la anterior (sin recortar: horizontales y verticales enteras)
+    fondo(g);
     marca(g, 36, 40, 34);
+    const CY = 575, MW = W - 110, MH = 720;
+    const dibuja = (k, entra) => {
+      if (k < 0) return;
+      const giro = (k % 2 ? 1 : -1) * .03, vive = (s - T1 - k * dur) / dur;
+      g.save(); g.globalAlpha = Math.min(1, entra * 1.4);
+      polaroid(g, imgs[k], W / 2, CY + (1 - entra) * 160, MW, MH, ubicacion(fotos[k]), { giro: giro * (0.4 + .6 * entra), escala: (1.12 - .12 * entra) * (1 + .025 * Math.min(1, vive)) });
+      g.restore();
+    };
+    dibuja(i - 1, 1); dibuja(i, i === 0 ? tramo(s, T1, T1 + .45) : tramo(loc, 0, Math.min(.4, .35 / dur)));
+    // Mini mapa con el sitio y contador
     const r = rMapa(W - 36 - 130, H - 60 - 260 / ASP, 260);
     g.fillStyle = 'rgba(3,20,27,.72)'; g.beginPath(); g.roundRect(r.x - 14, r.y - 14, r.w + 28, r.h + 28, 18); g.fill();
     mapa(g, r, fotos, { activa: i, t: s });
-    texto(g, fotos[i].titulo || '', 36, H - 150, 34, 800, '#fff', W - r.w - 100);
-    texto(g, `${i + 1} / ${n}`, 36, H - 100, 24, 500, 'rgba(255,255,255,.8)');
+    texto(g, `${i + 1} / ${n}`, 36, H - 100, 26, 600, 'rgba(255,255,255,.85)');
     return;
   }
   collage(g, fotos, imgs, tramo(s, T2, T2 + 2.6), s);
