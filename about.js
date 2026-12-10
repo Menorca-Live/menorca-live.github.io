@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.12.0', FECHA = '2026-12-10';
+const VERSION = '1.12.1', FECHA = '2026-12-10';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.12.1', f: '2026-12-10', es: ['En Acerca de, las visitas de hoy y el total.'],
+    en: ['About now shows today\'s visits and the total.'] },
   { v: '1.12.0', f: '2026-12-10', es: ['Galería: nueva pestaña «Recomendadas» con cuentas de Menorca que merece la pena seguir.', 'Guía práctica: ficha de socorrismo (temporada por municipio, banderas y consejos para bañarte seguro) y botón «Quiero colaborar».', 'La agenda se actualiza dos veces al día y enlaza a la agenda completa de Ocio en Menorca.', 'Nueva página Legal (aviso legal, términos de uso, propiedad intelectual y créditos) y política de privacidad más completa.', 'Estadísticas de visitas con GoatCounter, sin cookies y sin guardar tu IP.', 'Más seguridad: política de seguridad del contenido (CSP), librerías comprobadas y avisos y radar más robustos.', 'El botón «Añadir foto» ya sale traducido en todos los idiomas.'],
     en: ['Gallery: new "Recommended" tab with Menorca accounts worth following.', 'Practical guide: lifeguard info (season by town, flags and tips for swimming safely) and an "I want to collaborate" button.', 'Events update twice a day and link to the full Ocio en Menorca calendar.', 'New Legal page (legal notice, terms of use, intellectual property and credits) and a more complete privacy policy.', 'Visit statistics with GoatCounter, without cookies and without storing your IP.', 'More security: content security policy (CSP), verified libraries, and sturdier warnings and radar.', 'The "Add photo" button is now translated into every language.'] },
   { v: '1.11.0', f: '2026-12-09', es: ['En Android, comparte fotos desde la galería del móvil con Menorca live (Compartir → Menorca live) y se colocan en el mapa: solas si guardan la ubicación, o eligiendo el sitio.'],
@@ -91,6 +93,7 @@ window.correoColaborar = () => `mailto:menorcalive@gmail.com?subject=${encodeURI
 function abrir() {
   const html = `<div class="about">
     <div class="ver"><svg viewBox="0 0 1000 680"><use href="#isla"/></svg><div><b>Menorca live</b>${t('Versión')} ${VERSION} · ${fecha(FECHA)}</div></div>
+    <p class="visitas" id="visitas" hidden></p>
     <p>${t('Webcams en directo, nota del atardecer y viento para saber dónde ir hoy en Menorca.')}</p>
     <h3>${t('Novedades')}</h3>
     ${NOVEDADES.map(n => `<h4>${n.v} · ${fecha(n.f)}</h4><ul>${tx(n).map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}
@@ -106,6 +109,11 @@ function abrir() {
     <p style="opacity:.7;font-size:13px">${t('Los datos del tiempo son previsiones: antes de meterte en el mar o en la montaña, mira los avisos oficiales.')}</p>
   </div>`;
   A.abrirModal(t('Acerca de'), html);
+  window.ESTADISTICAS?.visitas().then(v => {
+    const p = document.getElementById('visitas'); if (!v || !p) return;
+    p.innerHTML = `${ICO('users')} ${t('Visitas hoy')}: <b>${A.esc(v.hoy)}</b> · ${t('en total')}: <b>${A.esc(v.total)}</b>`;
+    p.hidden = false;
+  });
 }
 document.getElementById('info').onclick = abrir;
 document.getElementById('info').setAttribute('aria-label', t('Acerca de'));
