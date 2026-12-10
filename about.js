@@ -2,9 +2,11 @@
 // AL PUBLICAR UNA VERSIÓN NUEVA: sube VERSION y añade una entrada arriba en NOVEDADES.
 {
 const A = window.APP, t = A.t, LANG = window.LANG;
-const VERSION = '1.11.0', FECHA = '2026-12-09';
+const VERSION = '1.12.0', FECHA = '2026-12-10';
 const tx = v => typeof v === 'string' ? v : (v[LANG] || v[LANG === 'ca' ? 'es' : 'en'] || v.es);
 const NOVEDADES = [
+  { v: '1.12.0', f: '2026-12-10', es: ['Galería: nueva pestaña «Recomendadas» con cuentas de Menorca que merece la pena seguir.', 'Guía práctica: ficha de socorrismo (temporada por municipio, banderas y consejos para bañarte seguro) y botón «Quiero colaborar».', 'La agenda se actualiza dos veces al día y enlaza a la agenda completa de Ocio en Menorca.', 'Nueva página Legal (aviso legal, términos de uso, propiedad intelectual y créditos) y política de privacidad más completa.', 'Estadísticas de visitas con GoatCounter, sin cookies y sin guardar tu IP.', 'Más seguridad: política de seguridad del contenido (CSP), librerías comprobadas y avisos y radar más robustos.', 'El botón «Añadir foto» ya sale traducido en todos los idiomas.'],
+    en: ['Gallery: new "Recommended" tab with Menorca accounts worth following.', 'Practical guide: lifeguard info (season by town, flags and tips for swimming safely) and an "I want to collaborate" button.', 'Events update twice a day and link to the full Ocio en Menorca calendar.', 'New Legal page (legal notice, terms of use, intellectual property and credits) and a more complete privacy policy.', 'Visit statistics with GoatCounter, without cookies and without storing your IP.', 'More security: content security policy (CSP), verified libraries, and sturdier warnings and radar.', 'The "Add photo" button is now translated into every language.'] },
   { v: '1.11.0', f: '2026-12-09', es: ['En Android, comparte fotos desde la galería del móvil con Menorca live (Compartir → Menorca live) y se colocan en el mapa: solas si guardan la ubicación, o eligiendo el sitio.'],
     en: ['On Android, share photos from your phone gallery with Menorca live (Share → Menorca live) and they go on the map: automatically if they store the location, or by choosing the place.'] },
   { v: '1.10.1', f: '2026-12-09', es: ['Mi Menorca en vídeo: las fotos salen enteras, sin recortar, con marco blanco tipo Polaroid y el nombre del sitio en el margen de abajo.'],
@@ -44,29 +46,37 @@ const NOVEDADES = [
 ];
 const PRIV = {
   es: `<p><b>Responsable:</b> Rubén Díaz · <a href="mailto:menorcalive@gmail.com">menorcalive@gmail.com</a></p>
-  <p>Menorca live no usa cookies propias, no tiene publicidad, no tiene cuentas de usuario y no mide visitas. Por eso no te pedimos aceptar cookies.</p>
+  <p>Menorca live no usa cookies, no tiene publicidad y no tiene cuentas de usuario. Por eso no te pedimos aceptar cookies.</p>
+  <h4>Estadísticas de visitas</h4>
+  <p>Contamos las visitas con GoatCounter, sin cookies y sin guardar tu IP: solo vemos cifras de conjunto (cuántas visitas, país, navegador y tamaño de pantalla).</p>
   <h4>Qué se guarda en tu móvil</h4>
-  <ul><li>El idioma, tu pueblo de salida y las fechas de tu viaje, para recordarlos la próxima vez.</li><li>Las fotos que añades con «+ Foto»: se quedan en tu móvil, no se suben a ningún sitio.</li></ul>
+  <ul><li>El idioma, tu pueblo de salida y las fechas de tu viaje, para recordarlos la próxima vez.</li><li>Las fotos que añades con «+ Foto» o compartes desde la galería del móvil (Compartir → Menorca live): se quedan en tu móvil, no se suben a ningún sitio.</li><li>Una copia de la previsión del tiempo durante una hora y la última nota prevista del sol, para abrir más rápido y para la foto con la previsión.</li></ul>
   <p>Se guarda en el almacenamiento del navegador (no son cookies) y lo puedes borrar desde los ajustes del navegador o de la app.</p>
   <h4>Tu ubicación</h4>
   <p>Solo se usa si tocas «Mi ubicación», para calcular cuánto tardas. Las coordenadas se envían al servicio de rutas (OSRM) para hacer el cálculo y no se guardan en ningún servidor nuestro.</p>
   <h4>Servicios externos</h4>
   <p>Para funcionar, la app carga datos de otros servicios. Al hacerlo, tu navegador les envía tu dirección IP, como en cualquier web:</p>
-  <ul><li>Tiempo y mar: Open-Meteo. Avisos: AEMET vía Meteoalarm. Radar: RainViewer.</li><li>Mapa: Esri y OpenStreetMap. Rutas: OSRM.</li><li>Webcams: Avista Baleares y Visiona · ConectaBalear.</li><li>Tipografías: Google Fonts. Librerías: cdnjs (Cloudflare).</li><li>Galería: copiamos de Instagram nuestras publicaciones y las fotos en las que nos etiquetan y aceptamos. Para verlas, la app no se conecta a Instagram.</li><li>La web está alojada en GitHub Pages.</li><li>El mapa de Windy solo se carga si lo pides, y Windy puede usar sus propias cookies.</li></ul>
+  <ul><li>Tiempo y mar: Open-Meteo. Avisos: AEMET vía Meteoalarm. Radar: RainViewer.</li><li>Mapa: Esri y OpenStreetMap. Fotos de los lugares del mapa: Google (My Maps). Rutas: OSRM.</li><li>Webcams: Avista Baleares y Visiona · ConectaBalear.</li><li>Tipografías: Google Fonts. Librerías: cdnjs (Cloudflare).</li><li>Galería: copiamos de Instagram nuestras publicaciones y las fotos en las que nos etiquetan y aceptamos. Para verlas, la app no se conecta a Instagram.</li><li>Estadísticas de visitas: GoatCounter.</li><li>La web está alojada en GitHub Pages.</li><li>El mapa de Windy solo se carga si lo pides, y Windy puede usar sus propias cookies.</li></ul>
   <h4>Avisos de cielos espectaculares</h4>
-  <p>Si los activas, el navegador te pide permiso para las notificaciones. Las calcula tu propio móvil; no guardamos ningún dato tuyo.</p>`,
+  <p>Si los activas, el navegador te pide permiso para las notificaciones. Las calcula tu propio móvil; no guardamos ningún dato tuyo.</p>
+  <h4>Correos y fotos de la comunidad</h4>
+  <p>Los correos que nos envías se guardan como máximo 12 meses después de la última respuesta. Las fotos en las que nos etiquetas salen con tu nombre y las quitamos si nos lo pides. Puedes pedir ver, corregir o borrar tus datos por correo, y reclamar ante la AEPD.</p>`,
   en: `<p><b>Data controller:</b> Rubén Díaz · <a href="mailto:menorcalive@gmail.com">menorcalive@gmail.com</a></p>
-  <p>Menorca live uses no cookies of its own, has no ads, no user accounts and no visitor tracking. That's why you're not asked to accept cookies.</p>
+  <p>Menorca live uses no cookies, has no ads and no user accounts. That's why you're not asked to accept cookies.</p>
+  <h4>Visit statistics</h4>
+  <p>We count visits with GoatCounter, without cookies and without storing your IP: we only see overall figures (number of visits, country, browser and screen size).</p>
   <h4>What is stored on your phone</h4>
-  <ul><li>Your language, home town and trip dates, so they're remembered next time.</li><li>Photos you add with "+ Photo": they stay on your phone and are not uploaded.</li></ul>
+  <ul><li>Your language, home town and trip dates, so they're remembered next time.</li><li>Photos you add with "+ Photo" or share from your phone gallery (Share → Menorca live): they stay on your phone and are not uploaded.</li><li>A copy of the weather forecast for one hour and the last predicted sun score, so the app opens faster and for the forecast photo.</li></ul>
   <p>This uses the browser's storage (not cookies), and you can clear it in your browser or app settings.</p>
   <h4>Your location</h4>
   <p>Only used if you tap "My location", to work out travel time. The coordinates are sent to the routing service (OSRM) for the calculation and are not stored on any server of ours.</p>
   <h4>External services</h4>
   <p>The app loads data from other services. As with any website, your browser sends them your IP address:</p>
-  <ul><li>Weather and sea: Open-Meteo. Warnings: AEMET via Meteoalarm. Radar: RainViewer.</li><li>Map: Esri and OpenStreetMap. Routes: OSRM.</li><li>Webcams: Avista Baleares and Visiona · ConectaBalear.</li><li>Fonts: Google Fonts. Libraries: cdnjs (Cloudflare).</li><li>Gallery: we copy our own posts from Instagram, plus photos we're tagged in and accept. Viewing them doesn't connect you to Instagram.</li><li>The site is hosted on GitHub Pages.</li><li>The Windy map only loads if you ask, and Windy may use its own cookies.</li></ul>
+  <ul><li>Weather and sea: Open-Meteo. Warnings: AEMET via Meteoalarm. Radar: RainViewer.</li><li>Map: Esri and OpenStreetMap. Photos of map places: Google (My Maps). Routes: OSRM.</li><li>Webcams: Avista Baleares and Visiona · ConectaBalear.</li><li>Fonts: Google Fonts. Libraries: cdnjs (Cloudflare).</li><li>Gallery: we copy our own posts from Instagram, plus photos we're tagged in and accept. Viewing them doesn't connect you to Instagram.</li><li>Visit statistics: GoatCounter.</li><li>The site is hosted on GitHub Pages.</li><li>The Windy map only loads if you ask, and Windy may use its own cookies.</li></ul>
   <h4>Spectacular sky alerts</h4>
-  <p>If you turn them on, your browser asks for notification permission. They are worked out on your own phone; we store no data about you.</p>`,
+  <p>If you turn them on, your browser asks for notification permission. They are worked out on your own phone; we store no data about you.</p>
+  <h4>Emails and community photos</h4>
+  <p>Emails you send us are kept at most 12 months after our last reply. Photos you tag us in show your name, and we remove them if you ask. You can ask by email to see, correct or delete your data, and complain to the Spanish Data Protection Agency (AEPD).</p>`,
 };
 const fecha = f => new Date(f + 'T12:00').toLocaleDateString(LANG, { day: 'numeric', month: 'long', year: 'numeric' });
 
@@ -76,6 +86,8 @@ function correo(tipo) {
   const cuerpo = tipo === 'err' ? `${t('¿Qué ha pasado?')}\n\n${t('¿En qué pestaña o sitio?')}\n\n(Menorca live ${VERSION})` : `${t('Mi idea:')}\n\n(Menorca live ${VERSION})`;
   return `mailto:menorcalive@gmail.com?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
 }
+// «Quiero colaborar»: entrada para empresas, fotógrafos, servicios y experiencias (mientras no haya partners en la app)
+window.correoColaborar = () => `mailto:menorcalive@gmail.com?subject=${encodeURIComponent(t('Quiero colaborar con Menorca live'))}&body=${encodeURIComponent(`${t('Quién soy (empresa, fotógrafo, servicio…):')}\n\n${t('Cómo me gustaría colaborar:')}\n\n${t('Web o Instagram:')}\n\n(Menorca live ${VERSION})`)}`;
 function abrir() {
   const html = `<div class="about">
     <div class="ver"><svg viewBox="0 0 1000 680"><use href="#isla"/></svg><div><b>Menorca live</b>${t('Versión')} ${VERSION} · ${fecha(FECHA)}</div></div>
@@ -84,11 +96,12 @@ function abrir() {
     ${NOVEDADES.map(n => `<h4>${n.v} · ${fecha(n.f)}</h4><ul>${tx(n).map(x => `<li>${x}</li>`).join('')}</ul>`).join('')}
     <h3>${t('Privacidad y cookies')}</h3>
     ${tx(PRIV)}
-    <p><a href="privacidad.html" target="_blank" rel="noopener">privacidad.html ↗</a></p>
+    <p><a href="privacidad.html" target="_blank" rel="noopener">${t('Política de privacidad')} ↗</a> · <a href="legal.html" target="_blank" rel="noopener">${t('Aviso legal, términos y créditos')} ↗</a></p>
     <h3>${t('Contacto')}</h3>
     <p>Rubén Díaz · <a href="mailto:menorcalive@gmail.com">menorcalive@gmail.com</a><br>Instagram: <a href="https://www.instagram.com/menorca.live/" target="_blank" rel="noopener">@menorca.live</a></p>
     <div class="plBotones"><a class="btn alt" href="${correo('sug')}">${ICO('mail')} ${t('Enviar una sugerencia')}</a><a class="btn alt" href="${correo('err')}">${ICO('bug')} ${t('Avisar de un error')}</a></div>
-    <div class="plBotones"><button class="btn alt" onclick="window.verTelefonos && verTelefonos()">${ICO('phone')} ${t('Teléfonos útiles')}</button></div>
+    <div class="plBotones"><a class="btn alt" href="${correoColaborar()}">${ICO('handshake')} ${t('Quiero colaborar')}</a></div>
+    <div class="plBotones"><button class="btn alt" data-guia="telefonos">${ICO('phone')} ${t('Teléfonos útiles')}</button></div>
     ${/Android/i.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches && !document.referrer.startsWith('android-app://') ? `<p><a class="btn" href="https://github.com/Menorca-Live/menorca-live.github.io/releases/latest/download/menorca-live.apk">${t('Descargar la app para Android')}</a></p>` : ''}
     <p style="opacity:.7;font-size:13px">${t('Los datos del tiempo son previsiones: antes de meterte en el mar o en la montaña, mira los avisos oficiales.')}</p>
   </div>`;

@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<!-- CSP: qué puede cargar la página. Si añades un servicio nuevo (API, cámara, iframe), añade aquí su dominio o se bloqueará.
+     Sin código en línea: ni atributos de evento (on-click, on-error…) ni scripts escritos dentro del HTML; usa addEventListener en los .js.
+     scripts/comprobar.mjs lo vigila en cada subida. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://api.open-meteo.com https://marine-api.open-meteo.com https://api.rainviewer.com https://router.project-osrm.org https://menorcalive.goatcounter.com https://str4.strei.es https://str2.eivotv.es https://livecam.conectabalear.tv; frame-src https://embed.windy.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e5a6b">
 <title>Menorca en directo</title>
@@ -12,7 +16,7 @@
 <meta property="og:image" content="media/logo-oscuro.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
 /* VOICE everyday, sunny, a local's tip sheet
    IDEA a beach-bar chalkboard of the island: map + "where to go today"
@@ -311,6 +315,14 @@ header h1{font-size:clamp(17px,4.9vw,24px);white-space:nowrap;overflow:hidden;mi
 .gal small{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;background:linear-gradient(transparent,#000a);color:#fff;font-size:11px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modal .credit .igTxt{max-width:560px;margin:0 auto 6px;color:#fffc;font-size:14px;line-height:1.4}
 .gal .vid{position:absolute;top:5px;right:6px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000}
+#galSeg button{padding:8px 4px;font-size:14px;line-height:1.15}
+.recLista{display:grid;gap:10px}
+.recCta{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--ink)}
+.recIni{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(120deg,#3fd8cb,#0e8a9a);color:#08262e;font:800 18px Syne,Inter,sans-serif}
+.recCta div{flex:1;min-width:0}
+.recCta b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recCta small{color:var(--soft)}
+.recCta span.seguir{flex:none;font-weight:700;color:var(--sea)}
 .galVacio{text-align:center;padding:26px 10px;color:var(--soft)}
 .galVacio b{display:block;color:var(--ink);font:800 19px/1.2 Syne,Inter,sans-serif;margin-bottom:6px}
 #plDias{margin-bottom:12px}
@@ -448,8 +460,8 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
       <a class="btn igBtn" href="https://www.instagram.com/menorca.live/" target="_blank" rel="noopener">@menorca.live ↗</a>
     </div>
     <p class="note" data-t="Etiqueta a @menorca.live en tu foto de Menorca: si la aceptamos, sale aquí con tu nombre.">Etiqueta a @menorca.live en tu foto de Menorca: si la aceptamos, sale aquí con tu nombre.</p>
-    <button class="btn clBtn" onclick="window.crearRecuerdo && crearRecuerdo()"><span class="clIco"></span><span data-t="Mi Menorca en vídeo">Mi Menorca en vídeo</span><small data-t="Tus fotos del mapa en un vídeo de 15 s y un collage">Tus fotos del mapa en un vídeo de 15 s y un collage</small></button>
-    <div class="seg" id="galSeg"><button class="on" data-g="sel" data-t="Seleccionadas">Seleccionadas</button><button data-g="com" data-t="De la comunidad">De la comunidad</button></div>
+    <button class="btn clBtn" id="clBtn"><span class="clIco"></span><span data-t="Mi Menorca en vídeo">Mi Menorca en vídeo</span><small data-t="Tus fotos del mapa en un vídeo de 15 s y un collage">Tus fotos del mapa en un vídeo de 15 s y un collage</small></button>
+    <div class="seg" id="galSeg"><button class="on" data-g="sel" data-t="Seleccionadas">Seleccionadas</button><button data-g="com" data-t="De la comunidad">De la comunidad</button><button data-g="rec" data-t="Recomendadas">Recomendadas</button></div>
     <div id="galeria"></div>
   </section>
 
@@ -500,7 +512,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept="image/*" multiple hidden>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="data.js"></script>
 <script src="i18n.js"></script>
 <script src="iconos.js"></script>
@@ -520,10 +532,6 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 <script src="agenda.js"></script>
 <script src="guia.js"></script>
 <script src="about.js"></script>
-<script>
-{
-  document.getElementById('irViaje').onclick = () => { APP.ir('tiempo'); setTimeout(() => document.getElementById('viajeSec').scrollIntoView({ behavior: 'smooth' }), 80); };
-}
-</script>
+<script src="estadisticas.js"></script>
 </body>
 </html>

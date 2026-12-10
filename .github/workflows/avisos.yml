@@ -5,18 +5,24 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: avisos
+  cancel-in-progress: false
 jobs:
   avisos:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - run: node scripts/avisos.mjs
       - name: Guardar si han cambiado
         run: |
           git config user.name "avisos-bot"
           git config user.email "avisos-bot@users.noreply.github.com"
           git add avisos.json
-          git diff --cached --quiet || (git commit -m "Avisos AEMET actualizados" && git pull --rebase && git push)
+          git diff --cached --quiet && exit 0
+          git commit -m "Avisos AEMET actualizados"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1

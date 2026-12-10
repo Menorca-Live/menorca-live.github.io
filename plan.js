@@ -61,7 +61,8 @@ async function ruta(o, d) {
   if (cache.has(k)) return cache.get(k);
   let r;
   try {
-    const j = await fetch(`${OSRM}/route/v1/driving/${o.lon},${o.lat};${d.lon},${d.lat}?overview=simplified&geometries=geojson`).then(x => x.json());
+    const j = await fetch(`${OSRM}/route/v1/driving/${o.lon},${o.lat};${d.lon},${d.lat}?overview=simplified&geometries=geojson`).then(x => x.ok ? x.json() : null);
+    if (!j || j.code !== 'Ok' || !j.routes || !j.routes[0]) throw new Error('osrm');
     const rt = j.routes[0];
     r = { coche: rt.duration / 60, km: rt.distance / 1000, pie: andar(j.waypoints[1].distance), pieM: j.waypoints[1].distance, linea: rt.geometry.coordinates.map(([x, y]) => [y, x]) };
   } catch { const km = distKm(o, d) * 1.4; r = { coche: km / 50 * 60, km, pie: 0, pieM: 0, linea: null, aprox: true }; }
@@ -76,7 +77,8 @@ async function rutaA(o, p) {
 async function tabla(o, destinos) {
   try {
     const q = [o, ...destinos].map(p => `${p.lon},${p.lat}`).join(';');
-    const j = await fetch(`${OSRM}/table/v1/driving/${q}?sources=0&annotations=duration,distance`).then(x => x.json());
+    const j = await fetch(`${OSRM}/table/v1/driving/${q}?sources=0&annotations=duration,distance`).then(x => x.ok ? x.json() : null);
+    if (!j || j.code !== 'Ok' || !j.durations) throw new Error('osrm');
     return destinos.map((d, i) => ({ coche: j.durations[0][i + 1] / 60, km: j.distances[0][i + 1] / 1000, pie: andar(j.destinations[i + 1].distance) }));
   } catch { return destinos.map(d => { const km = distKm(o, d) * 1.4; return { coche: km / 50 * 60, km, pie: 0, aprox: true }; }); }
 }

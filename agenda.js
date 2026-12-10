@@ -3,6 +3,7 @@
 {
 const A = window.APP, $ = A.$, esc = A.esc, t = A.t, LANG = window.LANG;
 const DIAS = 14, LARGO = 4;   // un acto de más de LARGO días cuenta como "en curso"
+const AGENDA_WEB = 'https://ocioenmenorca.com/agenda-cultural-ocio-menorca/';   // agenda completa de la fuente
 let datos, sel = 0, todos = false;
 
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -61,7 +62,8 @@ window.pintarAgenda = async function () {
     <div class="agTira">${tira}</div>
     <div class="list">${hoyL.length ? hoyL.slice(0, verTodos ? 99 : MAX).map((a, i) => fila(a, i)).join('') : `<p class="note">${t('Nada en la agenda este día.')}</p>`}</div>
     ${verTodos ? '' : `<button class="btn alt agMas" data-agmas>${t('Ver todo')} (${hoyL.length})</button>`}
-    ${curso.length ? `<details class="agCurso"><summary>${ICO('sparkles')} ${t('En curso')}: ${curso.length}</summary><div class="list">${curso.map((a, i) => fila(a, hoyL.length + i)).join('')}</div></details>` : ''}`;
+    ${curso.length ? `<details class="agCurso"><summary>${ICO('sparkles')} ${t('En curso')}: ${curso.length}</summary><div class="list">${curso.map((a, i) => fila(a, hoyL.length + i)).join('')}</div></details>` : ''}
+    <p class="note agFuente">${t('Agenda de Ocio en Menorca, que también recoge los actos de los ayuntamientos.')} <a href="${AGENDA_WEB}" target="_blank" rel="noopener">${t('Ver la agenda completa')} ↗</a></p>`;
 };
 
 document.addEventListener('click', e => {

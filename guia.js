@@ -1,4 +1,5 @@
-// Guía práctica (Planes): mercadillos, producto local, fiestas patronales, buenas prácticas y teléfonos útiles.
+// Guía práctica (Planes): mercadillos, producto local, fiestas patronales, buenas prácticas, socorrismo,
+// teléfonos útiles y «Quiero colaborar» (correo, en about.js).
 // Todo es contenido propio y orientativo: horarios y fechas cambian cada año, por eso cada sección lo avisa.
 //
 // CÓMO AÑADIR COSAS
@@ -126,11 +127,46 @@ window.verTelefonos = () => {
     <div class="plBotones"><a class="btn alt" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Hospital Mateu Orfila Maó')}" target="_blank" rel="noopener">${t('Hospital Mateu Orfila')} ↗</a></div></div>`);
 };
 
+/* ---------- socorrismo ---------- */
+// Lo contrata cada ayuntamiento y cambia cada año. Datos de la temporada 2026 sacados de las noticias de cada
+// ayuntamiento: son orientativos. Donde no hay datos comprobados, se dice. Revisar cada primavera.
+const SOCORRISMO = [
+  { p: 'Maó', d: { es: 'Es Grau y Sa Mesquida. De mediados de mayo a mediados de octubre. En pleno verano (junio a principios de septiembre), de 11 a 20 h; el resto de la temporada, algo menos.', en: 'Es Grau and Sa Mesquida. Mid-May to mid-October. In high summer (June to early September), 11:00–20:00; a little shorter the rest of the season.' } },
+  { p: 'Ciutadella', d: { es: 'Las playas más concurridas, hasta mediados de octubre. Sa Platja Gran y Sa Caleta, solo en julio y agosto.', en: 'The busiest beaches, until mid-October. Sa Platja Gran and Sa Caleta, July and August only.' } },
+  { p: 'Alaior', d: { es: 'Playas urbanas (como Son Bou y Cala en Porter) desde principios de mayo. En temporada baja, de 11 a 18 h.', en: 'Resort beaches (such as Son Bou and Cala en Porter) from early May. In low season, 11:00–18:00.' } },
+  { p: 'Ferreries', d: { es: 'Playas urbanas (Cala Galdana) desde principios de mayo. En temporada baja, de 11 a 18 h.', en: 'Resort beaches (Cala Galdana) from early May. In low season, 11:00–18:00.' } },
+  { p: 'Es Migjorn Gran', d: { es: 'Playas urbanas (Sant Tomàs) desde principios de mayo. En temporada baja, de 11 a 18 h.', en: 'Resort beaches (Sant Tomàs) from early May. In low season, 11:00–18:00.' } },
+  { p: 'Es Mercadal', d: { es: 'De mediados de mayo a mediados de octubre. Cala Mitjana tiene socorrista fijo solo en julio y agosto.', en: 'Mid-May to mid-October. Cala Mitjana has a lifeguard on site only in July and August.' } },
+  { p: 'Sant Lluís · Es Castell', d: { es: 'Sin datos comprobados de esta temporada: consulta al ayuntamiento.', en: 'No confirmed data for this season: check with the town hall.' } },
+];
+const BANDERAS = [
+  { c: '#2fb36b', n: { es: 'Verde', en: 'Green' }, d: { es: 'Baño permitido.', en: 'Swimming allowed.' } },
+  { c: '#f2c230', n: { es: 'Amarilla', en: 'Yellow' }, d: { es: 'Báñate con precaución y sin alejarte.', en: 'Swim with care and stay close to shore.' } },
+  { c: '#e5484d', n: { es: 'Roja', en: 'Red' }, d: { es: 'Prohibido bañarse.', en: 'No swimming.' } },
+];
+const CONSEJOS_MAR = {
+  es: ['Fuera de temporada y en las calas vírgenes no suele haber socorrista: no te bañes solo y no te alejes.', 'Con viento del norte (tramontana), la costa norte es peligrosa aunque luzca el sol. Mira los avisos y el viento en la app.', 'Si ves a alguien en apuros, llama al 112 y no te lances al agua sin algo que flote.', 'Medusas: si te pica una, lava con agua del mar (no dulce) y pide ayuda al socorrista.'],
+  en: ['Out of season and on unspoilt coves there is usually no lifeguard: don\'t swim alone and stay close to shore.', 'With north wind (tramontana), the north coast is dangerous even on a sunny day. Check the warnings and the wind in the app.', 'If someone is in trouble, call 112 and don\'t jump in without something that floats.', 'Jellyfish: if you get stung, rinse with sea water (not fresh water) and ask the lifeguard for help.'],
+};
+function verSocorrismo() {
+  const mes = new Date().getMonth() + 1, temporada = mes >= 5 && mes <= 10;
+  A.abrirModal(t('Socorrismo'), `<div class="about plDet">
+    <p class="plMot">${ICO(temporada ? 'life-buoy' : 'circle-alert')} ${temporada ? t('Temporada de socorrismo: las playas vigiladas tienen socorristas de mayo a octubre, según el municipio.') : t('Ahora no es temporada: no hay socorristas en las playas. El servicio va de mayo a octubre, según el municipio.')}</p>
+    <div class="list">${SOCORRISMO.map(s => `<div class="row"><span class="plIco">${ICO('life-buoy')}</span><div><b>${esc(s.p)}</b><span>${esc(tx(s.d))}</span></div></div>`).join('')}</div>
+    <h3>${ICO('triangle-alert')} ${t('Banderas')}</h3>
+    <div class="list">${BANDERAS.map(b => `<div class="row"><span class="plIco" style="background:${b.c};color:#fff">${ICO('triangle-alert')}</span><div><b>${esc(tx(b.n))}</b><span>${esc(tx(b.d))}</span></div></div>`).join('')}</div>
+    <h3>${ICO('waves')} ${t('Para bañarte seguro')}</h3><ul>${tx(CONSEJOS_MAR).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <div class="plBotones"><a class="btn" href="tel:112">${ICO('phone')} 112</a><a class="btn alt" href="tel:900202202">${ICO('phone')} ${t('Salvamento Marítimo')}</a></div>
+    <p class="note">${t('Fechas y horarios orientativos: cada ayuntamiento los fija cada año. Mira la bandera y los carteles de la playa.')}</p></div>`);
+}
+
 /* ---------- bloque en Planes ---------- */
 const SECCIONES = [
   ['mercados', 'store', 'Mercadillos', verMercados], ['productos', 'shopping-basket', 'Producto local', verProductos],
   ['fiestas', 'party-popper', 'Fiestas', verFiestas], ['practicas', 'leaf', 'Buenas prácticas', verPracticas],
+  ['socorrismo', 'life-buoy', 'Socorrismo', verSocorrismo],
   ['telefonos', 'phone', 'Teléfonos útiles', () => window.verTelefonos()],
+  ['colaborar', 'handshake', 'Quiero colaborar', () => { location.href = window.correoColaborar(); }],
 ];
 window.pintarGuia = () => {
   const box = document.getElementById('plGuia'); if (!box) return;

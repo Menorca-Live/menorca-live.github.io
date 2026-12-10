@@ -1,0 +1,24 @@
+name: Comprobar
+# En cada subida a main y en cada pull request: sintaxis de los scripts, JSON, los 6 idiomas de i18n.js,
+# la carcasa de sw.js y que no se haya subido la firma del APK (scripts/comprobar.mjs). No cambia nada.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['avisos.json', 'tiempo.json', 'agenda.json', 'instagram.json', 'ig/**', 'scripts/agenda-leidos.json']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: comprobar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/comprobar.mjs

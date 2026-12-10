@@ -1,5 +1,7 @@
 {
 const $ = s => document.querySelector(s);
+// Imágenes que fallan: <img data-quitar> se quita; <img data-quitar="padre"> quita también su contenedor (sin onerror en el HTML, por la CSP)
+document.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && i.hasAttribute('data-quitar')) (i.dataset.quitar === 'padre' ? i.parentNode : i).remove(); }, true);
 const t = window.t, LANG = window.LANG;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ZONAS = window.ZONAS, CAMS = window.WEBCAMS, MIRA = window.MIRADORES, PLAYAS = window.PLAYAS, AS = window.ASTRO;
@@ -34,7 +36,7 @@ $('#nav').addEventListener('click', e => { const b = e.target.closest('button');
 // hls.js (la librería para ver los directos) solo se descarga la primera vez que se abre una cámara
 let hlsLib = null;
 const cargarHls = () => hlsLib || (hlsLib = new Promise(ok => {
-  const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js';
+  const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js'; s.integrity = 'sha512-bqtMkEqGSOPPb8qbYSd9gHwR7C5mgmN+Z5Uaquvhana/U9H3zppGvlLV9HOdM7eYHF/GzzhS1lOGzCMhUvYcjQ=='; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
   s.onload = ok; s.onerror = () => { hlsLib = null; ok(); }; document.head.append(s);
 }));
 async function ponerHls(video, url, onFail) {
@@ -88,7 +90,7 @@ const map = L.map('map', { zoomControl: false, zoomSnap: .25 });
 const verIsla = () => map.fitBounds(ISLA, { paddingTopLeft: [4, 60], paddingBottomRight: [4, 130] });
 verIsla();
 const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imágenes © Esri' }).addTo(map);
-const callejero = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
+const callejero = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>' });
 // Fondo del mapa: se elige en el panel de Capas (capas.js)
 const capasCtl = { fondo(sat) { if (sat) { map.removeLayer(callejero); satelite.addTo(map); } else { map.removeLayer(satelite); callejero.addTo(map); } }, sat: () => map.hasLayer(satelite) };
 const icoCam = col => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: `<div class="pin" style="background:${col}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3z"/></svg></div>` });
@@ -534,12 +536,12 @@ const NIVEL = { yellow: ['Aviso amarillo', '#f2c230'], orange: ['Aviso naranja',
 const TIPO = { 'Wind': 'Viento', 'wind': 'Viento', 'coastalevent': 'Fenómenos costeros', 'Thunderstorm': 'Tormentas', 'Rain': 'Lluvia', 'rain': 'Lluvia', 'Fog': 'Niebla', 'high-temperature': 'Calor', 'low-temperature': 'Frío', 'snow-ice': 'Nieve', 'forest-fire': 'Incendios' };
 async function cargarAvisos() {
   let a = [];
-  try { a = (await fetch('avisos.json', { cache: 'no-store' }).then(r => r.json())).avisos || []; } catch {}
+  try { const r = await fetch('avisos.json', { cache: 'no-store' }), j = r.ok ? await r.json() : null; a = j && Array.isArray(j.avisos) ? j.avisos : []; } catch {}
   const f = d => new Date(d).toLocaleDateString(LANG, { weekday: 'short', day: 'numeric' }) + ' ' + hm(new Date(d));
-  const fila = x => { const [n, c] = NIVEL[x.nivel] || ['', '#999'], tx = x.textos[LANG] || x.textos.es || Object.values(x.textos)[0] || {}; return `<div class="row aviso" style="border-left:6px solid ${c}"><div><b>${t(n)} · ${t(TIPO[x.tipo] || x.tipo)}</b><span>${esc(f(x.inicio))} → ${esc(f(x.fin))}</span>${tx.texto ? `<span>${esc(tx.texto)}</span>` : ''}</div></div>`; };
+  const fila = x => { const [n, c] = NIVEL[x.nivel] || ['', '#999'], tx = x.textos[LANG] || x.textos.es || Object.values(x.textos)[0] || {}; return `<div class="row aviso" style="border-left:6px solid ${c}"><div><b>${t(n)} · ${esc(t(TIPO[x.tipo] || x.tipo))}</b><span>${esc(f(x.inicio))} → ${esc(f(x.fin))}</span>${tx.texto ? `<span>${esc(tx.texto)}</span>` : ''}</div></div>`; };
   $('#avisosList').innerHTML = a.length ? a.map(fila).join('') : `<div class="row"><span class="dot" style="background:#2a9a5c"></span><div><b>${t('Sin avisos activos')}</b><span>AEMET · Menorca</span></div></div>`;
   const el = $('#avisoMapa');
-  if (a.length) { const x = a[0], [n, c] = NIVEL[x.nivel]; el.style.display = 'grid'; el.style.background = c; const txt = `${t(n)} · ${t(TIPO[x.tipo] || x.tipo)}${a.length > 1 ? ` (+${a.length - 1})` : ''}`; el.innerHTML = ICO('triangle-alert') + (a.length > 1 ? `<small>${a.length}</small>` : ''); el.title = txt; el.setAttribute('aria-label', txt); el.onclick = () => { ir('tiempo'); setTimeout(() => $('#avisosSec').scrollIntoView({ behavior: 'smooth' }), 100); }; }
+  if (a.length) { const x = a[0], [n, c] = NIVEL[x.nivel]; el.style.display = 'grid'; el.style.background = c; const txt = `${t(n)} · ${esc(t(TIPO[x.tipo] || x.tipo))}${a.length > 1 ? ` (+${a.length - 1})` : ''}`; el.innerHTML = ICO('triangle-alert') + (a.length > 1 ? `<small>${a.length}</small>` : ''); el.title = txt; el.setAttribute('aria-label', txt); el.onclick = () => { ir('tiempo'); setTimeout(() => $('#avisosSec').scrollIntoView({ behavior: 'smooth' }), 100); }; }
   else el.style.display = 'none';
 }
 

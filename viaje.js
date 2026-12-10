@@ -59,3 +59,6 @@ window.pintarViaje = function () {
 };
 pintarViaje();
 }
+
+// Botón «¿Vienes unos días?» del mapa (antes era un <script> dentro de index.html; fuera por la CSP)
+document.getElementById('irViaje').onclick = () => { APP.ir('tiempo'); setTimeout(() => document.getElementById('viajeSec').scrollIntoView({ behavior: 'smooth' }), 80); };

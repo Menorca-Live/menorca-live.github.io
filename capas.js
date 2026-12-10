@@ -9,7 +9,7 @@ const TALAYOT = /talai|naveta|necr[oó]p|hipog|taula|megal|sepulcr|poblad|santua
 // Ficha de un punto con la brújula del sol. "modo" es el momento que se ve en el mapa (atardecer o amanecer).
 function ficha(p, tipo, modo) {
   const d = document.createElement('div'); d.className = 'ficha';
-  d.innerHTML = `${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+  d.innerHTML = `${p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-quitar>` : ''}
     <small>${esc(t(tipo))}</small><b>${esc(p.n)}</b>
     ${p.park ? `<span>${ICO('circle-parking')} ${t('Aparcamiento cerca')}</span>` : ''}
     ${window.solDesde ? solDesde({ lat: p.lat, lon: p.lon }, modo) : ''}

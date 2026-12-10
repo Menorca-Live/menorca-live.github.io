@@ -130,7 +130,8 @@ async function radar() {
   marcar(); clearInterval(timer); capasR.forEach(l => map.removeLayer(l)); capasR = [];
   if (!lluvia) { pintarLeyenda(); return; }
   try {
-    const j = await fetch('https://api.rainviewer.com/public/weather-maps.json').then(r => r.json());
+    const r = await fetch('https://api.rainviewer.com/public/weather-maps.json'), j = r.ok ? await r.json() : null;
+    if (!j || !j.radar || !Array.isArray(j.radar.past) || !j.host) throw new Error('radar');
     frames = [...j.radar.past, ...(j.radar.nowcast || [])].slice(-10);
     capasR = frames.map(f => L.tileLayer(`${j.host}${f.path}/256/{z}/{x}/{y}/4/1_1.png`, { opacity: 0, zIndex: 300, maxNativeZoom: 7, maxZoom: 18, attribution: 'RainViewer' }).addTo(map));
     fi = frames.length - 1; capasR[fi].setOpacity(.6); pintarLeyenda();

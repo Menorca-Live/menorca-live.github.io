@@ -12,21 +12,21 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Comprobar la clave de firma
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
         run: |
           if [ -z "$KS" ]; then echo "::warning::Falta el secreto ANDROID_KEYSTORE_B64 (ver README): no se crea la APK"; echo "SKIP=1" >> "$GITHUB_ENV"; fi
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         if: env.SKIP != '1'
         with:
           distribution: temurin
           java-version: 17
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         if: env.SKIP != '1'
         with:
-          node-version: 20
+          node-version: 22
       - name: Preparar Bubblewrap
         if: env.SKIP != '1'
         run: |

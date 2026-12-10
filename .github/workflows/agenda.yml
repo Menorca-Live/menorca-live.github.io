@@ -1,8 +1,10 @@
 name: Agenda
-# Una vez al día: próximos actos de Menorca -> agenda.json (mini calendario de Planes)
+# Dos veces al día (por si GitHub retrasa o se salta una): próximos actos de Menorca -> agenda.json (mini calendario de Planes)
+# Las horas del cron van en UTC: 5:23 y 14:41 (6:23 y 15:41 en Madrid en invierno). Si no cambia nada, no se hace commit.
 on:
   schedule:
     - cron: '23 5 * * *'
+    - cron: '41 14 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -15,10 +17,10 @@ jobs:
     env:
       TZ: Europe/Madrid
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
       - run: node scripts/agenda.mjs
       - name: Guardar
         run: |

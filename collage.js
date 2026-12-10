@@ -210,3 +210,6 @@ window.crearRecuerdo = () => {
 };
 document.querySelectorAll('.clBtn .clIco').forEach(e => e.innerHTML = ICO('clapperboard') || ICO('video'));
 }
+
+// Botón «Mi Menorca en vídeo» de la Galería (sin onclick en el HTML, por la CSP)
+document.getElementById('clBtn')?.addEventListener('click', () => window.crearRecuerdo && crearRecuerdo());

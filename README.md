@@ -19,7 +19,7 @@ Necesita dos secretos en *Settings → Secrets and variables → Actions*: `ANDR
 
 Las últimas fotos con #menorcalive (`instagram.json`) las trae `scripts/instagram.mjs` cada hora si existen los secretos `IG_TOKEN` e `IG_USER_ID` (API de Instagram, cuenta profesional).
 
-La agenda de Planes (`agenda.js`) lee `agenda.json`, que el flujo **Agenda** (`scripts/agenda.mjs`) prepara cada mañana con los actos de los próximos 31 días de ocioenmenorca.com (solo nombre, fecha, lugar, pueblo y tipo, más el enlace a la ficha original). Tenimpla y las webs de los ayuntamientos no se leen de forma automática porque su robots.txt no lo permite.
+La agenda de Planes (`agenda.js`) lee `agenda.json`, que el flujo **Agenda** (`scripts/agenda.mjs`) prepara dos veces al día con los actos de los próximos 31 días de ocioenmenorca.com (solo nombre, fecha, lugar, pueblo y tipo, más el enlace a la ficha original). Tenimpla y las webs de los ayuntamientos no se leen de forma automática porque su robots.txt no lo permite.
 
 La previsión (`tiempo.js`) se guarda una hora en el móvil. Si Open-Meteo no responde, la app usa `tiempo.json`, una copia que el flujo **Tiempo** (`scripts/tiempo.mjs`) prepara cada 3 horas desde Open-Meteo o, si falla, desde MET Noruega (sin olas: MET no cubre el Mediterráneo).
 
@@ -28,3 +28,9 @@ Los vídeos de la galería se copian a `ig/` (los 12 más recientes, reducidos a
 Los puntos del mapa (`lugares.js`) salen del mapa público de Google My Maps: el flujo **Mapa** (`.github/workflows/lugares.yml`) lo descarga cada día a las 5:23 UTC y ejecuta `scripts/lugares.mjs`. Solo se leen las carpetas *Playas*, *Monumentos y lugares de interés*, *Faros* y *Camí de Cavalls*; los puntos que empiezan por «Parking» se usan como aparcamiento del sitio más cercano. Para actualizar al momento: Actions → Mapa → Run workflow.
 
 Datos: Open-Meteo, AEMET (vía Meteoalarm), RainViewer, OSRM/OpenStreetMap, Esri, Windy, SunsetWx. Webcams: Avista Baleares y Visiona · ConectaBalear.
+
+## Comprobaciones automáticas
+
+En cada subida a `main` y en cada pull request, el flujo **Comprobar** (`.github/workflows/comprobar.yml`) ejecuta `scripts/comprobar.mjs`: sintaxis de los scripts, JSON válidos, los 6 idiomas de cada fila de `i18n.js`, que existan los archivos de la carcasa de `sw.js` y que no se haya subido la firma del APK. En local: `node scripts/comprobar.mjs`.
+
+Dependabot (`.github/dependabot.yml`) revisa cada mes las versiones de las acciones de GitHub.

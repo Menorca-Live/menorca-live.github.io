@@ -1,0 +1,12 @@
+# Dependabot: una vez al mes mira si hay versiones nuevas de las acciones de GitHub (checkout, setup-node, setup-java)
+# y abre un pull request con el cambio. La app no usa paquetes npm, así que solo se vigilan las acciones.
+# Ojo: un pull request que toque apk.yml genera un APK nuevo al aceptarlo en main.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "Acciones"
