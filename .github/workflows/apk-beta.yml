@@ -45,6 +45,19 @@ jobs:
           V=$((100 + GITHUB_RUN_NUMBER))
           jq ".appVersionCode=$V | .appVersionName=\"beta.$GITHUB_RUN_NUMBER\"" twa-manifest.json > t.json && mv t.json twa-manifest.json
           bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+      - name: Añadir el widget del sol
+        # Bubblewrap no hace widgets: se copian los archivos de android-beta/widget/ y se declara en el AndroidManifest
+        working-directory: android-beta
+        run: |
+          PKG=$(jq -r .packageId twa-manifest.json); INICIO=$(jq -r .fullScopeUrl twa-manifest.json); NOMBRE=$(jq -r .launcherName twa-manifest.json)
+          D="app/src/main/java/${PKG//.//}"
+          test -f "$D/LauncherActivity.java"
+          sed -e "s|__PKG__|$PKG|" -e "s|__INICIO__|$INICIO|" widget/java/WidgetSol.java > "$D/WidgetSol.java"
+          cp -r widget/res/. app/src/main/res/
+          M=app/src/main/AndroidManifest.xml
+          grep -q 'android.permission.INTERNET' $M || sed -i '0,/<application/s|<application|<uses-permission android:name="android.permission.INTERNET"/>\n    <application|' $M
+          sed -i "s|</application>|    <receiver android:name=\"$PKG.WidgetSol\" android:exported=\"false\" android:label=\"Sol · $NOMBRE\">\n            <intent-filter><action android:name=\"android.appwidget.action.APPWIDGET_UPDATE\"/></intent-filter>\n            <meta-data android:name=\"android.appwidget.provider\" android:resource=\"@xml/widget_sol_info\"/>\n        </receiver>\n    </application>|" $M
+          grep -n "WidgetSol\|INTERNET\|appwidget" $M
       - name: Compilar y firmar
         working-directory: android-beta
         env:

@@ -84,3 +84,24 @@ catch (e) {
 }
 fs.writeFileSync('tiempo.json', JSON.stringify({ actualizado: new Date().toISOString(), ...datos }));
 console.log('tiempo.json de', datos.fuente, '·', Math.round(fs.statSync('tiempo.json').size / 1024), 'KB');
+
+/* ---------- widget de Android -> widget.json ----------
+   Próximos amaneceres y atardeceres (4 días) con la mejor nota y el mejor mirador, con el mismo cálculo que la app.
+   El widget elige él mismo el siguiente de cada tipo, así sigue bien aunque el bot tarde horas en volver a pasar.
+   Más allá de la previsión de los miradores (3 días) va la hora sin nota. */
+const eventos = [];
+for (let dia = 0; dia < 4; dia++) for (const modo of ['amanecer', 'atardecer']) {
+  const f = new Date(); f.setDate(f.getDate() + dia); f.setHours(12, 0, 0, 0);
+  let mejor = null;
+  MIRA.forEach((m, i) => {
+    const hh = datos.pts[i]?.hourly; if (!hh || (m.mira !== modo && m.mira !== 'ambos')) return;
+    const s = ASTRO.horasSol(f, m.lat, m.lon), ev = modo === 'atardecer' ? s.atardecer : s.amanecer;
+    const n = window.TIEMPO.nota(hh, hh.time.indexOf(local(new Date(ev.getTime() + 30 * 60000))));
+    if (n != null && (!mejor || n > mejor.nota)) mejor = { nota: n, sitio: m.nombre, ev };
+  });
+  const s = ASTRO.horasSol(f, BASE[0], BASE[1]), ev = mejor ? mejor.ev : modo === 'atardecer' ? s.atardecer : s.amanecer;
+  eventos.push({ tipo: modo, t: ev.getTime(), hora: `${p2(ev.getHours())}:${p2(ev.getMinutes())}`, nota: mejor ? mejor.nota : null, sitio: mejor ? mejor.sitio : null });
+}
+eventos.sort((a, b) => a.t - b.t);
+fs.writeFileSync('widget.json', JSON.stringify({ actualizado: new Date().toISOString(), fuente: datos.fuente, eventos }, null, 1) + '\n');
+console.log('widget.json:', eventos.slice(0, 2).map(e => `${e.tipo} ${e.hora} ${e.nota ?? '–'} ${e.sitio ?? ''}`).join(' · '));

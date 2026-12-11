@@ -1,5 +1,5 @@
 name: Tiempo
-# Cada 3 horas: copia de respaldo de la previsión -> tiempo.json
+# Cada 3 horas: copia de respaldo de la previsión -> tiempo.json y los datos del widget de Android (widget.json)
 # (Open-Meteo y, si falla, MET Noruega). La app la usa si no puede pedir la previsión ella misma.
 on:
   schedule:
@@ -25,7 +25,7 @@ jobs:
         run: |
           git config user.name "tiempo-bot"
           git config user.email "tiempo-bot@users.noreply.github.com"
-          git add tiempo.json
+          git add tiempo.json widget.json
           git diff --cached --quiet && exit 0
           git commit -m "Previsión de respaldo"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done

@@ -51,5 +51,37 @@ async function pedir(clave, url) {
     throw e;
   }
 }
-window.TIEMPO = { DIR, COSTAS, BASE, pedir };
+// Nota del cielo (0-100), igual para el atardecer y el amanecer. Los factores (nubes por capas, visibilidad,
+// humedad y lluvia) se inspiran en el modelo de r-ayin/sunset-prediction (MIT); el cálculo es nuestro.
+// Se hace la media de la hora del sol, la anterior y la siguiente. Si falta la visibilidad o la humedad
+// (copia de MET Noruega), ese factor cuenta como neutro.
+function medias(h, k) {
+  const m = c => { const a = h[c]; if (!a) return null; const v = [k - 1, k, k + 1].map(i => a[i]).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const low = m('cloud_cover_low'), mid = m('cloud_cover_mid'), high = m('cloud_cover_high');
+  if (low == null || high == null) return null;
+  const alto = Math.max(mid ?? 0, high);
+  return { low, alto, tc: m('cloud_cover') ?? 100 - (100 - low) * (100 - alto) / 100, vis: m('visibility'), hum: m('relative_humidity_2m'), lluvia: m('precipitation_probability') ?? 0 };
+}
+function nota(h, k) {
+  const x = k < 0 || !h ? null : medias(h, k); if (!x) return null;
+  const { low, alto, tc, hum, lluvia } = x, vis = x.vis == null ? null : x.vis / 1000, cubierto = tc > 80;
+  let p = 0;
+  // 1. Tipo de nubes: las altas y medias se tiñen de color; las bajas tapan el sol
+  if (alto >= 30 && low < 40 && !cubierto) p += 45;
+  else if (low >= 20 && low <= 55 && alto < 40 && !cubierto) p += 30;
+  else if (tc >= 10 && tc <= 75) p += 25;
+  else if (tc < 10) p += 8;
+  else p -= 10;
+  if (alto > 15 && low > 10) p += 8; else if (alto > 40 && low < 40 && !cubierto) p += 4;
+  // 2. Visibilidad (aire limpio = colores más vivos)
+  p += vis == null ? 10 : vis >= 20 ? 20 : vis >= 12 ? 14 : vis >= 6 ? 6 : -8;
+  // 3. Humedad
+  p += hum == null ? 8 : hum >= 40 && hum <= 60 ? 16 : (hum >= 30 && hum < 40) || (hum > 60 && hum <= 75) ? 9 : hum > 85 ? -10 : hum > 75 ? 3 : 5;
+  // 4. Lluvia
+  p -= lluvia > 50 ? 18 : lluvia > 25 ? 9 : 0;
+  // 5. Cielo total: muy cubierto resta, algo de nubes suma
+  if (tc > 75) p -= 10 * (tc - 75) / 25; else if (tc >= 15 && tc <= 60) p += 6;
+  return Math.max(0, Math.min(100, Math.round(p * 100 / 95)));
+}
+window.TIEMPO = { DIR, COSTAS, BASE, pedir, medias, nota };
 }
