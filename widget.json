@@ -1,0 +1,62 @@
+{
+ "actualizado": "2026-12-11T09:34:09.836Z",
+ "fuente": "Open-Meteo",
+ "eventos": [
+  {
+   "tipo": "amanecer",
+   "t": 1796972128110,
+   "hora": "07:55",
+   "nota": 78,
+   "sitio": "Binibeca Vell"
+  },
+  {
+   "tipo": "atardecer",
+   "t": 1797006059979,
+   "hora": "17:20",
+   "nota": 93,
+   "sitio": "Pont d'en Gil"
+  },
+  {
+   "tipo": "amanecer",
+   "t": 1797058569662,
+   "hora": "07:56",
+   "nota": 68,
+   "sitio": "Es Castell (Cales Fonts)"
+  },
+  {
+   "tipo": "atardecer",
+   "t": 1797092466930,
+   "hora": "17:21",
+   "nota": 68,
+   "sitio": "Pont d'en Gil"
+  },
+  {
+   "tipo": "amanecer",
+   "t": 1797145020403,
+   "hora": "07:57",
+   "nota": 80,
+   "sitio": "Binibeca Vell"
+  },
+  {
+   "tipo": "atardecer",
+   "t": 1797178790392,
+   "hora": "17:19",
+   "nota": 93,
+   "sitio": "Cap de Cavalleria"
+  },
+  {
+   "tipo": "amanecer",
+   "t": 1797231523068,
+   "hora": "07:58",
+   "nota": null,
+   "sitio": null
+  },
+  {
+   "tipo": "atardecer",
+   "t": 1797265229875,
+   "hora": "17:20",
+   "nota": null,
+   "sitio": null
+  }
+ ]
+}
