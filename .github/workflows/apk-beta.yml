@@ -1,0 +1,64 @@
+name: APK Android Beta
+# Crea la APK de la BETA de pruebas (com.menorcalive.beta, abre https://menorca-live.github.io/beta/).
+# Se instala al lado de la app final sin sustituirla. Solo se lanza a mano: Actions → APK Android Beta → Run workflow.
+# Se publica siempre en la misma «release» de pruebas (apk-beta), así el enlace de descarga no cambia:
+#   https://github.com/Menorca-Live/menorca-live.github.io/releases/download/apk-beta/menorca-live-beta.apk
+# No cuenta como «latest»: el enlace de la app final sigue siendo el de siempre.
+# Usa la misma firma que la final (secretos ANDROID_KEYSTORE_B64 y ANDROID_KS_PASS).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk-beta
+  cancel-in-progress: false
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Comprobar la clave de firma
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS" ]; then echo "::error::Falta el secreto ANDROID_KEYSTORE_B64"; exit 1; fi
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Preparar Bubblewrap
+        run: |
+          npm i -g @bubblewrap/cli
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          [ -e "$ANDROID_HOME/tools" ] || sudo ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
+      - name: Generar proyecto Android
+        working-directory: android-beta
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          echo "$KS" | base64 -d > android.keystore
+          V=$((100 + GITHUB_RUN_NUMBER))
+          jq ".appVersionCode=$V | .appVersionName=\"beta.$GITHUB_RUN_NUMBER\"" twa-manifest.json > t.json && mv t.json twa-manifest.json
+          bubblewrap update --skipVersionUpgrade --manifest=./twa-manifest.json
+      - name: Compilar y firmar
+        working-directory: android-beta
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KS_PASS }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KS_PASS }}
+        run: |
+          bubblewrap build --skipPwaValidation --manifest=./twa-manifest.json
+          ls -la *.apk
+      - name: Publicar en la release de pruebas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android-beta/app-release-signed.apk menorca-live-beta.apk
+          gh release delete apk-beta --cleanup-tag -y || true
+          gh release create apk-beta menorca-live-beta.apk --prerelease --latest=false \
+            --title "Menorca live Beta (pruebas) · beta.$GITHUB_RUN_NUMBER" \
+            --notes "APK de **pruebas**. Se instala al lado de la app final y abre https://menorca-live.github.io/beta/. No la compartas: para el público está la versión final."
