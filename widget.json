@@ -1,27 +1,27 @@
 {
- "actualizado": "2026-12-11T09:34:09.836Z",
+ "actualizado": "2026-12-11T20:05:06.386Z",
  "fuente": "Open-Meteo",
  "eventos": [
   {
    "tipo": "amanecer",
-   "t": 1796972128110,
-   "hora": "07:55",
+   "t": 1796972185099,
+   "hora": "07:56",
    "nota": 78,
-   "sitio": "Binibeca Vell"
+   "sitio": "Monte Toro"
   },
   {
    "tipo": "atardecer",
    "t": 1797006059979,
    "hora": "17:20",
-   "nota": 93,
+   "nota": 68,
    "sitio": "Pont d'en Gil"
   },
   {
    "tipo": "amanecer",
-   "t": 1797058569662,
-   "hora": "07:56",
+   "t": 1797058632150,
+   "hora": "07:57",
    "nota": 68,
-   "sitio": "Es Castell (Cales Fonts)"
+   "sitio": "Monte Toro"
   },
   {
    "tipo": "atardecer",
@@ -34,15 +34,15 @@
    "tipo": "amanecer",
    "t": 1797145020403,
    "hora": "07:57",
-   "nota": 80,
+   "nota": 43,
    "sitio": "Binibeca Vell"
   },
   {
    "tipo": "atardecer",
-   "t": 1797178790392,
-   "hora": "17:19",
-   "nota": 93,
-   "sitio": "Cap de Cavalleria"
+   "t": 1797178804190,
+   "hora": "17:20",
+   "nota": 80,
+   "sitio": "Monte Toro"
   },
   {
    "tipo": "amanecer",
