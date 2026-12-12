@@ -1,10 +1,10 @@
 name: Mapa
-# Una vez al día: descarga tu mapa público de Google My Maps y actualiza lugares.js
+# Dos veces al día (los enlaces de las fotos de Google caducan): descarga tu mapa público de Google My Maps y actualiza lugares.js
 # (carpetas Playas, Monumentos y lugares de interés, Faros y Camí de Cavalls).
-# Solo guarda si cambian los puntos; si la descarga falla, no toca nada.
+# Guarda si cambian los puntos o los enlaces de las fotos; si la descarga falla, no toca nada.
 on:
   schedule:
-    - cron: '23 5 * * *'
+    - cron: '23 5,17 * * *'
   workflow_dispatch:
 permissions:
   contents: write
