@@ -23,7 +23,7 @@ La agenda de Planes (`agenda.js`) lee `agenda.json`, que el flujo **Agenda** (`s
 
 La previsión (`tiempo.js`) se guarda una hora en el móvil. Si Open-Meteo no responde, la app usa `tiempo.json`, una copia que el flujo **Tiempo** (`scripts/tiempo.mjs`) prepara cada 3 horas desde Open-Meteo o, si falla, desde MET Noruega (sin olas: MET no cubre el Mediterráneo).
 
-El mismo flujo genera `widget.json`: los próximos amaneceres y atardeceres con la mejor nota y el mejor mirador, calculados igual que en la app (`medias()` y `nota()` están en `tiempo.js`). Lo usa el widget de Android del APK beta (`android-beta/widget/`), que el flujo **APK Android Beta** añade al proyecto de Bubblewrap.
+El mismo flujo genera `widget.json`: los próximos amaneceres y atardeceres con la mejor nota y el mejor mirador, calculados igual que en la app (`medias()` y `nota()` están en `tiempo.js`). Lo usa el widget del sol de Android (`android/widget/`), que los flujos **APK Android** y **APK Android Beta** añaden al proyecto de Bubblewrap.
 
 Los vídeos de la galería se copian a `ig/` (los 12 más recientes, reducidos a 720 px con ffmpeg).
 
