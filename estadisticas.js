@@ -28,7 +28,7 @@ window.ESTADISTICAS = {
   })().finally(() => setTimeout(() => cache = null, 5 * 60e3))),   // se vuelve a pedir pasados 5 min
 };
 
-if (CODIGO) {
+if (CODIGO && !ENTORNO.beta) {   // en la beta no se cuentan visitas
   const s = document.createElement('script');
   s.async = true;
   s.src = SCRIPT;

@@ -42,6 +42,7 @@ window.solDesde = (p, modo) => `<div class="solCard"><div class="solCab">${t('D�
 let origen = null;
 try { origen = JSON.parse(localStorage.getItem('origen') || 'null'); } catch {}
 if (!origen) origen = { ...PUEBLOS[0] };
+window.ORIGEN = { get: () => origen, set: o => { origen = o; guardarOrigen(); }, gps: () => usarGPS() };   // lo usa servicios.js
 const guardarOrigen = () => { try { localStorage.setItem('origen', JSON.stringify(origen)); } catch {} };
 function usarGPS() {
   return new Promise(ok => {
@@ -115,8 +116,69 @@ window.alternarSol = (p, primero = 'atardecer') => {
 };
 window.fijarSol = (p, modo) => { ultimo = claveP(p); modoUlt = modo; };
 
+/* --- aviso en el calendario: un evento que empieza a la hora de salir ---
+   El evento empieza a la hora de salir, así el aviso normal del calendario ya llega a tiempo.
+   Dos formas: Google Calendar (va bien en Android) y archivo .ics (iPhone, Samsung, Outlook…), que además lleva dos avisos propios. */
+const fICS = d => new Date(Math.floor(d / 60000) * 60000).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');   // al minuto
+const escICS = s => String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, m => '\\' + m).replace(/\n/g, '\\n');
+function datosAviso(p, modo, ruta) {
+  const ev = evento(p, modo);
+  const ini = ruta && !ruta.tarde ? ruta.salida : new Date(ev.objetivo - 60 * 60000);   // sin ruta: 1 h antes
+  const fin = modo === 'atardecer' ? ev.extra[1] : ev.gFin;
+  const n = window.notaPrevista ? notaPrevista(p, ev.sol, modo) : null;
+  const titulo = `${modo === 'atardecer' ? t('Atardecer') : t('Amanecer')}: ${p.nombre} · ${hm(ev.sol)}`;
+  const desc = [
+    ruta && !ruta.tarde ? `${t('Sal antes de las')} ${hm(ruta.salida)} (${t('desde')} ${ruta.desde}).` : '',
+    `${modo === 'atardecer' ? t('El sol se pone a las') : t('El sol sale a las')} ${hm(ev.sol)} · Golden hour ${hm(ev.gIni)}–${hm(ev.gFin)}.`,
+    n != null ? `${t('Previsión del cielo')}: ${n}/100 (${t('puede cambiar: míralo antes de salir')}).` : '',
+    `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`,
+    location.origin + location.pathname,
+  ].filter(Boolean).join('\n');
+  return { ini, fin, titulo, desc, lugar: `${p.nombre}, Menorca` };
+}
+function archivoICS(d) {
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Menorca live//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+    `UID:${fICS(d.ini)}-${Math.random().toString(36).slice(2)}@menorca-live.github.io`, `DTSTAMP:${fICS(new Date())}`,
+    `DTSTART:${fICS(d.ini)}`, `DTEND:${fICS(d.fin)}`, `SUMMARY:${escICS(d.titulo)}`, `LOCATION:${escICS(d.lugar)}`, `DESCRIPTION:${escICS(d.desc)}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escICS(d.titulo)}`, 'TRIGGER:-PT15M', 'END:VALARM',
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${escICS(d.titulo)}`, 'TRIGGER:PT0M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'];
+  // Líneas largas partidas como pide el formato (continuación con un espacio delante)
+  const doblar = l => l.length <= 60 ? l : l.match(/.{1,60}/gu).join('\r\n ');
+  return L.map(doblar).join('\r\n') + '\r\n';
+}
+function verAviso(p, modo, ruta) {
+  const d = datosAviso(p, modo, ruta);
+  const g = 'https://calendar.google.com/calendar/render?' + new URLSearchParams({ action: 'TEMPLATE', text: d.titulo, dates: `${fICS(d.ini)}/${fICS(d.fin)}`, details: d.desc, location: d.lugar }).toString().replace('%2F', '/');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const bG = `<a class="btn${ios ? ' alt' : ''}" id="avG" style="color:#fff;text-decoration:none" target="_blank" rel="noopener" href="${esc(g)}">${ICO('calendar')} Google Calendar</a>`;
+  const bI = `<button class="btn${ios ? '' : ' alt'}" id="avI">${ICO('calendar-days')} ${t('Calendario del móvil (.ics)')}</button>`;
+  A.abrirModal(t('Avisarme para salir'), `<div class="about">
+    <p><b>${esc(d.titulo)}</b><br>${t('El aviso salta a las')} <b>${hm(d.ini)}</b>${ruta && !ruta.tarde ? ` (${t('hora de salir')}, ${t('desde')} ${esc(ruta.desde)})` : ` (${t('1 h antes')})`}.</p>
+    <div style="display:grid;gap:10px;margin:14px 0">${ios ? bI + bG : bG + bI}</div>
+    <p class="note">${t('Se guarda en tu calendario, no en Menorca live: puedes cambiarlo o borrarlo allí. La nota del cielo puede cambiar; mírala antes de salir.')}</p>
+  </div>`);
+  $('#avI').onclick = () => {
+    const nombre = `menorca-live-${modo}.ics`, blob = new Blob([archivoICS(d)], { type: 'text/calendar' });
+    // En iPhone, abrir el archivo directamente saca «Añadir al calendario»; en el resto se descarga
+    if (ios) { location.href = URL.createObjectURL(blob); return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    A.toast(t('Abre el archivo descargado para añadirlo al calendario'), 3500);
+  };
+}
+
+// Para la ficha de mirador (cristal.js): hora del sol y aviso con la ruta ya calculada
+window.eventoSol = evento;
+window.avisarSalida = async (p, modo) => {
+  const ev = evento(p, modo), r = await rutaA(origen, p), salida = new Date(ev.objetivo - (r.coche + r.pie + MARGEN) * 60000);
+  // Si ya no da tiempo a la golden hour, un aviso no sirve: se enseña el plan con las alternativas
+  if (salida < new Date()) { A.toast(t('Para la golden hour ya no llegas'), 3500); return planear({ ...p, modo }); }
+  verAviso(p, modo, { salida, desde: origen.nombre });
+};
+
 /* --- el panel --- */
-let modoPlan = null, token = 0;
+let modoPlan = null, token = 0, rutaAviso = null;
 const slug = s => s.toLowerCase().normalize('NFD').replace(/^(playa|platja|faro|far) de /, '').replace(/[^a-z]/g, '');
 const tagsDe = p => p.tags || [...new Set([slug(p.nombre), slug(PUEBLOS.slice().sort((a, b) => distKm(p, a) - distKm(p, b))[0].nombre), 'menorca'])];
 
@@ -139,6 +201,7 @@ window.planear = async function (p) {
       <div><span>${t('Previsión del cielo')}</span><b style="color:${n == null ? 'inherit' : A.colNota(n)}">${n == null ? '–' : n + '/100'}</b></div>
     </div>
     <button class="btn" id="pFoto">${ICO('camera')} ${t('Comparte tu foto con la previsión')}</button>
+    <button class="btn alt" id="pAviso">${ICO('bell')} ${t('Avisarme para salir')}</button>
     <p class="note">${ev.extra[0]}: ${hm(ev.extra[1])}. ${t('En el mapa, la línea amarilla marca por dónde sale el sol y la naranja por dónde se pone.')}</p>
     <div class="sec"><h3>${t('Salgo desde')}</h3></div>
     <div class="desde">${rapidos.map(x => `<button data-o="${PUEBLOS.indexOf(x)}" class="${!origen.gps && origen.nombre === x.nombre ? 'on' : ''}">${esc(x.nombre)}</button>`).join('')}<button data-o="gps" class="${origen.gps ? 'on' : ''}">${ICO('navigation')} ${t('Aquí')}</button>
@@ -151,6 +214,8 @@ window.planear = async function (p) {
     <div class="list" id="pAlt"><p class="note">${t('Buscando alternativas…')}</p></div>
   </div>`;
   $('#pFoto').onclick = () => window.compartirFoto && compartirFoto(p, modoPlan);
+  rutaAviso = null;
+  $('#pAviso').onclick = () => verAviso(p, modoPlan, rutaAviso);
   $('#pBack').onclick = () => { capa.clearLayers(); A.pintarZona(); };
   box.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { modoPlan = b.dataset.pm; planear({ ...p, modo: b.dataset.pm }); });
   box.querySelectorAll('[data-o]').forEach(b => b.onclick = async () => {
@@ -167,6 +232,7 @@ window.planear = async function (p) {
   const dest = r.park || p;
   const salida = new Date(ev.objetivo - (r.coche + r.pie + MARGEN) * 60000), llegada = new Date(Date.now() + (r.coche + r.pie) * 60000);
   const tarde = salida < new Date(), llegaSol = llegada < ev.sol;
+  rutaAviso = { salida, tarde, desde: origen.nombre };
   L.marker([origen.lat, origen.lon], { icon: icoO }).addTo(capa);
   if (r.linea) L.polyline(r.linea, { color: '#2f9bd1', weight: 5, opacity: .9 }).addTo(capa);
   if (r.park) L.polyline([[r.park.lat, r.park.lon], [p.lat, p.lon]], { color: '#fff', weight: 3, dashArray: '2 7', interactive: false }).addTo(capa);

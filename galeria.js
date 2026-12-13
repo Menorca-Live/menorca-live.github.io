@@ -24,7 +24,9 @@ const vacio = (titulo, texto) => `<div class="galVacio"><b>${titulo}</b>${texto}
 
 async function cargar() {
   if (datos !== undefined) return datos;
-  try { datos = await fetch('instagram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null); } catch { datos = null; }
+  try { datos = await fetch(ENTORNO.datos + 'instagram.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
+    // En la beta, las fotos y vídeos (ig/…) están en la web final
+    if (datos && ENTORNO.datos) for (const p of [...(datos.propias || []), ...(datos.etiquetadas || [])]) for (const k of ['img', 'mp4']) if (p[k] && !/^https?:|^\//.test(p[k])) p[k] = ENTORNO.datos + p[k]; } catch { datos = null; }
   return datos;
 }
 const fecha = f => f ? new Date(f).toLocaleDateString(LANG, { day: 'numeric', month: 'short' }) : '';

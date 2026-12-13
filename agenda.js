@@ -17,7 +17,7 @@ async function cargar() {
     const k = 'agenda', g = JSON.parse(localStorage.getItem(k) || 'null');
     // Se guarda en el móvil 6 horas: la agenda solo cambia una vez al día
     if (g && Date.now() - g.t < 6 * 36e5) return datos = g.j;
-    const j = await fetch('agenda.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
+    const j = await fetch(ENTORNO.datos + 'agenda.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null);
     if (j) localStorage.setItem(k, JSON.stringify({ t: Date.now(), j }));
     datos = j || g?.j || null;
   } catch { datos = null; }

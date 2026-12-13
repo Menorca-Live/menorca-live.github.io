@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="cristal">
 <head>
 <meta charset="utf-8">
 <!-- CSP: qué puede cargar la página. Si añades un servicio nuevo (API, cámara, iframe), añade aquí su dominio o se bloqueará.
@@ -7,7 +7,7 @@
      scripts/comprobar.mjs lo vigila en cada subida. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdnjs.cloudflare.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://api.open-meteo.com https://marine-api.open-meteo.com https://api.rainviewer.com https://router.project-osrm.org https://menorcalive.goatcounter.com https://str4.strei.es https://str2.eivotv.es https://livecam.conectabalear.tv; frame-src https://embed.windy.com; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e5a6b">
+<meta name="theme-color" content="#dfeaef">
 <title>Menorca en directo</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -15,7 +15,7 @@
 <meta property="og:title" content="Menorca live">
 <meta property="og:image" content="media/logo-oscuro.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Inter:wght@400;500;600&family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
 /* VOICE everyday, sunny, a local's tip sheet
@@ -250,7 +250,7 @@ header h1{font-size:clamp(17px,4.9vw,24px);white-space:nowrap;overflow:hidden;mi
 #alerta .nota{background:#0002;border-radius:999px;padding:2px 8px;font-weight:800;font-size:12.5px}#alerta.top .nota{background:#fff3}
 #avisoMapa{display:none;position:relative;border:0;border-radius:50%;color:#10262d;width:40px;height:40px;padding:0;place-items:center;box-shadow:0 2px 8px #0003}#avisoMapa .ico{width:20px;height:20px}#avisoMapa small{position:absolute;top:-4px;right:-4px;background:var(--ink);color:var(--bg);border-radius:999px;font-size:11px;font-weight:800;min-width:18px;height:18px;display:grid;place-items:center}
 #capas{top:58px}
-#leyenda{top:auto;bottom:128px;left:10px;font-size:13px;line-height:1.5}
+#leyenda{top:112px;bottom:auto;left:10px;font-size:13px;line-height:1.5}   /* debajo del atardecer y los avisos: abajo la tapaba el panel */
 .solTag{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;background:#ffb547;color:#3a1d00;font-weight:700;font-size:12px;padding:3px 8px;display:flex;align-items:center;gap:4px;border-radius:999px;box-shadow:0 2px 6px #0004}
 .solTag .ico{width:14px;height:14px}
 .solTag.amanecer{background:#f5b81f}.solTag.atardecer{background:#ff6f4a;color:#fff}.solTag.flojo{opacity:.85;font-size:11px}
@@ -317,7 +317,9 @@ header h1{font-size:clamp(17px,4.9vw,24px);white-space:nowrap;overflow:hidden;mi
 .gal .vid{position:absolute;top:5px;right:6px;color:#fff;font-size:13px;text-shadow:0 1px 3px #000}
 .visitas{display:flex;align-items:center;gap:6px;margin:4px 0 10px;font-size:14px;color:var(--soft)}
 .visitas svg{width:16px;height:16px}
-.visitas b{color:var(--ink)}
+.visitas b{color:#fff}
+.beta header h1{position:relative;overflow:visible}
+.beta header h1::after{content:"BETA";position:absolute;left:0;top:100%;margin-top:1px;padding:0 5px;border-radius:4px;background:#ff7a59;color:#fff;font:800 9px/1.5 Inter,sans-serif;letter-spacing:.06em}
 #galSeg button{padding:8px 4px;font-size:14px;line-height:1.15}
 .recLista{display:grid;gap:10px}
 .recCta{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--ink)}
@@ -389,6 +391,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 .plMot .ico,.trip .ico,.row span .ico{width:1.05em;height:1.05em;opacity:.85}
 #nueva .ico{margin-right:4px}
 .pcFondo{margin:0 2px 8px;display:flex}.pcFondo button{flex:1;padding:7px 0;min-height:34px;font-size:14px}</style>
+<link rel="stylesheet" href="cristal.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="isla" viewBox="0 0 1000 680.1"><path pathLength="1" d="M0.0 177.7L9.0 189.6L4.6 189.2L9.6 195.1L6.5 207.4L13.4 208.6L7.0 216.9L15.3 222.2L26.2 221.8L28.2 213.5L38.3 227.7L41.6 215.4L41.4 226.8L57.4 227.8L84.0 210.9L64.0 226.1L83.0 230.8L68.0 234.5L70.5 245.0L65.3 243.5L71.8 247.1L75.2 266.7L80.4 262.0L90.4 269.2L78.7 267.4L72.8 283.4L76.8 297.1L83.5 296.0L77.0 300.3L81.0 313.0L63.3 333.4L66.5 346.9L60.2 356.3L65.3 361.6L58.7 367.5L54.3 391.4L61.8 406.7L80.4 398.0L80.4 389.0L84.9 391.8L81.0 398.3L87.7 396.6L90.2 405.5L96.6 397.1L117.9 408.0L144.8 402.4L173.4 406.6L194.6 392.6L196.1 405.2L203.4 405.3L208.2 394.5L214.1 401.5L224.2 398.8L230.2 381.6L233.7 389.0L261.4 382.7L271.8 375.7L271.7 366.7L289.1 378.7L313.2 366.4L316.5 373.3L310.4 375.1L316.9 380.8L337.9 376.7L357.3 389.9L370.8 384.6L370.7 393.2L378.5 397.1L397.1 398.0L412.7 410.9L423.8 405.7L437.2 410.4L508.5 451.3L535.6 469.8L536.9 480.9L550.5 495.6L609.1 532.4L628.1 539.3L636.3 530.5L636.1 543.3L654.7 552.0L662.9 545.2L659.3 555.6L697.5 583.4L703.1 575.2L708.9 592.5L729.8 609.1L764.6 627.5L767.4 621.2L776.9 642.3L782.2 631.4L796.0 638.0L797.1 632.0L809.6 646.2L806.7 651.0L816.3 646.6L836.5 670.6L835.6 663.3L847.1 661.9L886.6 680.1L912.1 674.9L940.8 646.3L934.5 632.3L940.9 634.9L947.5 622.1L955.0 625.3L944.4 603.2L964.1 583.8L957.9 573.2L958.7 549.2L946.9 549.6L945.3 547.5L961.6 543.5L949.1 522.7L939.2 520.8L942.2 515.5L935.0 512.4L940.2 510.2L936.4 505.0L907.6 492.0L901.0 497.5L903.9 482.2L878.0 481.1L866.6 471.5L867.1 466.5L892.5 479.7L893.0 474.4L906.5 477.7L904.7 472.5L907.1 471.3L930.1 487.9L940.5 479.5L941.6 495.6L967.3 513.4L961.0 518.5L967.3 532.8L1000.0 515.4L965.3 508.8L970.0 495.0L959.8 477.5L963.6 462.1L944.8 465.8L935.3 452.1L940.0 447.1L934.1 434.6L920.8 430.3L929.2 418.4L920.7 416.4L920.8 399.3L900.2 378.6L901.8 364.9L916.9 351.5L907.7 349.2L911.9 338.7L882.8 337.6L881.8 331.9L896.3 328.3L892.0 315.1L879.8 318.9L883.9 306.6L863.4 304.8L874.0 277.9L871.7 268.2L884.9 260.9L872.2 261.8L873.8 251.8L864.9 245.4L863.9 234.3L875.5 225.7L879.4 227.1L891.1 224.9L857.2 220.9L855.1 213.3L820.4 219.7L816.6 227.9L800.0 225.2L792.8 217.3L798.8 211.8L778.8 209.6L785.6 200.9L775.4 185.2L771.8 193.7L777.6 199.5L772.7 203.6L767.9 194.0L762.5 202.9L775.3 228.5L771.7 233.6L768.3 222.5L764.4 227.5L757.2 200.1L765.8 183.5L760.0 190.2L749.9 193.4L767.3 171.6L765.5 161.5L764.1 167.2L757.0 165.2L758.1 156.3L749.0 159.4L752.8 138.5L745.6 132.0L738.0 136.1L739.5 142.8L729.5 155.3L734.5 159.9L728.4 163.8L724.2 154.6L715.9 158.7L703.9 151.8L704.4 141.4L713.3 136.2L707.8 128.6L705.5 134.7L696.0 128.0L694.9 135.3L688.5 135.2L692.4 120.1L684.3 108.1L699.1 109.3L692.3 101.5L699.7 94.0L694.3 90.4L695.4 76.6L705.9 77.3L711.0 69.9L687.2 63.5L677.9 51.9L661.6 56.6L652.7 47.9L643.7 54.2L645.1 69.5L655.4 82.2L647.7 85.7L654.8 98.4L649.0 116.6L651.6 129.5L645.5 139.2L645.2 132.9L637.8 137.9L644.4 129.5L639.4 131.2L631.8 141.6L637.6 145.7L624.1 154.4L613.0 130.1L619.9 127.0L631.9 82.9L638.6 76.9L638.3 64.2L624.6 65.0L622.2 83.3L593.8 84.7L590.3 107.2L581.3 108.3L573.6 94.7L574.2 76.1L562.2 71.8L568.9 48.9L561.9 46.1L561.5 35.3L574.1 11.5L565.4 11.2L562.1 0.0L541.3 0.6L557.5 17.0L558.7 31.8L551.4 35.0L555.8 49.4L546.2 34.8L542.7 52.0L536.5 54.9L534.4 45.0L530.3 54.4L531.3 72.5L523.1 70.9L513.3 80.3L508.0 72.5L496.3 75.1L488.3 91.2L466.0 81.4L462.0 67.8L449.2 57.8L421.6 71.3L419.6 82.0L408.5 72.3L378.9 73.6L366.3 80.5L365.5 90.1L350.0 93.3L332.0 86.6L319.1 69.4L280.9 80.1L266.4 64.2L257.0 70.2L260.9 75.7L240.2 78.5L241.2 91.4L248.6 95.5L242.5 106.6L234.6 99.3L229.5 103.8L227.8 92.0L220.9 99.4L211.5 77.7L200.4 71.7L185.4 79.4L169.6 76.1L174.8 82.8L163.6 90.0L149.1 85.7L142.8 75.8L138.4 85.3L95.6 86.1L81.9 98.3L78.8 90.9L73.9 96.6L65.2 88.8L57.6 94.2L52.0 120.5L29.0 139.8L36.5 152.0L21.8 157.2L19.2 166.9L2.2 168.5L0.0 177.7Z"/></symbol></svg>
@@ -515,6 +518,7 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept="image/*" multiple hidden>
 
+<script src="entorno.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="data.js"></script>
 <script src="i18n.js"></script>
@@ -536,5 +540,8 @@ em.si{background:#2bb67322;color:#1f9d5f}em.meh{background:#f5a62322;color:#c77d
 <script src="guia.js"></script>
 <script src="about.js"></script>
 <script src="estadisticas.js"></script>
+<script src="cristal.js"></script>
+<script src="servicios-datos.js"></script>
+<script src="servicios.js"></script>
 </body>
 </html>

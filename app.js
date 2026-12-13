@@ -87,14 +87,14 @@ $('#mClose').onclick = () => { pararVideos($('#mBody')); $('#mBody').innerHTML =
 /* ---------- mapa ---------- */
 const ISLA = [[39.80, 3.80], [40.09, 4.32]];
 const map = L.map('map', { zoomControl: false, zoomSnap: .25 });
-const verIsla = () => map.fitBounds(ISLA, { paddingTopLeft: [4, 60], paddingBottomRight: [4, 130] });
+const verIsla = () => map.fitBounds(ISLA, ENTORNO.margen ? ENTORNO.margen() : { paddingTopLeft: [4, 60], paddingBottomRight: [4, 130] });
 verIsla();
-const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Imágenes © Esri' }).addTo(map);
+const satelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, className: 'sat', attribution: 'Imágenes © Esri' }).addTo(map);
 const callejero = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>' });
 // Fondo del mapa: se elige en el panel de Capas (capas.js)
 const capasCtl = { fondo(sat) { if (sat) { map.removeLayer(callejero); satelite.addTo(map); } else { map.removeLayer(satelite); callejero.addTo(map); } }, sat: () => map.hasLayer(satelite) };
 const icoCam = col => L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: `<div class="pin" style="background:${col}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M4 7h11v10H4zM15 10l5-3v10l-5-3z"/></svg></div>` });
-const icoSol = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="pin" style="background:#ff7a59"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="14" r="5"/><path d="M2 20h20v2H2z"/></svg></div>' });
+const icoSol = L.divIcon({ className: '', iconSize: [30, 30], iconAnchor: [15, 30], html: '<div class="pin pinSol" style="background:#ff7a59"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="14" r="5"/><path d="M2 20h20v2H2z"/></svg></div>' });
 const capaCams = L.layerGroup().addTo(map), capaSol = L.layerGroup().addTo(map), capaFotos = L.layerGroup().addTo(map);
 CAMS.forEach(c => L.marker([c.lat, c.lon], { icon: icoCam(zonaDe(c.zona).color), title: c.nombre }).on('click', () => abrirCam(c)).addTo(capaCams));
 MIRA.forEach(m => L.marker([m.lat, m.lon], { icon: icoSol, title: m.nombre }).on('click', () => window.planear && planear({ ...m, modo: alternarSol(m, m.mira === 'amanecer' ? 'amanecer' : 'atardecer') })).addTo(capaSol));
@@ -138,7 +138,7 @@ sheet.addEventListener('touchend', e => {
 function elegirZona(id) {
   S.zona = id;
   const z = zonaDe(id);
-  if (z) map.flyTo([z.centro[0] - .05, z.centro[1]], z.zoom - 1, { duration: .8 }); else verIsla();
+  if (z) map.flyTo(ENTORNO.centro ? ENTORNO.centro(map, z) : [z.centro[0] - .05, z.centro[1]], z.zoom - 1, { duration: .8 }); else verIsla();
   pintarZona();
   $('#sheet').classList.toggle('min', !id);
 }
@@ -317,7 +317,7 @@ function siguientePendiente() {
 }
 document.addEventListener('click', e => { if (e.target.closest('#addFoto')) { $('#fileIn').click(); } });
 map.on('click', async e => {
-  if (!modoFoto) { window.planear && planear({ nombre: t('Punto elegido'), lat: e.latlng.lat, lon: e.latlng.lng, mira: 'ambos', nota: 'Punto que has tocado en el mapa' }); return; }
+  if (!modoFoto) { if (window.lugarCerca && lugarCerca(e.latlng)) return; window.planear && planear({ nombre: t('Punto elegido'), lat: e.latlng.lat, lon: e.latlng.lng, mira: 'ambos', nota: 'Punto que has tocado en el mapa' }); return; }
   const p = pendientes.shift();
   modoFoto = false;
   if (p && await guardarFoto(p.file, e.latlng.lat, e.latlng.lng, p.titulo)) { toast(t('Foto añadida al mapa')); pintarFotos(); if (S.zona) pintarZona(); }
@@ -330,7 +330,7 @@ $('#fileIn').onchange = () => { const files = [...$('#fileIn').files]; $('#fileI
   history.replaceState(null, '', location.pathname);
   const files = [];
   try {
-    const c = await caches.open('menorca-compartidas');
+    const c = await caches.open((ENTORNO.beta ? 'beta-' : '') + 'menorca-compartidas');
     for (const k of await c.keys()) {
       const r = await c.match(k); if (!r) continue;
       const b = await r.blob(); files.push(new File([b], decodeURIComponent(r.headers.get('X-Nombre') || 'foto.jpg'), { type: b.type || 'image/jpeg' }));
@@ -370,38 +370,8 @@ $('#camSeg').addEventListener('click', e => { const b = e.target.closest('button
 function pintarCamaras() { const g = $('#camGrid'); pararVideos(g); g.innerHTML = CAMS.filter(c => camZona === 'todas' || c.zona === camZona).map(tileCam).join(''); hidratar(g); }
 
 /* ---------- sol ---------- */
-// Nota del cielo (0-100), igual para el atardecer y el amanecer. Los factores (nubes por capas, visibilidad,
-// humedad y lluvia) se inspiran en el modelo de r-ayin/sunset-prediction (MIT); el cálculo es nuestro.
-// Se hace la media de la hora del sol, la anterior y la siguiente. Si falta la visibilidad o la humedad
-// (copia de MET Noruega), ese factor cuenta como neutro.
-function medias(h, k) {
-  const m = c => { const a = h[c]; if (!a) return null; const v = [k - 1, k, k + 1].map(i => a[i]).filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
-  const low = m('cloud_cover_low'), mid = m('cloud_cover_mid'), high = m('cloud_cover_high');
-  if (low == null || high == null) return null;
-  const alto = Math.max(mid ?? 0, high);
-  return { low, alto, tc: m('cloud_cover') ?? 100 - (100 - low) * (100 - alto) / 100, vis: m('visibility'), hum: m('relative_humidity_2m'), lluvia: m('precipitation_probability') ?? 0 };
-}
-function nota(h, k) {
-  const x = k < 0 || !h ? null : medias(h, k); if (!x) return null;
-  const { low, alto, tc, hum, lluvia } = x, vis = x.vis == null ? null : x.vis / 1000, cubierto = tc > 80;
-  let p = 0;
-  // 1. Tipo de nubes: las altas y medias se tiñen de color; las bajas tapan el sol
-  if (alto >= 30 && low < 40 && !cubierto) p += 45;
-  else if (low >= 20 && low <= 55 && alto < 40 && !cubierto) p += 30;
-  else if (tc >= 10 && tc <= 75) p += 25;
-  else if (tc < 10) p += 8;
-  else p -= 10;
-  if (alto > 15 && low > 10) p += 8; else if (alto > 40 && low < 40 && !cubierto) p += 4;
-  // 2. Visibilidad (aire limpio = colores más vivos)
-  p += vis == null ? 10 : vis >= 20 ? 20 : vis >= 12 ? 14 : vis >= 6 ? 6 : -8;
-  // 3. Humedad
-  p += hum == null ? 8 : hum >= 40 && hum <= 60 ? 16 : (hum >= 30 && hum < 40) || (hum > 60 && hum <= 75) ? 9 : hum > 85 ? -10 : hum > 75 ? 3 : 5;
-  // 4. Lluvia
-  p -= lluvia > 50 ? 18 : lluvia > 25 ? 9 : 0;
-  // 5. Cielo total: muy cubierto resta, algo de nubes suma
-  if (tc > 75) p -= 10 * (tc - 75) / 25; else if (tc >= 15 && tc <= 60) p += 6;
-  return Math.max(0, Math.min(100, Math.round(p * 100 / 95)));
-}
+// Nota del cielo (0-100): medias() y nota() están en tiempo.js, así el bot del widget (scripts/tiempo.mjs) usa el mismo cálculo
+const { medias, nota } = window.TIEMPO;
 const etiqueta = n => n >= 75 ? t('Espectacular') : n >= 55 ? t('Muy bonito') : n >= 35 ? t('Normalito') : t('Gris');
 const colNota = n => n >= 75 ? '#ff5a3c' : n >= 55 ? '#ff9a3c' : n >= 35 ? '#e0b860' : '#8a9aa3';
 function notaEn(h, fecha) { return h ? nota(h, h.time.indexOf(clave(new Date(fecha.getTime() + 30 * 60000)))) : null; }
@@ -536,7 +506,7 @@ const NIVEL = { yellow: ['Aviso amarillo', '#f2c230'], orange: ['Aviso naranja',
 const TIPO = { 'Wind': 'Viento', 'wind': 'Viento', 'coastalevent': 'Fenómenos costeros', 'Thunderstorm': 'Tormentas', 'Rain': 'Lluvia', 'rain': 'Lluvia', 'Fog': 'Niebla', 'high-temperature': 'Calor', 'low-temperature': 'Frío', 'snow-ice': 'Nieve', 'forest-fire': 'Incendios' };
 async function cargarAvisos() {
   let a = [];
-  try { const r = await fetch('avisos.json', { cache: 'no-store' }), j = r.ok ? await r.json() : null; a = j && Array.isArray(j.avisos) ? j.avisos : []; } catch {}
+  try { const r = await fetch(ENTORNO.datos + 'avisos.json', { cache: 'no-store' }), j = r.ok ? await r.json() : null; a = j && Array.isArray(j.avisos) ? j.avisos : []; } catch {}
   const f = d => new Date(d).toLocaleDateString(LANG, { weekday: 'short', day: 'numeric' }) + ' ' + hm(new Date(d));
   const fila = x => { const [n, c] = NIVEL[x.nivel] || ['', '#999'], tx = x.textos[LANG] || x.textos.es || Object.values(x.textos)[0] || {}; return `<div class="row aviso" style="border-left:6px solid ${c}"><div><b>${t(n)} · ${esc(t(TIPO[x.tipo] || x.tipo))}</b><span>${esc(f(x.inicio))} → ${esc(f(x.fin))}</span>${tx.texto ? `<span>${esc(tx.texto)}</span>` : ''}</div></div>`; };
   $('#avisosList').innerHTML = a.length ? a.map(fila).join('') : `<div class="row"><span class="dot" style="background:#2a9a5c"></span><div><b>${t('Sin avisos activos')}</b><span>AEMET · Menorca</span></div></div>`;
@@ -564,8 +534,11 @@ async function cargar() {
 }
 $('#medusas').href = `https://jellyfinder.eu/${['es', 'en', 'de', 'fr', 'it'].includes(LANG) ? LANG : 'es'}?zone=menorca`;
 document.addEventListener('click', e => { const b = e.target.closest('[data-plan]'); if (b && window.planear) { if (!$('#v-mapa').classList.contains('on')) ir('mapa'); planear(MIRA[b.dataset.plan]); } });
-window.APP = { map, capasCtl, capaCams, capaSol, capaFotos, verFoto, todasFotos, autorDe, S, $, esc, t, hm, toast, zonaDe, abrirModal, pintarZona, pararVideos, soles, nota, notaEn, etiqueta, colNota, ir, flecha, viento, CARD, VIENTOS, sector, ranking, nomDia, WMO, elegirZona: z => { ir('mapa'); marcarZona(z); elegirZona(z); }, get wx() { return S.wx; }, get mar() { return S.mar; }, get listo() { return S.wx; } };
+window.APP = { map, capasCtl, verIsla, capaCams, capaSol, capaFotos, verFoto, todasFotos, autorDe, S, $, esc, t, hm, toast, zonaDe, abrirModal, pintarZona, pararVideos, soles, nota, notaEn, etiqueta, colNota, ir, flecha, viento, CARD, VIENTOS, sector, ranking, nomDia, WMO, elegirZona: z => { ir('mapa'); marcarZona(z); elegirZona(z); }, get wx() { return S.wx; }, get mar() { return S.mar; }, get listo() { return S.wx; } };
 pintarZona(); pintarFotos(); cargar(); cargarAvisos();
+// ?vista=sol (o cámaras, tiempo…) abre esa pestaña: lo usa el widget de Android
+{ const v = new URLSearchParams(location.search).get('vista');
+  if (['camaras', 'sol', 'tiempo', 'planes', 'galeria'].includes(v)) addEventListener('load', () => { ir(v); history.replaceState(null, '', location.pathname); }); }
 setInterval(() => { cargar(); cargarAvisos(); }, 30 * 60 * 1000);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 }

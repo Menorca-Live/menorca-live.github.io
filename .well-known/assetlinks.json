@@ -1,8 +1,26 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.menorcalive.app",
-    "sha256_cert_fingerprints": ["3A:0C:C9:9D:1F:5A:DE:18:6C:2F:E4:98:A0:F5:7C:64:E2:BE:F1:80:EB:21:06:7F:92:9E:97:F4:15:5A:C0:6E"]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.menorcalive.app",
+      "sha256_cert_fingerprints": [
+        "3A:0C:C9:9D:1F:5A:DE:18:6C:2F:E4:98:A0:F5:7C:64:E2:BE:F1:80:EB:21:06:7F:92:9E:97:F4:15:5A:C0:6E"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.menorcalive.beta",
+      "sha256_cert_fingerprints": [
+        "3A:0C:C9:9D:1F:5A:DE:18:6C:2F:E4:98:A0:F5:7C:64:E2:BE:F1:80:EB:21:06:7F:92:9E:97:F4:15:5A:C0:6E"
+      ]
+    }
   }
-}]
+]
