@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-17T16:00:22.964Z",
+ "actualizado": "2026-12-17T20:43:14.612Z",
  "fuente": "AEMET · Meteoalarm",
  "avisos": [
   {
@@ -28,11 +28,11 @@
    "textos": {
     "es": {
      "titulo": "Aviso de costeros de nivel amarillo. Costa - Menorca",
-     "texto": ""
+     "texto": "Viento del suroeste con intervalos de 50 a 60 km/h (fuerza 7) y olas de 3 m."
     },
     "en": {
      "titulo": "Moderate coastalevent warning. Costa - Menorca",
-     "texto": ""
+     "texto": "Viento del suroeste con intervalos de 50 a 60 km/h (fuerza 7) y olas de 3 m."
     }
    }
   }
