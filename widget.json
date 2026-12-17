@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-17T00:36:44.968Z",
+ "actualizado": "2026-12-17T06:34:57.224Z",
  "fuente": "Open-Meteo",
  "eventos": [
   {
@@ -11,17 +11,17 @@
   },
   {
    "tipo": "atardecer",
-   "t": 1797524534336,
-   "hora": "17:22",
-   "nota": 18,
-   "sitio": "Pont d'en Gil"
+   "t": 1797524479642,
+   "hora": "17:21",
+   "nota": 19,
+   "sitio": "Cova d'en Xoroi"
   },
   {
    "tipo": "amanecer",
-   "t": 1797577222426,
+   "t": 1797577245509,
    "hora": "08:00",
-   "nota": 26,
-   "sitio": "Binibeca Vell"
+   "nota": 86,
+   "sitio": "Far de Favàritx"
   },
   {
    "tipo": "atardecer",
@@ -34,14 +34,14 @@
    "tipo": "amanecer",
    "t": 1797663739336,
    "hora": "08:02",
-   "nota": 80,
+   "nota": 71,
    "sitio": "Cap de Cavalleria"
   },
   {
    "tipo": "atardecer",
    "t": 1797697290382,
    "hora": "17:21",
-   "nota": 16,
+   "nota": 17,
    "sitio": "Cap de Cavalleria"
   },
   {
