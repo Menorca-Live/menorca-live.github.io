@@ -1,12 +1,12 @@
 {
- "actualizado": "2026-12-18T05:48:17.238Z",
+ "actualizado": "2026-12-18T12:20:35.254Z",
  "fuente": "AEMET · Meteoalarm",
  "avisos": [
   {
    "nivel": "yellow",
    "tipo": "coastalevent",
    "inicio": "2026-12-18T14:00:00+01:00",
-   "fin": "2026-12-18T23:59:59+01:00",
+   "fin": "2026-12-19T23:59:59+01:00",
    "zona": "Costa - Menorca",
    "textos": {
     "es": {
@@ -21,18 +21,18 @@
   },
   {
    "nivel": "yellow",
-   "tipo": "coastalevent",
-   "inicio": "2026-12-19T00:00:00+01:00",
+   "tipo": "Wind",
+   "inicio": "2026-12-19T14:00:00+01:00",
    "fin": "2026-12-19T23:59:59+01:00",
-   "zona": "Costa - Menorca",
+   "zona": "Menorca",
    "textos": {
     "es": {
-     "titulo": "Aviso de costeros de nivel amarillo. Costa - Menorca",
-     "texto": "Viento del suroeste con intervalos de 50 a 60 km/h (fuerza 7) y olas de 3 m."
+     "titulo": "Aviso de vientos de nivel amarillo. Menorca",
+     "texto": "Rachas máximas: 70 km/h. Viento del suroeste."
     },
     "en": {
-     "titulo": "Moderate coastalevent warning. Costa - Menorca",
-     "texto": "Viento del suroeste con intervalos de 50 a 60 km/h (fuerza 7) y olas de 3 m."
+     "titulo": "Moderate wind warning. Menorca",
+     "texto": "Maximum gust of wind: 70 km/h. Viento del suroeste."
     }
    }
   },
