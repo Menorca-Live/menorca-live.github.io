@@ -1,7 +1,24 @@
 {
- "actualizado": "2026-12-19T21:03:19.728Z",
+ "actualizado": "2026-12-19T23:58:14.334Z",
  "fuente": "AEMET · Meteoalarm",
  "avisos": [
+  {
+   "nivel": "orange",
+   "tipo": "coastalevent",
+   "inicio": "2026-12-22T16:00:00+01:00",
+   "fin": "2026-12-22T23:59:59+01:00",
+   "zona": "Costa - Menorca",
+   "textos": {
+    "es": {
+     "titulo": "Aviso de costeros de nivel naranja. Costa - Menorca",
+     "texto": "Viento del norte de 60 a 70 km/h (fuerza 8) y olas de 4 a 5 m con ola máxima de 8 a 9 m."
+    },
+    "en": {
+     "titulo": "Severe coastalevent warning. Costa - Menorca",
+     "texto": "Viento del norte de 60 a 70 km/h (fuerza 8) y olas de 4 a 5 m con ola máxima de 8 a 9 m."
+    }
+   }
+  },
   {
    "nivel": "yellow",
    "tipo": "coastalevent",
@@ -21,23 +38,6 @@
   },
   {
    "nivel": "yellow",
-   "tipo": "Wind",
-   "inicio": "2026-12-19T14:00:00+01:00",
-   "fin": "2026-12-19T23:59:59+01:00",
-   "zona": "Menorca",
-   "textos": {
-    "es": {
-     "titulo": "Aviso de vientos de nivel amarillo. Menorca",
-     "texto": "Rachas máximas: 70 km/h. Viento del suroeste."
-    },
-    "en": {
-     "titulo": "Moderate wind warning. Menorca",
-     "texto": "Maximum gust of wind: 70 km/h. Viento del suroeste."
-    }
-   }
-  },
-  {
-   "nivel": "yellow",
    "tipo": "coastalevent",
    "inicio": "2026-12-21T00:00:00+01:00",
    "fin": "2026-12-21T14:59:59+01:00",
@@ -50,6 +50,23 @@
     "en": {
      "titulo": "Moderate coastalevent warning. Costa - Menorca",
      "texto": "Olas de 3 m del norte y noroeste."
+    }
+   }
+  },
+  {
+   "nivel": "yellow",
+   "tipo": "Wind",
+   "inicio": "2026-12-22T15:00:00+01:00",
+   "fin": "2026-12-22T23:59:59+01:00",
+   "zona": "Menorca",
+   "textos": {
+    "es": {
+     "titulo": "Aviso de vientos de nivel amarillo. Menorca",
+     "texto": "Rachas máximas: 80 km/h. Viento del norte."
+    },
+    "en": {
+     "titulo": "Moderate wind warning. Menorca",
+     "texto": "Maximum gust of wind: 80 km/h. Viento del norte."
     }
    }
   }
