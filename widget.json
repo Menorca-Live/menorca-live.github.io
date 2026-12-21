@@ -1,62 +1,62 @@
 {
- "actualizado": "2026-12-20T19:34:45.441Z",
- "fuente": "MET Norway",
+ "actualizado": "2026-12-21T00:43:33.840Z",
+ "fuente": "Open-Meteo",
  "eventos": [
   {
    "tipo": "amanecer",
-   "t": 1797750150058,
-   "hora": "08:02",
-   "nota": null,
-   "sitio": null
-  },
-  {
-   "tipo": "atardecer",
-   "t": 1797783743015,
-   "hora": "17:22",
-   "nota": null,
-   "sitio": null
-  },
-  {
-   "tipo": "amanecer",
-   "t": 1797836580036,
+   "t": 1797836604148,
    "hora": "08:03",
-   "nota": 45,
-   "sitio": "Monte Toro"
+   "nota": 49,
+   "sitio": "Cap de Cavalleria"
   },
   {
    "tipo": "atardecer",
-   "t": 1797870226582,
-   "hora": "17:23",
-   "nota": 52,
-   "sitio": "Pont d'en Gil"
+   "t": 1797870172011,
+   "hora": "17:22",
+   "nota": 93,
+   "sitio": "Cova d'en Xoroi"
   },
   {
    "tipo": "amanecer",
    "t": 1797923009561,
    "hora": "08:03",
-   "nota": 9,
+   "nota": 0,
    "sitio": "Monte Toro"
   },
   {
    "tipo": "atardecer",
-   "t": 1797956654797,
+   "t": 1797956640480,
    "hora": "17:24",
-   "nota": 71,
-   "sitio": "Pont d'en Gil"
+   "nota": 24,
+   "sitio": "Punta Nati"
   },
   {
    "tipo": "amanecer",
    "t": 1798009437133,
    "hora": "08:03",
-   "nota": 7,
+   "nota": 0,
    "sitio": "Monte Toro"
   },
   {
    "tipo": "atardecer",
    "t": 1798043085020,
    "hora": "17:24",
-   "nota": 57,
+   "nota": 100,
    "sitio": "Pont d'en Gil"
+  },
+  {
+   "tipo": "amanecer",
+   "t": 1798095864194,
+   "hora": "08:04",
+   "nota": null,
+   "sitio": null
+  },
+  {
+   "tipo": "atardecer",
+   "t": 1798129459825,
+   "hora": "17:24",
+   "nota": null,
+   "sitio": null
   }
  ]
 }
