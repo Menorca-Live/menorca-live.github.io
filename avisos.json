@@ -1,24 +1,7 @@
 {
- "actualizado": "2026-12-24T03:05:01.547Z",
+ "actualizado": "2026-12-24T10:50:19.331Z",
  "fuente": "AEMET · Meteoalarm",
  "avisos": [
-  {
-   "nivel": "orange",
-   "tipo": "coastalevent",
-   "inicio": "2026-12-23T11:00:00+01:00",
-   "fin": "2026-12-24T08:59:59+01:00",
-   "zona": "Costa - Menorca",
-   "textos": {
-    "es": {
-     "titulo": "Aviso de costeros de nivel naranja. Costa - Menorca",
-     "texto": "Viento del norte de 60 a 75 km/h (fuerza 8) y olas de 4 a 6 m con ola máxima de 9 m."
-    },
-    "en": {
-     "titulo": "Severe coastalevent warning. Costa - Menorca",
-     "texto": "Viento del norte de 60 a 75 km/h (fuerza 8) y olas de 4 a 6 m con ola máxima de 9 m."
-    }
-   }
-  },
   {
    "nivel": "yellow",
    "tipo": "coastalevent",
