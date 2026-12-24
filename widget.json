@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-24T10:54:11.049Z",
+ "actualizado": "2026-12-24T19:13:59.057Z",
  "fuente": "Open-Meteo",
  "eventos": [
   {
@@ -11,16 +11,16 @@
   },
   {
    "tipo": "atardecer",
-   "t": 1798129517223,
-   "hora": "17:25",
-   "nota": 39,
-   "sitio": "Pont d'en Gil"
+   "t": 1798129462623,
+   "hora": "17:24",
+   "nota": 46,
+   "sitio": "Cova d'en Xoroi"
   },
   {
    "tipo": "amanecer",
    "t": 1798182286308,
    "hora": "08:04",
-   "nota": 78,
+   "nota": 84,
    "sitio": "Monte Toro"
   },
   {
@@ -34,14 +34,14 @@
    "tipo": "amanecer",
    "t": 1798268731901,
    "hora": "08:05",
-   "nota": 51,
+   "nota": 63,
    "sitio": "Cap de Cavalleria"
   },
   {
    "tipo": "atardecer",
    "t": 1798302387435,
    "hora": "17:26",
-   "nota": 57,
+   "nota": 51,
    "sitio": "Pont d'en Gil"
   },
   {
