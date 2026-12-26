@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-26T17:50:09.606Z",
+ "actualizado": "2026-12-26T22:23:56.085Z",
  "fuente": "Open-Meteo",
  "eventos": [
   {
@@ -11,38 +11,38 @@
   },
   {
    "tipo": "atardecer",
-   "t": 1798302332758,
-   "hora": "17:25",
+   "t": 1798302387435,
+   "hora": "17:26",
    "nota": 51,
-   "sitio": "Cova d'en Xoroi"
+   "sitio": "Pont d'en Gil"
   },
   {
    "tipo": "amanecer",
    "t": 1798355064586,
    "hora": "08:04",
-   "nota": 80,
+   "nota": 7,
    "sitio": "Es Castell (Cales Fonts)"
   },
   {
    "tipo": "atardecer",
-   "t": 1798388739515,
-   "hora": "17:25",
-   "nota": 25,
-   "sitio": "Cap de Cavalleria"
+   "t": 1798388825375,
+   "hora": "17:27",
+   "nota": 12,
+   "sitio": "Pont d'en Gil"
   },
   {
    "tipo": "amanecer",
-   "t": 1798441568734,
-   "hora": "08:06",
-   "nota": 17,
-   "sitio": "Cap de Cavalleria"
+   "t": 1798441482057,
+   "hora": "08:04",
+   "nota": 9,
+   "sitio": "Es Castell (Cales Fonts)"
   },
   {
    "tipo": "atardecer",
-   "t": 1798475210355,
-   "hora": "17:26",
-   "nota": 71,
-   "sitio": "Cova d'en Xoroi"
+   "t": 1798475265155,
+   "hora": "17:27",
+   "nota": 62,
+   "sitio": "Pont d'en Gil"
   },
   {
    "tipo": "amanecer",
