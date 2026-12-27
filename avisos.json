@@ -1,55 +1,38 @@
 {
- "actualizado": "2026-12-27T05:08:05.803Z",
+ "actualizado": "2026-12-27T11:58:54.817Z",
  "fuente": "AEMET · Meteoalarm",
  "avisos": [
   {
    "nivel": "yellow",
    "tipo": "coastalevent",
    "inicio": "2026-12-27T17:00:00+01:00",
-   "fin": "2026-12-27T23:59:59+01:00",
+   "fin": "2026-12-28T19:59:59+01:00",
    "zona": "Costa - Menorca",
    "textos": {
     "es": {
      "titulo": "Aviso de costeros de nivel amarillo. Costa - Menorca",
-     "texto": "Viento del norte y noroeste con intervalos de 50 a 60 km/h (fuerza7) y olas de 3 m."
+     "texto": "Viento del norte y noroeste de 50 a 60 km/h (fuerza 7) y olas de 3 a 4 m afectando principalmente al este y nordeste de la zona."
     },
     "en": {
      "titulo": "Moderate coastalevent warning. Costa - Menorca",
-     "texto": "Viento del norte y noroeste con intervalos de 50 a 60 km/h (fuerza7) y olas de 3 m."
+     "texto": "Viento del norte y noroeste de 50 a 60 km/h (fuerza 7) y olas de 3 a 4 m afectando principalmente al este y nordeste de la zona."
     }
    }
   },
   {
    "nivel": "yellow",
    "tipo": "Wind",
-   "inicio": "2026-12-28T00:00:00+01:00",
-   "fin": "2026-12-28T09:59:59+01:00",
+   "inicio": "2026-12-28T03:00:00+01:00",
+   "fin": "2026-12-28T13:59:59+01:00",
    "zona": "Menorca",
    "textos": {
     "es": {
      "titulo": "Aviso de vientos de nivel amarillo. Menorca",
-     "texto": "Rachas máximas: 70 km/h. Viento del norte y noroeste."
+     "texto": "Rachas máximas: 70 km/h. Viento del norte y noroeste afectando al nordeste de la isla."
     },
     "en": {
      "titulo": "Moderate wind warning. Menorca",
-     "texto": "Maximum gust of wind: 70 km/h. Viento del norte y noroeste."
-    }
-   }
-  },
-  {
-   "nivel": "yellow",
-   "tipo": "coastalevent",
-   "inicio": "2026-12-28T00:00:00+01:00",
-   "fin": "2026-12-28T14:59:59+01:00",
-   "zona": "Costa - Menorca",
-   "textos": {
-    "es": {
-     "titulo": "Aviso de costeros de nivel amarillo. Costa - Menorca",
-     "texto": "Viento del norte y noroeste de 50 a 60 km/h (fuerza 7) y olas de 3 a 4 m."
-    },
-    "en": {
-     "titulo": "Moderate coastalevent warning. Costa - Menorca",
-     "texto": "Viento del norte y noroeste de 50 a 60 km/h (fuerza 7) y olas de 3 a 4 m."
+     "texto": "Maximum gust of wind: 70 km/h. Viento del norte y noroeste afectando al nordeste de la isla."
     }
    }
   }
