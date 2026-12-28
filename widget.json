@@ -1,55 +1,55 @@
 {
- "actualizado": "2026-12-28T12:24:36.175Z",
- "fuente": "MET Norway",
+ "actualizado": "2026-12-28T22:57:48.221Z",
+ "fuente": "Open-Meteo",
  "eventos": [
   {
    "tipo": "amanecer",
-   "t": 1798441546293,
-   "hora": "08:05",
-   "nota": null,
-   "sitio": null
+   "t": 1798441482057,
+   "hora": "08:04",
+   "nota": 21,
+   "sitio": "Es Castell (Cales Fonts)"
   },
   {
    "tipo": "atardecer",
    "t": 1798475265155,
    "hora": "17:27",
-   "nota": 52,
+   "nota": 68,
    "sitio": "Pont d'en Gil"
   },
   {
    "tipo": "amanecer",
-   "t": 1798527960106,
-   "hora": "08:06",
-   "nota": 0,
-   "sitio": "Monte Toro"
+   "t": 1798527925542,
+   "hora": "08:05",
+   "nota": 57,
+   "sitio": "Far de Favàritx"
   },
   {
    "tipo": "atardecer",
    "t": 1798561706734,
    "hora": "17:28",
-   "nota": 0,
+   "nota": 12,
    "sitio": "Pont d'en Gil"
   },
   {
    "tipo": "amanecer",
-   "t": 1798614373325,
-   "hora": "08:06",
-   "nota": 8,
-   "sitio": "Monte Toro"
+   "t": 1798614310729,
+   "hora": "08:05",
+   "nota": 36,
+   "sitio": "Es Castell (Cales Fonts)"
   },
   {
    "tipo": "atardecer",
    "t": 1798648150073,
    "hora": "17:29",
-   "nota": 8,
+   "nota": 12,
    "sitio": "Pont d'en Gil"
   },
   {
    "tipo": "amanecer",
-   "t": 1798700784422,
+   "t": 1798700786001,
    "hora": "08:06",
-   "nota": 74,
-   "sitio": "Monte Toro"
+   "nota": null,
+   "sitio": null
   },
   {
    "tipo": "atardecer",
