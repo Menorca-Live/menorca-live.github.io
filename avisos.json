@@ -1,21 +1,21 @@
 {
- "actualizado": "2026-12-29T03:55:53.099Z",
+ "actualizado": "2026-12-29T12:13:58.503Z",
  "fuente": "AEMET · Meteoalarm",
  "avisos": [
   {
    "nivel": "yellow",
    "tipo": "coastalevent",
-   "inicio": "2026-12-29T06:00:00+01:00",
+   "inicio": "2026-12-29T11:00:00+01:00",
    "fin": "2026-12-29T14:59:59+01:00",
    "zona": "Costa - Menorca",
    "textos": {
     "es": {
      "titulo": "Aviso de costeros de nivel amarillo. Costa - Menorca",
-     "texto": "Olas de 3 m del norte, afectando al este de la zona."
+     "texto": "Olas de 3 metros del norte, afectando al este de la zona."
     },
     "en": {
      "titulo": "Moderate coastalevent warning. Costa - Menorca",
-     "texto": "Olas de 3 m del norte, afectando al este de la zona."
+     "texto": "Olas de 3 metros del norte, afectando al este de la zona."
     }
    }
   }
