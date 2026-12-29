@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-29T07:39:22.188Z",
+ "actualizado": "2026-12-29T17:31:28.258Z",
  "fuente": "Open-Meteo",
  "eventos": [
   {
@@ -18,10 +18,10 @@
   },
   {
    "tipo": "amanecer",
-   "t": 1798614310729,
+   "t": 1798614316029,
    "hora": "08:05",
    "nota": 51,
-   "sitio": "Es Castell (Cales Fonts)"
+   "sitio": "Binibeca Vell"
   },
   {
    "tipo": "atardecer",
@@ -32,17 +32,17 @@
   },
   {
    "tipo": "amanecer",
-   "t": 1798700727237,
-   "hora": "08:05",
+   "t": 1798700784422,
+   "hora": "08:06",
    "nota": 12,
-   "sitio": "Binibeca Vell"
+   "sitio": "Monte Toro"
   },
   {
    "tipo": "atardecer",
-   "t": 1798734595127,
+   "t": 1798734540058,
    "hora": "17:29",
-   "nota": 68,
-   "sitio": "Pont d'en Gil"
+   "nota": 93,
+   "sitio": "Cova d'en Xoroi"
   },
   {
    "tipo": "amanecer",
