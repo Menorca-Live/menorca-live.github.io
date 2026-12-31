@@ -1,27 +1,27 @@
 {
- "actualizado": "2026-12-30T23:59:52.193Z",
+ "actualizado": "2026-12-31T07:18:40.633Z",
  "fuente": "Open-Meteo",
  "eventos": [
   {
    "tipo": "amanecer",
    "t": 1798700727237,
    "hora": "08:05",
-   "nota": 26,
+   "nota": 85,
    "sitio": "Binibeca Vell"
   },
   {
    "tipo": "atardecer",
-   "t": 1798734540058,
-   "hora": "17:29",
-   "nota": 80,
-   "sitio": "Cova d'en Xoroi"
+   "t": 1798734603898,
+   "hora": "17:30",
+   "nota": 78,
+   "sitio": "Cap d'Artrutx"
   },
   {
    "tipo": "amanecer",
-   "t": 1798787130943,
+   "t": 1798787136322,
    "hora": "08:05",
    "nota": 68,
-   "sitio": "Es Castell (Cales Fonts)"
+   "sitio": "Binibeca Vell"
   },
   {
    "tipo": "atardecer",
@@ -32,10 +32,10 @@
   },
   {
    "tipo": "amanecer",
-   "t": 1798873600201,
-   "hora": "08:06",
-   "nota": 9,
-   "sitio": "Monte Toro"
+   "t": 1798873543275,
+   "hora": "08:05",
+   "nota": 16,
+   "sitio": "Binibeca Vell"
   },
   {
    "tipo": "atardecer",
