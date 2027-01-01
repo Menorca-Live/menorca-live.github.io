@@ -1,13 +1,13 @@
 {
- "actualizado": "2026-12-31T23:53:12.983Z",
+ "actualizado": "2027-01-01T07:37:50.541Z",
  "fuente": "Open-Meteo",
  "eventos": [
   {
    "tipo": "amanecer",
-   "t": 1798787193383,
-   "hora": "08:06",
-   "nota": 0,
-   "sitio": "Monte Toro"
+   "t": 1798787158798,
+   "hora": "08:05",
+   "nota": 51,
+   "sitio": "Far de Favàritx"
   },
   {
    "tipo": "atardecer",
@@ -20,28 +20,28 @@
    "tipo": "amanecer",
    "t": 1798873543275,
    "hora": "08:05",
-   "nota": 14,
+   "nota": 16,
    "sitio": "Binibeca Vell"
   },
   {
    "tipo": "atardecer",
-   "t": 1798907404635,
+   "t": 1798907434898,
    "hora": "17:30",
-   "nota": 26,
-   "sitio": "Cap de Cavalleria"
+   "nota": 84,
+   "sitio": "Cova d'en Xoroi"
   },
   {
    "tipo": "amanecer",
-   "t": 1798959942614,
-   "hora": "08:05",
-   "nota": 3,
-   "sitio": "Es Castell (Cales Fonts)"
+   "t": 1798960004866,
+   "hora": "08:06",
+   "nota": 13,
+   "sitio": "Monte Toro"
   },
   {
    "tipo": "atardecer",
    "t": 1798993868143,
    "hora": "17:31",
-   "nota": 59,
+   "nota": 80,
    "sitio": "Monte Toro"
   },
   {
