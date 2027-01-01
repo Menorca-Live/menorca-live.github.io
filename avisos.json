@@ -1,5 +1,5 @@
 {
- "actualizado": "2027-01-01T09:31:30.699Z",
+ "actualizado": "2027-01-01T18:00:09.294Z",
  "fuente": "AEMET · Meteoalarm",
  "avisos": [
   {
@@ -11,11 +11,11 @@
    "textos": {
     "es": {
      "titulo": "Aviso de costeros de nivel amarillo. Costa - Menorca",
-     "texto": "Viento del oeste y suroeste de 50 a 60 km/h (fuerza 7) y olas de 3 metros."
+     "texto": "Viento del oeste y suroeste de 50 a 60 km/h (fuerza 7) y olas de 2 a 3 metros."
     },
     "en": {
      "titulo": "Moderate coastalevent warning. Costa - Menorca",
-     "texto": "Viento del oeste y suroeste de 50 a 60 km/h (fuerza 7) y olas de 3 metros."
+     "texto": "Viento del oeste y suroeste de 50 a 60 km/h (fuerza 7) y olas de 2 a 3 metros."
     }
    }
   },
@@ -23,7 +23,7 @@
    "nivel": "yellow",
    "tipo": "coastalevent",
    "inicio": "2027-01-03T00:00:00+01:00",
-   "fin": "2027-01-03T23:59:59+01:00",
+   "fin": "2027-01-03T19:59:59+01:00",
    "zona": "Costa - Menorca",
    "textos": {
     "es": {
