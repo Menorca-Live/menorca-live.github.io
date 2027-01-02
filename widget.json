@@ -1,60 +1,60 @@
 {
- "actualizado": "2027-01-01T17:41:57.814Z",
+ "actualizado": "2027-01-02T00:08:02.853Z",
  "fuente": "Open-Meteo",
  "eventos": [
   {
    "tipo": "amanecer",
-   "t": 1798787217071,
+   "t": 1798873600201,
    "hora": "08:06",
-   "nota": 42,
-   "sitio": "Cap de Cavalleria"
+   "nota": 12,
+   "sitio": "Monte Toro"
   },
   {
    "tipo": "atardecer",
-   "t": 1798820986671,
-   "hora": "17:29",
-   "nota": 100,
-   "sitio": "Cova d'en Xoroi"
+   "t": 1798907418239,
+   "hora": "17:30",
+   "nota": 93,
+   "sitio": "Monte Toro"
   },
   {
    "tipo": "amanecer",
-   "t": 1798873537851,
-   "hora": "08:05",
-   "nota": 12,
-   "sitio": "Es Castell (Cales Fonts)"
+   "t": 1798960004866,
+   "hora": "08:06",
+   "nota": 59,
+   "sitio": "Monte Toro"
   },
   {
    "tipo": "atardecer",
-   "t": 1798907404635,
+   "t": 1798993854633,
    "hora": "17:30",
    "nota": 26,
    "sitio": "Cap de Cavalleria"
   },
   {
    "tipo": "amanecer",
-   "t": 1798959942614,
+   "t": 1799046350755,
    "hora": "08:05",
-   "nota": 2,
-   "sitio": "Es Castell (Cales Fonts)"
+   "nota": 59,
+   "sitio": "Binibeca Vell"
   },
   {
    "tipo": "atardecer",
-   "t": 1798993854633,
-   "hora": "17:30",
-   "nota": 13,
-   "sitio": "Cap de Cavalleria"
+   "t": 1799080319573,
+   "hora": "17:31",
+   "nota": 84,
+   "sitio": "Monte Toro"
   },
   {
    "tipo": "amanecer",
-   "t": 1799046409075,
+   "t": 1799132809459,
    "hora": "08:06",
    "nota": null,
    "sitio": null
   },
   {
    "tipo": "atardecer",
-   "t": 1799080333769,
-   "hora": "17:32",
+   "t": 1799166786641,
+   "hora": "17:33",
    "nota": null,
    "sitio": null
   }
